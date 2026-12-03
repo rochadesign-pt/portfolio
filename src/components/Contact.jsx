@@ -105,7 +105,7 @@ export default function Contact() {
       <SignalField layout="compact" className="contact-field" />
       <div className="container contact-inner">
         <div className="contact-copy">
-          <Eyebrow index="07">{t(sections.contact.eyebrow)}</Eyebrow>
+          <Eyebrow index="08">{t(sections.contact.eyebrow)}</Eyebrow>
           <Reveal>
             <h2 id="contact-title" className="display">
               <span className="muted">{t(contact.lead)}</span> <NoBreak>{t(contact.title)}</NoBreak>

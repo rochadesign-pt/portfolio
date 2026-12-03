@@ -15,7 +15,7 @@ import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
 import { boot } from '../lib/boot'
-import { hero, statement, sections, services, method, sprint, ui, clients, about, proof, studio } from '../data/site'
+import { hero, statement, sections, services, method, sprint, ui, clients, about, proof, studio, faq } from '../data/site'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -34,6 +34,7 @@ export default function Home() {
       <Method />
       <Studio />
       <Sprint />
+      <Faq />
       <Contact />
     </div>
   )
@@ -494,40 +495,65 @@ function Sprint() {
             </div>
           </dl>
         </Reveal>
-        <SprintFaq />
+        <FaqList title={t(sprint.faqTitle)} items={sprint.faq} idPrefix="sprint-faq" />
+      </div>
+    </section>
+  )
+}
+
+/** General FAQ, before the contact form. Same accordion as the sprint one. */
+function Faq() {
+  const { t } = useLang()
+  return (
+    <section className="section faq-section" id="faq" aria-labelledby="faq-title">
+      <div className="container">
+        <div className="section-head split">
+          <Eyebrow index="07">{t(sections.faq.eyebrow)}</Eyebrow>
+          <Reveal>
+            <h2 id="faq-title" className="display section-title">
+              {t(sections.faq.title)} <span className="muted">{t(sections.faq.sub)}</span>
+            </h2>
+          </Reveal>
+        </div>
+        <FaqList items={faq} idPrefix="faq" />
       </div>
     </section>
   )
 }
 
 /** Accordion: one open at a time, height through Framer Motion (no max-height tricks). */
-function SprintFaq() {
+function FaqList({ title, items, idPrefix }) {
   const { t } = useLang()
   const reduce = useReducedMotion()
   const [open, setOpen] = useState(0)
   return (
-    <div className="faq">
-      <h3 className="h3 faq-title">{t(sprint.faqTitle)}</h3>
+    <div className={`faq ${title ? '' : 'faq-solo'}`}>
+      {title && <h3 className="h3 faq-title">{title}</h3>}
       <ul className="faq-list">
-        {sprint.faq.map((f, i) => {
+        {items.map((f, i) => {
           const isOpen = open === i
+          const id = `${idPrefix}-${i}`
           return (
             <li key={i} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
-              <button type="button" className="faq-q" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? -1 : i)}>
+              <button type="button" className="faq-q" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(isOpen ? -1 : i)}>
                 <span>{t(f.q)}</span>
                 <span className="faq-icon" aria-hidden="true" />
               </button>
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div
-                    id={`faq-${i}`}
+                    id={id}
                     className="faq-a"
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
                   >
-                    <p className="muted">{t(f.a)}</p>
+                    <p className="muted">
+                      {(Array.isArray(f.a) ? f.a : [f.a]).map((part, k) => (
+                        <Tbc key={k} v={part} />
+                      ))}
+                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>

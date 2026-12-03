@@ -155,6 +155,7 @@ export const sections = {
   sprint: { eyebrow: { en: 'Start here', pt: 'Comece aqui' } },
   testimonials: { eyebrow: { en: 'In their words', pt: 'Nas palavras deles' } },
   contact: { eyebrow: { en: 'Contact', pt: 'Contacto' } },
+  faq: { eyebrow: { en: 'Questions', pt: 'Perguntas' }, title: { en: 'Straight answers.', pt: 'Respostas diretas.' }, sub: { en: 'To what people ask before a first call.', pt: 'Ao que nos perguntam antes de uma primeira conversa.' } },
 }
 
 export const services = [
@@ -227,6 +228,8 @@ export const works = [
   {
     slug: 'ecoxperience',
     name: 'Ecoxperience',
+    sector: { en: 'Sustainable goods', pt: 'Bens sustentáveis' },
+    country: 'Portugal',
     result: { en: 'A checkout rebuilt from scratch.', pt: 'Um checkout refeito de raiz.' },
     // TODO confirm: +300% figure and period (source: Figma, current site)
     metric: tbc({ en: '+300% online sales', pt: '+300% vendas online' }, 'Confirm number and period before publishing'),
@@ -237,6 +240,8 @@ export const works = [
   {
     slug: 'tablo',
     name: 'Tablō',
+    sector: { en: 'Hospitality', pt: 'Restauração e hotelaria' },
+    country: tbc('Portugal', 'Confirm the client country'),
     result: { en: 'AI-powered reservations for restaurants and hospitality.', pt: 'Reservas com IA para restaurantes e hotelaria.' },
     image: '/works/tablo.webp',
     tags: ['Product', 'AI'],
@@ -245,6 +250,8 @@ export const works = [
   {
     slug: 'tenure',
     name: 'Tenure',
+    sector: { en: 'Travel', pt: 'Viagens' },
+    country: tbc('Portugal', 'Confirm the client country'),
     result: { en: 'Trip planning reduced to one email and a boarding pass.', pt: 'Planear uma viagem reduzido a um email e um cartão de embarque.' },
     image: '/works/tenure.webp',
     tags: ['Product', 'Brand'],
@@ -253,6 +260,8 @@ export const works = [
   {
     slug: 'nevo',
     name: 'Nevo',
+    sector: { en: 'Digital banking (concept)', pt: 'Banca digital (conceito)' },
+    country: 'Portugal',
     result: { en: 'Personal finance in a single, calm interface.', pt: 'Finanças pessoais numa só interface, calma.' },
     image: '/works/nevo.png',
     tags: ['Product', 'Fintech'],
@@ -261,6 +270,8 @@ export const works = [
   {
     slug: 'bombeiros-ilhavo',
     name: 'Bombeiros de Ílhavo',
+    sector: { en: 'Non-profit · Emergency services', pt: 'Associação · Bombeiros' },
+    country: 'Portugal',
     result: { en: 'A 130-year-old institution, finally online.', pt: 'Uma instituição com 130 anos, finalmente online.' },
     image: '/works/bvilhavo.webp',
     tags: ['Web', 'Brand'],
@@ -269,6 +280,8 @@ export const works = [
   {
     slug: 'materia',
     name: 'Materia',
+    sector: { en: 'Circular economy · Materials', pt: 'Economia circular · Materiais' },
+    country: tbc('Portugal', 'Confirm the client country'),
     result: { en: 'Turning organic waste into engineered materials.', pt: 'Resíduos orgânicos transformados em materiais de engenharia.' },
     // TODO: no Materia image in public/works yet. Shows a generated dot field until one is added.
     image: null,
@@ -319,6 +332,49 @@ export const sprint = {
     },
   ],
 }
+
+// General FAQ (Lavva-style). Draft answers; every figure the studio has not set is tbc().
+// An answer can be a list of parts so a placeholder can sit inside a sentence.
+export const faq = [
+  {
+    q: { en: 'How do I know if you’re the right studio for us?', pt: 'Como sei se são o estúdio certo para nós?' },
+    a: { en: 'If you want brand, product and code from the same small team, and to talk to the people doing the work. If you need a large team on site, or only extra hands for production, we are probably not the right fit, and we will say so.', pt: 'Se quer marca, produto e código feitos pela mesma equipa pequena, e falar com quem faz o trabalho. Se precisa de uma equipa grande no local, ou só de mãos extra para produção, provavelmente não somos a escolha certa, e dizemos-lho.' },
+  },
+  {
+    q: { en: 'How much does it cost?', pt: 'Quanto custa?' },
+    a: [
+      { en: 'It depends on scope. Most projects sit between ', pt: 'Depende do âmbito. A maioria dos projetos fica entre ' },
+      tbc({ en: '€X and €Y', pt: 'X € e Y €' }, 'Typical project range not set'),
+      { en: '. The product sprint has a fixed price. Before anything starts you get a written proposal with scope, timeline and price.', pt: '. O product sprint tem preço fixo. Antes de começar recebe uma proposta escrita com âmbito, prazos e preço.' },
+    ],
+  },
+  {
+    q: { en: 'How long does it take?', pt: 'Quanto tempo demora?' },
+    a: [
+      { en: 'A product sprint takes two weeks. A website usually takes ', pt: 'Um product sprint demora duas semanas. Um website costuma levar ' },
+      tbc({ en: 'X–Y weeks', pt: 'X a Y semanas' }, 'Typical website timeline not set'),
+      { en: ', a brand identity ', pt: ', uma identidade de marca ' },
+      tbc({ en: 'X–Y weeks', pt: 'X a Y semanas' }, 'Typical brand timeline not set'),
+      { en: '. We agree the dates before we start.', pt: '. Combinamos as datas antes de começar.' },
+    ],
+  },
+  {
+    q: { en: 'Do you work with clients outside Portugal?', pt: 'Trabalham com clientes fora de Portugal?' },
+    a: { en: 'Yes. We work remotely, in English or Portuguese, with clients in Portugal and abroad.', pt: 'Sim. Trabalhamos à distância, em inglês ou português, com clientes em Portugal e no estrangeiro.' },
+  },
+  {
+    q: { en: 'Do you work with AI?', pt: 'Trabalham com IA?' },
+    a: { en: 'Yes, in every step: research synthesised in hours, working prototypes from the first week, and agents that take over repetitive work after launch. People make the decisions and review everything we ship.', pt: 'Sim, em todas as fases: pesquisa sintetizada em horas, protótipos funcionais desde a primeira semana e agentes que tratam do trabalho repetitivo depois do lançamento. As decisões são de pessoas, e revemos tudo o que entregamos.' },
+  },
+  {
+    q: { en: 'What happens after launch?', pt: 'O que acontece depois do lançamento?' },
+    a: [
+      { en: 'You own everything: files, code and accounts. If you want us to stay on, we offer ', pt: 'Tudo fica seu: ficheiros, código e contas. Se quiser que continuemos, temos ' },
+      tbc({ en: 'a monthly support plan', pt: 'um plano mensal de suporte' }, 'Support plan not defined'),
+      { en: ' for fixes, improvements and new features.', pt: ' para correções, melhorias e novas funcionalidades.' },
+    ],
+  },
+]
 
 export const contact = {
   lead: { en: 'Have something in mind?', pt: 'Tem algo em mente?' },

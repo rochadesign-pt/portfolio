@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useRouter } from '../lib/router'
-import { ArrowUpRight, EASE } from './ui'
+import { ArrowUpRight, EASE, Tbc } from './ui'
 import DotPlate from './DotPlate'
 import AreaIcon, { areaKind, AREA_COLORS } from './AreaIcon'
 import { useLang } from '../lib/i18n'
@@ -76,6 +76,14 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
         <H className="work-line">
           <span className="work-name">{work.name}.</span> <span className="muted">{t(work.teaser || work.result)}</span>
         </H>
+        {/* Sector · what we did · country, as on the case page (CMS fields, local fallback). */}
+        {(work.sector || work.country) && (
+          <p className="work-facts">
+            {work.sector && <span>{t(work.sector)}</span>}
+            <span>{(work.category || tags.join(' & ')).replace(/^Concept\s*·\s*/i, '')}</span>
+            {work.country && <span><Tbc v={work.country} /></span>}
+          </p>
+        )}
       </div>
     </motion.a>
   )

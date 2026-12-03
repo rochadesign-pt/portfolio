@@ -269,6 +269,8 @@ ul, ol { list-style: none; }
 .work-line { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; max-width: 40ch; text-wrap: balance; }
 .work-card-lg .work-line { font-size: clamp(20px, 2vw, 30px); letter-spacing: -0.015em; }
 .work-name { color: var(--foreground); }
+.work-facts { display: flex; flex-wrap: wrap; margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--muted-foreground); }
+.work-facts > span + span::before { content: "·"; margin: 0 8px; opacity: 0.6; }
 
 /* ── Services ──────────────────────────────────── */
 
@@ -512,6 +514,8 @@ figure.shot { margin: 0; }
 .faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; transition: transform 300ms var(--ease); }
 .faq-icon::after { transform: rotate(90deg); }
 .faq-item.is-open .faq-icon::after { transform: rotate(0deg); }
+.faq-solo { margin-top: 0; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+.faq-solo .faq-list { grid-column: 2; }
 .faq-a { overflow: hidden; }
 .faq-a p { padding-bottom: 20px; max-width: 60ch; }
 
@@ -630,6 +634,7 @@ figure.shot { margin: 0; }
   .menu-panel { width: 72%; }
   .menu-close { left: 28%; }
   .contact-copy { position: static; }
+  .faq-solo .faq-list { grid-column: auto; }
   .section-head.split, .contact-inner, .sprint-card, .quotes, .studio-grid, .ai-list, .faq, .case-intro-grid, .chapter-grid, .footer-top { grid-template-columns: 1fr; }
   .section-head.split .eyebrow, .chapter-grid .eyebrow { margin-top: 0; }
   .work-grid { grid-template-columns: 1fr; --stagger: 0px; }
