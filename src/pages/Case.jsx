@@ -197,15 +197,64 @@ function Toc({ items }) {
   )
 }
 
-// Live captures of ecox.pt (Nov 2026). TODO: swap for the studio's own design exports where they exist.
-const IMG = '/works/ecoxperience'
-
-function Shot({ src, cap, phone }) {
+/*
+  Local cases: each chapter can carry `media`, a list of blocks shown under the text.
+  kinds: screen (16:10 capture), pair (two screens), phones (three phone captures),
+  frames (two 16:9 frames), posters (4:5 grid), pipeline (the weekly flow diagram).
+*/
+function Shot({ src, cap, kind = 'screen' }) {
   return (
-    <figure className={`shot ${phone ? 'shot-phone' : 'shot-screen'}`}>
+    <figure className={`shot shot-${kind}`}>
       <img src={src} alt={cap} loading="lazy" />
       <figcaption className="label shot-cap">{cap}</figcaption>
     </figure>
+  )
+}
+
+function ChapterMedia({ items }) {
+  const { t } = useLang()
+  if (!items?.length) return null
+  const cap = (c) => (typeof c === 'string' ? c : t(c))
+  return items.map((m, k) => {
+    if (m.kind === 'screen')
+      return (
+        <Reveal className="gallery" key={k}>
+          <Shot src={m.src} cap={cap(m.cap)} />
+        </Reveal>
+      )
+    if (m.kind === 'pipeline') return <Pipeline key={k} steps={m.steps} note={m.note} />
+    const cls = { pair: 'gallery-2', frames: 'gallery-2', phones: 'gallery-3', posters: 'gallery-posters' }[m.kind]
+    const shot = { pair: 'screen', frames: 'frame', phones: 'phone', posters: 'poster' }[m.kind]
+    return (
+      <div className={`gallery ${cls}`} key={k}>
+        {m.items.map((it, j) => (
+          <Reveal key={it.src} delay={(j % 4) * 0.06}>
+            <Shot src={it.src} cap={cap(it.cap)} kind={shot} />
+          </Reveal>
+        ))}
+      </div>
+    )
+  })
+}
+
+/* The weekly flow as numbered steps. The step marked `human` is where a person checks. */
+function Pipeline({ steps, note }) {
+  const { t } = useLang()
+  return (
+    <Reveal className="gallery">
+      <figure className="pipeline">
+        <ol className="pipeline-steps">
+          {steps.map((s, i) => (
+            <li key={i} className={`pipeline-step ${s.human ? 'is-human' : ''} ${s.ai ? 'is-ai' : ''}`}>
+              <span className="label pipeline-n">{String(i + 1).padStart(2, '0')}{s.ai ? ' · ' + t({ en: 'AI', pt: 'IA' }) : s.human ? ' · ' + t({ en: 'Person', pt: 'Pessoa' }) : ''}</span>
+              <strong className="pipeline-title">{t(s.title)}</strong>
+              <span className="muted pipeline-text">{t(s.text)}</span>
+            </li>
+          ))}
+        </ol>
+        {note && <figcaption className="label pipeline-note">{t(note)}</figcaption>}
+      </figure>
+    </Reveal>
   )
 }
 
@@ -242,41 +291,13 @@ function CaseBody({ work, data }) {
               <Reveal delay={0.08}>
                 <p className="lead muted chapter-body">{t(c.body)}</p>
               </Reveal>
-              {i === 0 && (
-                <Reveal className="gallery">
-                  <Shot src={`${IMG}/store-collection.webp`} cap="ecox.pt · collection" />
-                </Reveal>
-              )}
-              {i === 1 && (
-                <>
-                  <Reveal className="gallery">
-                    <Shot src={`${IMG}/store-product.webp`} cap="ecox.pt · product page" />
-                  </Reveal>
-                  <div className="gallery gallery-3">
-                    {['mobile-home', 'mobile-collection', 'mobile-product'].map((m, k) => (
-                      <Reveal key={m} delay={k * 0.08}>
-                        <Shot src={`${IMG}/${m}.webp`} phone cap={['Home', 'Collection', 'Product'][k]} />
-                      </Reveal>
-                    ))}
-                  </div>
-                </>
-              )}
-              {i === 2 && (
-                <div className="gallery gallery-2">
-                  <Reveal>
-                    <Shot src={`${IMG}/store-values.webp`} cap="ecox.pt · purpose" />
-                  </Reveal>
-                  <Reveal delay={0.08}>
-                    <Shot src={`${IMG}/store-campaign.webp`} cap="ecox.pt · seasonal campaign" />
-                  </Reveal>
-                </div>
-              )}
+              <ChapterMedia items={c.media} />
             </section>
           ))}
         </div>
       </div>
 
-      <section className="section quote">
+      {data.quote && <section className="section quote">
         <div className="container">
           <Reveal>
             {/* Studio line, not a client quote. Swap for a real client quote if one exists. */}
@@ -285,7 +306,7 @@ function CaseBody({ work, data }) {
             </p>
           </Reveal>
         </div>
-      </section>
+      </section>}
     </>
   )
 }
