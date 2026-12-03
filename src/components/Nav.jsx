@@ -1,101 +1,287 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { useLang } from '../i18n/LanguageContext'
-import { useTheme } from '../theme/ThemeContext'
-import { useMenu } from '../context/Menu'
-import Magnetic from './Magnetic'
-import LanguageSwitcher from './LanguageSwitcher'
-import Wordmark from './Wordmark'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useRouter } from '../lib/router'
+import { useLang } from '../lib/i18n'
+import { useTheme } from '../lib/theme'
+import { getLenis } from '../lib/smooth-scroll'
+import { Logo, Button, Tbc, raw, EASE } from './ui'
+import { AnimatePresence, motion } from 'framer-motion'
+import Clock from './Clock'
+import { studio, ui } from '../data/site'
 
-function ThemeToggle() {
+/*
+  Desktop: links in the header. Mobile (≤860px): the V2 push menu, where the whole page (".page-shell") slides left as a rounded card with a shadow,
+  revealing the menu panel fixed on the right (36% desktop, 72% mobile). A round close button
+  sits on the page edge; clicking the page also closes. Esc closes, focus returns, Lenis pauses.
+*/
+
+const MenuCtx = createContext(null)
+export const useMenu = () => useContext(MenuCtx)
+
+export function MenuProvider({ children }) {
+  const [open, setOpen] = useState(false)
+  const { path } = useRouter()
+  const lastFocus = useRef(null)
+  const close = useCallback(() => setOpen(false), [])
+  const toggle = useCallback(() => setOpen((o) => !o), [])
+
+  useEffect(() => setOpen(false), [path])
+  useEffect(() => {
+    if (!open) return
+    lastFocus.current = document.activeElement
+    getLenis()?.stop()
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      getLenis()?.start()
+      window.removeEventListener('keydown', onKey)
+      lastFocus.current?.focus?.()
+    }
+  }, [open])
+
+  return <MenuCtx.Provider value={{ open, toggle, close }}>{children}</MenuCtx.Provider>
+}
+
+/** Wraps the page content; slides left when the menu is open. */
+export function PageShell({ children }) {
+  const { open, close } = useMenu()
+  const { t } = useLang()
+  return (
+    <div id="content" tabIndex={-1} className={`page-shell ${open ? 'is-open' : ''}`}>
+      {open && <button className="page-shell-cover" aria-label={t(ui.nav.closeMenu)} onClick={close} />}
+      {children}
+    </div>
+  )
+}
+
+const LANGS = [
+  { code: 'en', label: 'English' },
+  { code: 'pt', label: 'Português' },
+]
+
+/** Language dropdown: trigger shows the current code, popover lists the languages. */
+export function LangSelect({ up = false }) {
+  const { lang, setLang, t } = useLang()
+  const [open, setOpen] = useState(false)
+  const root = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e) => !root.current?.contains(e.target) && setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && (setOpen(false), root.current?.querySelector('button')?.focus())
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div className={`lang ${up ? 'is-up' : ''}`} ref={root}>
+      <button type="button" className="lang-trigger" aria-haspopup="listbox" aria-expanded={open} aria-label={t(ui.nav.language)} onClick={() => setOpen((o) => !o)}>
+        {/* Lucide globe */}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" />
+        </svg>
+        <span>{lang.toUpperCase()}</span>
+        <svg className="lang-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            className="lang-pop"
+            role="listbox"
+            aria-label={t(ui.nav.language)}
+            initial={{ opacity: 0, y: up ? 6 : -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: up ? 4 : -4, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: EASE }}
+          >
+            {LANGS.map((l) => (
+              <li key={l.code}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={lang === l.code}
+                  onClick={() => {
+                    setOpen(false)
+                    setLang(l.code)
+                  }}
+                >
+                  <span>{l.label}</span>
+                  <span className="lang-code">{l.code.toUpperCase()}</span>
+                  {lang === l.code && <span className="lang-dot" aria-hidden="true" />}
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export function ThemeToggle() {
   const { theme, toggle } = useTheme()
   const { lang } = useLang()
-  const dark = theme === 'dark'
-  const label =
-    lang === 'pt'
-      ? dark
-        ? 'Mudar para tema claro'
-        : 'Mudar para tema escuro'
-      : dark
-        ? 'Switch to light theme'
-        : 'Switch to dark theme'
+  const label = theme === 'dark' ? (lang === 'pt' ? 'Mudar para tema claro' : 'Switch to light theme') : lang === 'pt' ? 'Mudar para tema escuro' : 'Switch to dark theme'
   return (
-    <button
-      onClick={toggle}
-      aria-label={label}
-      aria-pressed={dark}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-text transition-colors hover:border-text/40"
-    >
+    <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}>
       {theme === 'dark' ? (
-        // sun
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        // Lucide sun
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </svg>
       ) : (
-        // moon
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        // Lucide moon
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
         </svg>
       )}
     </button>
   )
 }
 
-export default function Nav() {
-  const { t } = useLang()
+const LINKS = [
+  { label: ui.nav.work, hash: '#work' },
+  { label: ui.nav.services, hash: '#services' },
+  { label: ui.nav.approach, hash: '#approach' },
+  { label: ui.nav.studio, hash: '#studio' },
+  { label: ui.nav.sprint, hash: '#sprint' },
+]
+
+export default function Header() {
+  const { navigate, goTo, path } = useRouter()
   const { open, toggle } = useMenu()
+  const { t } = useLang()
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const on = () => setScrolled(window.scrollY > 24)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
   }, [])
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled && !open
-          ? 'border-b border-line bg-bg md:bg-bg/75 md:backdrop-blur-md'
-          : 'bg-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-4 md:px-10">
-        <Link to="/" aria-label="Rocha Design Studio — início" className="group inline-block">
-          <Wordmark className="h-[26px] w-auto text-text transition-transform duration-500 group-hover:scale-[1.03]" />
-        </Link>
-
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <LanguageSwitcher />
-
-          <Magnetic className="hidden md:inline-block">
-            <Link
-              to="/contact"
-              className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-ink transition-opacity hover:opacity-90"
-            >
-              {t.nav.cta}
-            </Link>
-          </Magnetic>
-
-          {/* Menu toggle — opens the push-aside panel */}
-          <button
-            onClick={toggle}
-            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={open}
-            className="group flex items-center gap-2.5 rounded-full border border-line px-3.5 py-2 text-sm text-text transition-colors hover:border-text/40"
+    <header className={`nav ${scrolled && !open ? 'is-scrolled' : ''} ${open ? 'is-menu' : ''}`}>
+      <div className="nav-inner container">
+        <div className="nav-brand">
+          <a
+            href="/"
+            className="nav-logo"
+            aria-label="Rocha Design Studio"
+            onClick={(e) => {
+              e.preventDefault()
+              if (path === '/') goTo('#top')
+              else navigate('/')
+            }}
           >
-            <span className="hidden sm:inline">Menu</span>
-            <span className="relative flex h-3 w-4 flex-col justify-between">
-              <span className={`h-px w-full origin-center bg-text transition-all duration-300 ${open ? 'translate-y-[5.5px] rotate-45' : ''}`} />
-              <span className={`h-px w-full bg-text transition-all duration-300 ${open ? 'scale-x-0 opacity-0' : ''}`} />
-              <span className={`h-px w-full origin-center bg-text transition-all duration-300 ${open ? '-translate-y-[5.5px] -rotate-45' : ''}`} />
+            <Logo />
+          </a>
+        </div>
+        <nav className="nav-links" aria-label="Main">
+          {LINKS.map((l) => (
+            <a
+              key={l.hash}
+              href={`/${l.hash}`}
+              onClick={(e) => {
+                e.preventDefault()
+                goTo(l.hash)
+              }}
+            >
+              {t(l.label)}
+            </a>
+          ))}
+        </nav>
+        <div className="nav-actions">
+          <Button
+            className="nav-cta"
+            href="/#contact"
+            onClick={(e) => {
+              e.preventDefault()
+              goTo('#contact')
+            }}
+          >
+            {t(ui.cta.start)}
+          </Button>
+          <button type="button" className="menu-btn" onClick={toggle} aria-expanded={open} aria-controls="menu-panel" aria-label={t(open ? ui.nav.closeMenu : ui.nav.openMenu)}>
+            <span className="menu-btn-label">{t(ui.nav.menu)}</span>
+            <span className={`burger ${open ? 'is-open' : ''}`} aria-hidden="true">
+              <i />
+              <i />
+              <i />
             </span>
           </button>
         </div>
-      </nav>
+      </div>
     </header>
+  )
+}
+
+export function MenuPanel() {
+  const { open, close } = useMenu()
+  const { goTo, navigate, path } = useRouter()
+  const { t } = useLang()
+  const items = [
+    { label: ui.nav.home, hash: '#top' },
+    { label: ui.nav.work, hash: '#work' },
+    { label: ui.nav.services, hash: '#services' },
+    { label: ui.nav.approach, hash: '#approach' },
+    { label: ui.nav.studio, hash: '#studio' },
+    { label: ui.nav.sprint, hash: '#sprint' },
+    { label: ui.nav.contact, hash: '#contact' },
+  ]
+  const go = (e, hash) => {
+    e.preventDefault()
+    close()
+    // Let the page slide back before scrolling.
+    setTimeout(() => (hash === '#top' && path !== '/' ? navigate('/') : goTo(hash)), 350)
+  }
+  const tab = open ? 0 : -1
+  return (
+    <>
+      <button type="button" onClick={close} aria-label={t(ui.nav.closeMenu)} tabIndex={tab} className={`menu-close ${open ? 'is-open' : ''}`}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      <aside id="menu-panel" className={`menu-panel ${open ? 'is-open' : ''}`} aria-hidden={!open}>
+        <nav className="menu-links" aria-label="Main">
+          {items.map((it, i) => {
+            const active = (it.hash === '#top' && path === '/') || (it.hash === '#work' && path.startsWith('/work/'))
+            return (
+              <a
+                key={it.hash}
+                href={`/${it.hash === '#top' ? '' : it.hash}`}
+                tabIndex={tab}
+                onClick={(e) => go(e, it.hash)}
+                className={active ? 'is-active' : ''}
+                style={{ transitionDelay: open ? `${0.24 + i * 0.05}s` : '0s' }}
+              >
+                <span>{t(it.label)}</span>
+              </a>
+            )
+          })}
+        </nav>
+        <div className="menu-foot" style={{ transitionDelay: open ? '0.5s' : '0s' }}>
+          <a className="link" href={`mailto:${raw(studio.email)}`} tabIndex={tab}>
+            <Tbc v={studio.email} />
+          </a>
+          <ul className="menu-social">
+            {studio.social.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noreferrer" tabIndex={tab}>
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Clock className="muted" />
+        </div>
+      </aside>
+    </>
   )
 }

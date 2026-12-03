@@ -1,0 +1,28 @@
+/* Rocha theme. Copied from brand/design-system/globals.css (shadcn variable names). Do not edit here: change the source and re-copy. */
+:root {
+  --radius: 0.5rem;
+  --background: #F7F6F3; --foreground: #0B0A08;
+  --card: #FFFFFF; --card-foreground: #0B0A08;
+  --popover: #FFFFFF; --popover-foreground: #0B0A08;
+  --primary: #0B0A08; --primary-foreground: #F7F6F3;
+  --secondary: #EFEADF; --secondary-foreground: #0B0A08;
+  --muted: #EFEADF; --muted-foreground: #66625B;
+  --accent: #EFEADF; --accent-foreground: #0B0A08;
+  --destructive: #C2362B;
+  --border: #D2CCC0; --input: #7A766F; --ring: #0B6E91;
+  --signal: #1895C4; --signal-foreground: #0B0A08; --signal-hover: #1785AE; --signal-text: #0B6E91;
+  --chart-1: #0B6E91; --chart-2: #0B0A08; --chart-3: #66625B; --chart-4: #1895C4; --chart-5: #8F8B83;
+}
+.dark {
+  --background: #0B0A08; --foreground: #F7F6F3;
+  --card: #151412; --card-foreground: #F7F6F3;
+  --popover: #151412; --popover-foreground: #F7F6F3;
+  --primary: #F7F6F3; --primary-foreground: #0B0A08;
+  --secondary: #1F1E1C; --secondary-foreground: #F7F6F3;
+  --muted: #1F1E1C; --muted-foreground: #8F8B83;
+  --accent: #1F1E1C; --accent-foreground: #F7F6F3;
+  --destructive: #FF6B5E;
+  --border: #34312D; --input: #6E6A63; --ring: #36D2FF;
+  --signal: #36D2FF; --signal-foreground: #0B0A08; --signal-hover: #1E8FB3; --signal-text: #36D2FF;
+  --chart-1: #36D2FF; --chart-2: #F7F6F3; --chart-3: #8F8B83; --chart-4: #1E8FB3; --chart-5: #6E6A63;
+}

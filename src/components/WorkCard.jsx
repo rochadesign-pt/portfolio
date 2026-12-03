@@ -1,85 +1,82 @@
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useLang } from '../i18n/LanguageContext'
-import { easeSoft } from '../lib/motion'
-import Cover from './Cover'
-import Reveal from './Reveal'
-import { useZoom } from '../context/Zoom'
-import { track } from '../lib/analytics'
+import { useRouter } from '../lib/router'
+import { ArrowUpRight, EASE } from './ui'
+import DotPlate from './DotPlate'
+import AreaIcon, { areaKind, AREA_COLORS } from './AreaIcon'
+import { useLang } from '../lib/i18n'
+import { ui } from '../data/site'
 
-export default function WorkCard({ project, index = 0, titleAs = 'h3', eager = false, immediate = false }) {
-  const { lang } = useLang()
+/**
+ * Work thumbnail. On hover, "View case" appears in the top-left corner of the image (screens sit
+ * right and low in the covers), with the project's areas as
+ * small tickets under it (dot glyph + name). Below the image only the name and a short line. Clicking zooms the image frame into
+ * the case page hero (fixed overlay + GSAP, see lib/router.jsx).
+ */
+export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
+  const { navigate, href: localHref } = useRouter()
+  const frame = useRef(null)
   const reduce = useReducedMotion()
-  const coverRef = useRef(null)
-  const zoomCtx = useZoom()
-  // Two nomenclatures: "Case study" for real client work, "Concept" for
-  // self-initiated / test projects (flagged by `concept: true`).
-  const concept = project.concept === true
-  const Title = titleAs
+  const { t } = useLang()
+  const path = `/work/${work.slug}`
+  const href = localHref(path)
+  const H = `h${headingLevel}`
+  const tags = work.tags.filter((tg) => tg !== 'Concept')
 
-  const onClick = (e) => {
-    track('project_open', { slug: project.slug })
-    if (!zoomCtx || !coverRef.current) return
-    // The zoom is tied to the user's own tap and is core to the experience, so
-    // it plays regardless of the reduced-motion setting (like the CTA reveal).
+  const open = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
     e.preventDefault()
-    zoomCtx.zoom(project.slug, project.cover, project.coverImage, coverRef.current.getBoundingClientRect())
+    navigate(path, { sourceEl: frame.current, image: work.image })
   }
 
   return (
-    <Reveal delay={(index % 2) * 0.06} immediate={immediate}>
-      <Link
-        to={`/work/${project.slug}`}
-        onClick={onClick}
-        data-cursor={lang === 'en' ? 'View' : 'Ver'}
-        className="group block"
-      >
-        <div ref={coverRef} className="relative overflow-hidden rounded-xl">
-          <motion.div whileHover={reduce ? undefined : { scale: 1.04 }} transition={{ duration: 0.8, ease: easeSoft }}>
-            <Cover colors={project.cover} image={project.coverImage} className="aspect-[4/3] w-full" eager={eager} />
-          </motion.div>
+    <motion.a href={href} onClick={open} className={`work-card work-card-${size}`} initial="rest" whileHover="hover" animate="rest">
+      <div className="work-frame" ref={frame} data-work-img={work.slug}>
+        {work.image ? (
+          <motion.img
+            src={work.thumb || work.image}
+            srcSet={work.srcSet}
+            sizes={size === 'lg' ? '100vw' : '(max-width: 860px) 100vw, 50vw'}
+            alt={`${work.name} project`}
+            loading="lazy"
+            decoding="async"
+            variants={{ rest: { scale: 1 }, hover: { scale: reduce ? 1 : 1.04 } }}
+            transition={{ duration: 0.8, ease: EASE }}
+          />
+        ) : (
+          <DotPlate seed={7} label={`${work.name}: ${t(ui.imageSoon)}`} />
+        )}
 
-          {/* Hover tags — category + case-study marker */}
-          <div className="pointer-events-none absolute left-4 top-4 flex flex-col items-start gap-2">
-            <span className="inline-flex -translate-y-1 items-center gap-2 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-[#0b0b0d] opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: project.cover[0] }} />
-              {project.category}
+        <motion.div
+          className="work-ov"
+          aria-hidden="true"
+          variants={{ rest: { opacity: 0, y: reduce ? 0 : 8 }, hover: { opacity: 1, y: 0 } }}
+          transition={{ duration: 0.3, ease: EASE }}
+        >
+          <span className="work-label">
+            {t(ui.cta.viewCase)} <ArrowUpRight />
+          </span>
+          {tags.length > 0 && (
+            <span className="work-tickets">
+              {tags.slice(0, 3).map((tg) => (
+                <span key={tg} className="ticket" style={areaKind(tg) ? { '--area': AREA_COLORS[areaKind(tg)] } : undefined}>
+                  {areaKind(tg) && (
+                    <span className="ticket-ic">
+                      <AreaIcon kind={areaKind(tg)} />
+                    </span>
+                  )}
+                  <span className="ticket-tx">{tg}</span>
+                </span>
+              ))}
             </span>
-            <span
-              className={`inline-flex -translate-y-1 items-center gap-2 rounded-md px-2.5 py-1 text-xs font-medium opacity-0 transition-all delay-[60ms] duration-500 group-hover:translate-y-0 group-hover:opacity-100 ${
-                concept ? 'bg-white/90 text-[#0b0b0d]' : 'bg-accent text-accent-ink'
-              }`}
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-[3px]"
-                style={{ background: concept ? '#8f8b83' : '#0b0b0d' }}
-              />
-              {concept ? 'Concept' : 'Case study'}
-            </span>
-          </div>
-
-          {/* CTA */}
-          <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-bg/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-            <span className="m-5 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-xs font-medium text-accent-ink">
-              {lang === 'pt' ? 'Ver projeto' : 'View project'} →
-            </span>
-          </div>
-        </div>
-
-        {/* Caption — Title / short description, with opacity differentiation.
-            The project name is the heading; the tagline sits inline beside it. */}
-        <div className="mt-5">
-          <div className="max-w-xl text-lg leading-snug tracking-[-0.02em] md:text-xl">
-            <Title className="inline font-normal text-text">{project.title}</Title>
-            <span className="text-muted"> / {project.tagline[lang]}</span>
-          </div>
-          <div className="mt-3 inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            <span className="text-xs uppercase tracking-[0.15em] text-muted">{project.category}</span>
-          </div>
-        </div>
-      </Link>
-    </Reveal>
+          )}
+        </motion.div>
+      </div>
+      <div className="work-meta">
+        <H className="work-line">
+          <span className="work-name">{work.name}.</span> <span className="muted">{t(work.teaser || work.result)}</span>
+        </H>
+      </div>
+    </motion.a>
   )
 }

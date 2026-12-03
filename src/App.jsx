@@ -1,145 +1,120 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
-import { ThemeProvider } from './theme/ThemeContext'
-import { LanguageProvider, useLang } from './i18n/LanguageContext'
-import Wayfinding from './components/Wayfinding'
-import Cursor from './components/Cursor'
-import { ContentProvider } from './content/ContentProvider'
-import { ZoomProvider } from './context/Zoom'
-import { MenuProvider, useMenu } from './context/Menu'
-import SmoothScroll from './components/SmoothScroll'
-import Nav from './components/Nav'
-import MenuPanel from './components/MenuPanel'
-import CTASection from './components/CTASection'
+import { useEffect } from 'react'
+import { boot } from './lib/boot'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { RouterProvider, useRouter, consumeZoomEntry, usePageEntry } from './lib/router'
+import { SmoothScroll } from './lib/smooth-scroll'
+import { LangProvider, LangFade, useLang } from './lib/i18n'
+import { ThemeProvider } from './lib/theme'
+import Header, { MenuProvider, MenuPanel, PageShell } from './components/Nav'
 import Footer from './components/Footer'
-import Preloader from './components/Preloader'
-import Analytics from './components/Analytics'
-import VisualEditing from './components/VisualEditing'
-// TypePanel (type playground) removed — typography locked to Switzer Light.
-// All routes are eager: the page-transition choreography (AnimatePresence) and
-// the click-to-zoom (which mounts the destination underneath a growing overlay)
-// depend on routes being present synchronously — lazy chunks broke the zoom.
 import Home from './pages/Home'
-import Work from './pages/Work'
-import Project from './pages/Project'
-import Services from './pages/Services'
-import Studio from './pages/Studio'
-import Contact from './pages/Contact'
-import NotFound from './pages/NotFound'
+import Case from './pages/Case'
+import { Privacy, NotFound } from './pages/Plain'
+import { resolvePage, pageMeta } from './lib/seo'
+import { CmsProvider, useCms } from './lib/cms'
+import { ui } from './data/site'
 
-function AnimatedRoutes() {
-  const location = useLocation()
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Home />} />
-        <Route path="/work" element={<Work />} />
-        <Route path="/work/:slug" element={<Project />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/studio" element={<Studio />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </AnimatePresence>
-  )
-}
+// Page transition, as on V2: enter 0.7 s [.16,1,.3,1] from 34px down; exit 0.4 s [.4,0,.2,1] 22px up.
+// A page reached through the card zoom skips its enter (the overlay is the entrance).
+const ENTER = [0.16, 1, 0.3, 1]
+const EXIT = [0.4, 0, 0.2, 1]
 
-// A brief crossfade over the page content when the language morphs. Plain
-// opacity only — no transform/will-change — so the home sticky-stack and the
-// click-to-zoom containing blocks stay untouched.
-function LangFade({ children }) {
-  const { switching } = useLang()
-  return (
-    <div style={{ opacity: switching ? 0 : 1, transition: 'opacity 0.19s ease-in-out' }}>
-      {children}
-    </div>
-  )
-}
+// The first page (prerendered HTML being hydrated) shows as is; later navigations animate in.
 
-// Skip link — first tab stop, jumps keyboard/SR users straight to the content.
-function SkipLink() {
-  const { lang } = useLang()
+function Page({ children }) {
+  const reduce = useReducedMotion()
+  const instant = !boot.hydrated || consumeZoomEntry()
+  useEffect(() => {
+    boot.hydrated = true
+  }, [])
+  usePageEntry()
   return (
-    <a
-      href="#main"
-      className="sr-only rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200]"
+    <motion.main
+      className="page"
+      initial={instant ? false : { opacity: 0, y: reduce ? 0 : 34, scale: reduce ? 1 : 0.992 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: reduce ? 0 : -22, scale: reduce ? 1 : 0.992, transition: { duration: reduce ? 0.15 : 0.4, ease: EXIT } }}
+      transition={{ duration: reduce ? 0.2 : 0.7, ease: ENTER }}
+      style={{ transformOrigin: 'center top' }}
     >
-      {lang === 'en' ? 'Skip to content' : 'Saltar para o conteúdo'}
-    </a>
-  )
-}
-
-// The scrollable content that slides aside to reveal the menu panel.
-function PageShell({ children }) {
-  const { open, close } = useMenu()
-  return (
-    <div id="main" tabIndex={-1} className={`page-shell outline-none ${open ? 'is-open' : ''}`}>
-      {open && <button aria-label="Fechar menu" className="page-shell-cover" onClick={close} />}
       {children}
-    </div>
+      <Footer />
+    </motion.main>
   )
 }
 
-// Remount the closing CTA on each route so its scroll-driven reveal re-measures
-// against the new page height (otherwise useScroll keeps stale offsets and the
-// effect can fail to fire after an SPA navigation).
-//
-// The homepage is the exception: there the CTA is rendered inside the page as
-// the second half of a sticky stack (the "lab" pins and the CTA rises over it),
-// so it must be a DOM sibling of that section — Home renders its own copy and we
-// skip the global one here to avoid a duplicate.
-function RoutedCTA() {
-  const { pathname } = useLocation()
-  if (pathname === '/') return null
-  return <CTASection key={pathname} />
+function Routes() {
+  const { path } = useRouter()
+  const { t, lang } = useLang()
+  const { works, status } = useCms()
+  const { page, slug, work } = resolvePage(path, works, status)
+
+  // Title, description, canonical and hreflang per page and language (same as the prerendered head).
+  useEffect(() => {
+    const m = pageMeta({ page, path, work, lang, origin: window.location.origin })
+    document.title = m.title
+    const set = (sel, attr, val, make) => {
+      let el = document.head.querySelector(sel)
+      if (!el) (el = make()), document.head.appendChild(el)
+      el.setAttribute(attr, val)
+    }
+    const meta = (key, val, prop) =>
+      set(`meta[${prop ? 'property' : 'name'}="${key}"]`, 'content', val, () => {
+        const el = document.createElement('meta')
+        el.setAttribute(prop ? 'property' : 'name', key)
+        return el
+      })
+    const link = (rel, hreflang, val) =>
+      set(`link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ''}`, 'href', val, () => {
+        const l = document.createElement('link')
+        l.rel = rel
+        if (hreflang) l.hreflang = hreflang
+        return l
+      })
+    meta('description', m.description)
+    meta('og:title', m.title, true)
+    meta('og:description', m.description, true)
+    meta('og:url', m.url, true)
+    meta('og:locale', m.ogLocale, true)
+    meta('robots', m.robots)
+    link('canonical', null, m.url)
+    m.alternates.forEach(([h, u]) => link('alternate', h, u))
+  }, [page, path, work, lang])
+
+  return (
+    <>
+      <a className="skip" href="#content">
+        {t(ui.nav.skip)}
+      </a>
+      <Header />
+      <MenuPanel />
+      <PageShell>
+        <LangFade>
+          <AnimatePresence mode="wait" initial={false}>
+            <Page key={path}>
+              {page === 'home' ? <Home /> : page === 'case' ? <Case slug={slug} /> : page === 'privacy' ? <Privacy /> : page === 'loading' ? <div style={{ minHeight: '100svh' }} /> : <NotFound />}
+            </Page>
+          </AnimatePresence>
+        </LangFade>
+      </PageShell>
+    </>
+  )
 }
 
-// App-wide providers, router-agnostic. Shared by the client entry (wrapped in
-// BrowserRouter) and the prerender entry (wrapped in StaticRouter).
-export function Providers({ children }) {
+export default function App({ ssr } = {}) {
   return (
     <ThemeProvider>
-      <LanguageProvider>
-        <ContentProvider>{children}</ContentProvider>
-      </LanguageProvider>
-    </ThemeProvider>
-  )
-}
-
-// Everything that lives inside the router — the interactive shell and routes.
-export function Shell() {
-  return (
-    <ZoomProvider>
-      <MenuProvider>
-        <Analytics />
-        <VisualEditing />
-        <Preloader />
+      <LangProvider initialLang={ssr?.lang}>
         <SmoothScroll>
-          <SkipLink />
-          <div className="grain" aria-hidden="true" />
-          <Nav />
-          <MenuPanel />
-          <Wayfinding />
-          <Cursor />
-          <PageShell>
-            <LangFade>
-              <AnimatedRoutes />
-              <RoutedCTA />
-              <Footer />
-            </LangFade>
-          </PageShell>
+          <RouterProvider initialPath={ssr?.path}>
+            <CmsProvider initial={ssr?.cms}>
+              <MenuProvider>
+                <Routes />
+              </MenuProvider>
+            </CmsProvider>
+          </RouterProvider>
         </SmoothScroll>
-      </MenuProvider>
-    </ZoomProvider>
-  )
-}
-
-export default function App() {
-  return (
-    <Providers>
-      <BrowserRouter>
-        <Shell />
-      </BrowserRouter>
-    </Providers>
+      </LangProvider>
+    </ThemeProvider>
   )
 }

@@ -1,14 +1,8 @@
 node_modules
 dist
-dist-server
-.sanity
-.DS_Store
-*.local
-.vercel
-
-# local env (never commit real keys)
+dist-ssr
 .env
-.env.local
-
-# ShipStudio metadata
-.shipstudio/
+.env.*
+!.env.example
+.DS_Store
+.claude

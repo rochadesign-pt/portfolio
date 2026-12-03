@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
-
+# TODO confirm: final domain
 Sitemap: https://rochadesign.pt/sitemap.xml

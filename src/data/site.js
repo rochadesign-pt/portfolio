@@ -1,146 +1,376 @@
+// Site content for the Rocha prototype, EN + PT.
+// EN source: brand/tom-de-voz-e-copy.md, section 8 (v0). PT for hero, services, method intro
+// and contact is from the same doc; the rest of the PT is a draft translation (review).
+//
+// A value is either a plain string (same in both languages) or { en, pt }.
+//
+// PLACEHOLDERS
+// Anything wrapped in tbc() is NOT confirmed by the studio yet. It renders with a dashed
+// outline and a "TBC" mark (see <Tbc> in components/ui.jsx). Confirm, then unwrap.
+
+/** Mark a value as "to be confirmed". */
+export const tbc = (value, note) => ({ tbc: true, value, note })
+
+export const studio = {
+  name: 'Rocha',
+  place: 'Ílhavo, Aveiro',
+  timeZone: 'Europe/Lisbon',
+  // TODO confirm: final contact address
+  email: tbc('hello@rochadesign.pt', 'Contact email not confirmed'),
+  // TODO confirm: only use if the studio can keep it
+  replyTime: tbc({ en: '48 hours', pt: '48 horas' }, 'Reply time is a suggestion in the copy doc'),
+  // TODO confirm: only show what is true. Update when the calendar changes.
+  availability: tbc({ en: 'Booking projects from January', pt: 'A aceitar projetos a partir de janeiro' }, 'Set the real availability'),
+  social: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com' },
+    { label: 'Instagram', href: 'https://www.instagram.com' },
+    { label: 'Behance', href: 'https://www.behance.net' },
+    { label: 'Dribbble', href: 'https://dribbble.com' },
+  ],
+}
+
+// Interface strings
+export const ui = {
+  nav: {
+    home: { en: 'Home', pt: 'Início' },
+    work: { en: 'Work', pt: 'Trabalho' },
+    services: { en: 'Services', pt: 'Serviços' },
+    approach: { en: 'Approach', pt: 'Método' },
+    studio: { en: 'Studio', pt: 'Estúdio' },
+    sprint: { en: 'Sprint', pt: 'Sprint' },
+    contact: { en: 'Contact', pt: 'Contacto' },
+    menu: { en: 'Menu', pt: 'Menu' },
+    openMenu: { en: 'Open menu', pt: 'Abrir menu' },
+    closeMenu: { en: 'Close menu', pt: 'Fechar menu' },
+    language: { en: 'Language', pt: 'Idioma' },
+    skip: { en: 'Skip to content', pt: 'Saltar para o conteúdo' },
+  },
+  cta: {
+    start: { en: 'Start a project', pt: 'Começar um projeto' },
+    seeWork: { en: 'See work', pt: 'Ver trabalho' },
+    viewCase: { en: 'View case', pt: 'Ver caso' },
+    bookSprint: { en: 'Book a sprint', pt: 'Marcar um sprint' },
+    send: { en: 'Send', pt: 'Enviar' },
+    writeAgain: { en: 'Write again', pt: 'Escrever outra vez' },
+    back: { en: 'Back to work', pt: 'Voltar ao trabalho' },
+  },
+  basedIn: { en: 'Based in', pt: 'Estamos em' },
+  scroll: { en: 'Scroll', pt: 'Scroll' },
+  caseStudy: { en: 'Case study', pt: 'Caso' },
+  nextProject: { en: 'Next project', pt: 'Próximo projeto' },
+  caseSoon: { en: 'The full case study is being written. Ask us about it.', pt: 'O caso completo está a ser escrito. Pergunte-nos por ele.' },
+  imageSoon: { en: 'image to come', pt: 'imagem em breve' },
+  facts: {
+    client: { en: 'Client', pt: 'Cliente' },
+    sector: { en: 'Sector', pt: 'Setor' },
+    platform: { en: 'Platform', pt: 'Plataforma' },
+    year: { en: 'Year', pt: 'Ano' },
+    services: { en: 'Services', pt: 'Serviços' },
+  },
+  form: {
+    name: { en: 'Name', pt: 'Nome' },
+    email: { en: 'Email', pt: 'Email' },
+    message: { en: 'What are you building?', pt: 'O que está a construir?' },
+    sent: { en: 'Thanks. This is a prototype, so nothing was sent.', pt: 'Obrigado. Isto é um protótipo, por isso nada foi enviado.' },
+    replyLead: { en: 'We reply within', pt: 'Respondemos em' },
+  },
+  footer: {
+    studio: { en: 'Studio', pt: 'Estúdio' },
+    contact: { en: 'Contact', pt: 'Contacto' },
+    follow: { en: 'Follow', pt: 'Seguir' },
+    privacy: { en: 'Privacy', pt: 'Privacidade' },
+  },
+}
+
+export const hero = {
+  eyebrow: { en: 'AI-native design and product studio', pt: 'Estúdio de design e produto, AI-native' },
+  title: { en: 'We build what’s next.', pt: 'Construímos o que vem a seguir.' },
+  sub: {
+    en: 'We turn complex problems into simple digital products, with AI built into how we work.',
+    pt: 'Transformamos problemas complexos em produtos digitais simples, com IA integrada na forma como trabalhamos.',
+  },
+}
+
+// Draft line, not in copy doc v0. Does not repeat the hero eyebrow on purpose.
+export const statement = {
+  lead: { en: 'One team, from first sketch to launch.', pt: 'Uma equipa, do primeiro esboço ao lançamento.' },
+  text: {
+    en: 'Brand, product, web and automation under one roof, so nothing gets lost between the people who design it and the people who build it.',
+    pt: 'Marca, produto, web e automação na mesma casa, para que nada se perca entre quem desenha e quem constrói.',
+  },
+}
+
+// Client strip under the statement. Names come from the work list. Swap for SVG logos when the studio has them.
+export const clients = {
+  label: { en: 'Clients and partners', pt: 'Clientes e parceiros' },
+  names: ['Ecoxperience', 'Zaplyze', 'Tablō', 'Tenure', 'Bombeiros de Ílhavo', 'Materia'],
+}
+
+// TODO collect: real quotes, with permission. Until then each one renders as a TBC placeholder.
+export const testimonials = [
+  {
+    quote: tbc({ en: '[One or two lines from the client about the result, in their words.]', pt: '[Uma ou duas linhas do cliente sobre o resultado, nas palavras dele.]' }, 'Ask Ecoxperience for a quote'),
+    name: tbc('Name Surname', 'Person at Ecoxperience'),
+    role: { en: 'Founder, Ecoxperience', pt: 'Fundador(a), Ecoxperience' },
+  },
+  {
+    quote: tbc({ en: '[One or two lines about working with the studio: speed, clarity, what changed.]', pt: '[Uma ou duas linhas sobre trabalhar com o estúdio: rapidez, clareza, o que mudou.]' }, 'Ask Bombeiros de Ílhavo for a quote'),
+    name: tbc('Name Surname', 'Person at Bombeiros de Ílhavo'),
+    role: { en: 'Board, Bombeiros de Ílhavo', pt: 'Direção, Bombeiros de Ílhavo' },
+  },
+]
+
+// Studio section. Draft copy, review.
+export const about = {
+  eyebrow: { en: 'Studio', pt: 'Estúdio' },
+  lead: { en: 'Small on purpose.', pt: 'Pequenos de propósito.' },
+  title: { en: 'You talk to the people doing the work.', pt: 'Fala com quem faz o trabalho.' },
+  body: {
+    en: 'Rocha was founded by Tiago Rocha, a designer from Ílhavo. We bring in specialists per project and keep the core team small, so decisions are fast and nothing is lost in hand-offs.',
+    pt: 'O Rocha foi fundado pelo Tiago Rocha, designer de Ílhavo. Juntamos especialistas por projeto e mantemos a equipa principal pequena, para que as decisões sejam rápidas e nada se perca pelo caminho.',
+  },
+  founder: { en: 'Tiago Rocha, founder and designer', pt: 'Tiago Rocha, fundador e designer' },
+  aiTitle: { en: 'Where AI actually helps', pt: 'Onde a IA ajuda de facto' },
+  // Concrete practices, not claims. Edit to match how the studio really works.
+  ai: [
+    {
+      name: { en: 'Research', pt: 'Pesquisa' },
+      line: { en: 'Interviews, reviews and support tickets synthesised in hours, so the workshop starts from evidence.', pt: 'Entrevistas, reviews e pedidos de suporte sintetizados em horas, para o workshop começar com dados.' },
+    },
+    {
+      name: { en: 'Prototypes', pt: 'Protótipos' },
+      line: { en: 'Working prototypes in code from the first week, tested with real people instead of described in decks.', pt: 'Protótipos a funcionar em código desde a primeira semana, testados com pessoas em vez de descritos em apresentações.' },
+    },
+    {
+      name: { en: 'Automation', pt: 'Automação' },
+      line: { en: 'Agents and n8n workflows that take over the repetitive work after launch: orders, reports, follow-ups.', pt: 'Agentes e fluxos n8n que ficam com o trabalho repetitivo depois do lançamento: encomendas, relatórios, follow-ups.' },
+    },
+  ],
+}
+
+export const sections = {
+  work: { eyebrow: { en: 'Selected work', pt: 'Trabalho' }, title: { en: 'Products people use.', pt: 'Produtos que as pessoas usam.' }, sub: { en: 'Brands that hold up.', pt: 'Marcas que aguentam.' } },
+  services: { eyebrow: { en: 'What we do', pt: 'O que fazemos' }, title: { en: 'Four disciplines.', pt: 'Quatro disciplinas.' }, sub: { en: 'One team.', pt: 'Uma equipa.' } },
+  method: { eyebrow: { en: 'How we work', pt: 'Como trabalhamos' } },
+  sprint: { eyebrow: { en: 'Start here', pt: 'Comece aqui' } },
+  testimonials: { eyebrow: { en: 'In their words', pt: 'Nas palavras deles' } },
+  contact: { eyebrow: { en: 'Contact', pt: 'Contacto' } },
+}
+
 export const services = [
   {
-    n: '01',
-    key: 'branding',
-    title: { pt: 'Branding & Identidade', en: 'Branding & Identity' },
-    desc: {
-      pt: 'Estratégia, naming, identidade visual e guidelines. Construímos marcas com fundação — não só um logótipo bonito.',
-      en: 'Strategy, naming, visual identity and guidelines. We build brands with foundations — not just a pretty logo.',
-    },
-    items: {
-      pt: ['Estratégia de marca', 'Naming & verbal', 'Identidade visual', 'Brand guidelines', 'Packaging'],
-      en: ['Brand strategy', 'Naming & verbal', 'Visual identity', 'Brand guidelines', 'Packaging'],
-    },
+    name: { en: 'Brand', pt: 'Marca' },
+    line: { en: 'Identities and systems that scale with the business.', pt: 'Identidades e sistemas que crescem com o negócio.' },
+    icon: 'brand',
+    caps: ['Brand strategy', 'Naming', 'Visual identity', 'Design systems', 'Guidelines'],
+    tags: ['Identity', 'Design systems', 'Guidelines'],
+    image: '/works/bvilhavo.webp',
+    caption: 'Bombeiros de Ílhavo',
   },
   {
-    n: '02',
-    key: 'web',
-    title: { pt: 'Web & Digital', en: 'Web & Digital' },
-    desc: {
-      pt: 'Sites e landing pages desenhados e construídos com craft. De protótipo a live — muitas vezes em Framer ou Webflow.',
-      en: 'Websites and landing pages designed and built with craft. From prototype to live — often in Framer or Webflow.',
-    },
-    items: {
-      pt: ['Web design', 'Landing pages', 'Art direction', 'Framer / Webflow', 'Motion'],
-      en: ['Web design', 'Landing pages', 'Art direction', 'Framer / Webflow', 'Motion'],
-    },
+    name: { en: 'Product', pt: 'Produto' },
+    line: { en: 'Interfaces and design systems for digital products.', pt: 'Interfaces e design systems para produtos digitais.' },
+    icon: 'product',
+    caps: ['Research', 'UX/UI', 'Prototyping', 'Design systems', 'Usability tests'],
+    tags: ['UX/UI', 'Prototyping', 'Research'],
+    image: '/works/nevo.png',
+    caption: 'Nevo',
   },
   {
-    n: '03',
-    key: 'product',
-    title: { pt: 'UI/UX & Produto', en: 'UI/UX & Product' },
-    desc: {
-      pt: 'Interfaces, apps e design systems. Produto digital que é bonito de ver e óbvio de usar.',
-      en: 'Interfaces, apps and design systems. Digital product that is beautiful to look at and obvious to use.',
-    },
-    items: {
-      pt: ['UI/UX', 'Design systems', 'Prototipagem', 'App design', 'Handoff para dev'],
-      en: ['UI/UX', 'Design systems', 'Prototyping', 'App design', 'Dev handoff'],
-    },
+    name: { en: 'Web', pt: 'Web' },
+    line: { en: 'Fast, editable websites. Designed and built in-house.', pt: 'Websites rápidos e editáveis, desenhados e construídos em casa.' },
+    icon: 'web',
+    caps: ['Websites', 'E-commerce', 'Framer', 'Shopify', 'Webflow'],
+    tags: ['Framer', 'Shopify', 'Webflow'],
+    image: '/works/ecoxperience.webp',
+    caption: 'Ecoxperience',
+  },
+  {
+    name: { en: 'Automation', pt: 'Automação' },
+    line: { en: 'AI and no-code workflows that remove busywork.', pt: 'Fluxos com IA e no-code que eliminam trabalho repetitivo.' },
+    icon: 'automation',
+    caps: ['AI agents', 'n8n workflows', 'Integrations', 'Internal tools', 'Reporting'],
+    tags: ['AI agents', 'n8n', 'Integrations'],
+    image: '/works/tablo.webp',
+    caption: 'Tablō',
   },
 ]
 
-export const stats = [
-  { value: 24, suffix: '+', label: { pt: 'Projetos entregues', en: 'Projects shipped' } },
-  { value: 12, suffix: '', label: { pt: 'Marcas construídas', en: 'Brands built' } },
-  { value: 5, suffix: '', label: { pt: 'Países', en: 'Countries' } },
-  { value: 100, suffix: '%', label: { pt: 'Feito com intenção', en: 'Made with intent' } },
+export const method = {
+  title: { en: 'Signal to system.', pt: 'Do sinal ao sistema.' },
+  intro: {
+    en: 'Four steps, one team, no hand-offs. AI is part of every step: we explore more, prototype faster and decide with real data.',
+    pt: 'Quatro passos, uma equipa, sem passagens de testemunho. A IA está em todos os passos: exploramos mais, prototipamos mais depressa e decidimos com dados reais.',
+  },
+  steps: [
+    { n: '01', icon: 'signal', name: { en: 'Signal', pt: 'Sinal' }, line: { en: 'We listen, map the business and find the real problem.', pt: 'Ouvimos, mapeamos o negócio e encontramos o problema real.' } },
+    { n: '02', icon: 'shape', name: { en: 'Shape', pt: 'Forma' }, line: { en: 'Strategy and design. AI speeds up exploration and prototypes.', pt: 'Estratégia e design. A IA acelera a exploração e os protótipos.' } },
+    { n: '03', icon: 'build', name: { en: 'Build', pt: 'Construção' }, line: { en: 'We write the code, automate the busywork and launch it.', pt: 'Escrevemos o código, automatizamos o repetitivo e lançamos.' } },
+    { n: '04', icon: 'system', name: { en: 'System', pt: 'Sistema' }, line: { en: 'We measure, iterate and hand over a system you control.', pt: 'Medimos, iteramos e entregamos um sistema que controla.' } },
+  ],
+}
+
+// Short card lines: a few words to open the appetite. The full line (CMS tagline) stays on the case page.
+export const teasers = {
+  ecoxperience: { en: 'A store as good as the product.', pt: 'Uma loja à altura do produto.' },
+  nevo: { en: 'A generation’s money, in one app.', pt: 'O dinheiro de uma geração, numa app.' },
+  zaplyze: { en: 'Social media, rebuilt from scratch.', pt: 'Redes sociais, refeitas de raiz.' },
+  'piri-piri-co': { en: 'All the heat, none of the chaos.', pt: 'Todo o picante, sem o caos.' },
+  tablo: { en: 'Reservations, run by AI.', pt: 'Reservas geridas por IA.' },
+  tenure: { en: 'A whole trip in one email.', pt: 'Uma viagem inteira num email.' },
+  'bombeiros-ilhavo': { en: '130 years, finally online.', pt: '130 anos, finalmente online.' },
+  materia: { en: 'Waste, turned into material.', pt: 'Resíduos feitos matéria.' },
+}
+
+// Case lines follow "Name. Result."
+export const works = [
+  {
+    slug: 'ecoxperience',
+    name: 'Ecoxperience',
+    result: { en: 'A checkout rebuilt from scratch.', pt: 'Um checkout refeito de raiz.' },
+    // TODO confirm: +300% figure and period (source: Figma, current site)
+    metric: tbc({ en: '+300% online sales', pt: '+300% vendas online' }, 'Confirm number and period before publishing'),
+    image: '/works/ecoxperience.webp',
+    tags: ['E-commerce', 'Web', 'Automation'],
+    year: '2023',
+  },
+  {
+    slug: 'tablo',
+    name: 'Tablō',
+    result: { en: 'AI-powered reservations for restaurants and hospitality.', pt: 'Reservas com IA para restaurantes e hotelaria.' },
+    image: '/works/tablo.webp',
+    tags: ['Product', 'AI'],
+    year: '2023',
+  },
+  {
+    slug: 'tenure',
+    name: 'Tenure',
+    result: { en: 'Trip planning reduced to one email and a boarding pass.', pt: 'Planear uma viagem reduzido a um email e um cartão de embarque.' },
+    image: '/works/tenure.webp',
+    tags: ['Product', 'Brand'],
+    year: '2023',
+  },
+  {
+    slug: 'nevo',
+    name: 'Nevo',
+    result: { en: 'Personal finance in a single, calm interface.', pt: 'Finanças pessoais numa só interface, calma.' },
+    image: '/works/nevo.png',
+    tags: ['Product', 'Fintech'],
+    year: '2024',
+  },
+  {
+    slug: 'bombeiros-ilhavo',
+    name: 'Bombeiros de Ílhavo',
+    result: { en: 'A 130-year-old institution, finally online.', pt: 'Uma instituição com 130 anos, finalmente online.' },
+    image: '/works/bvilhavo.webp',
+    tags: ['Web', 'Brand'],
+    year: '2024',
+  },
+  {
+    slug: 'materia',
+    name: 'Materia',
+    result: { en: 'Turning organic waste into engineered materials.', pt: 'Resíduos orgânicos transformados em materiais de engenharia.' },
+    // TODO: no Materia image in public/works yet. Shows a generated dot field until one is added.
+    image: null,
+    tags: ['Brand', 'Web'],
+    year: '2025',
+  },
 ]
 
-export const process = [
-  {
-    n: '01',
-    title: { pt: 'Descobrir', en: 'Discover' },
-    desc: {
-      pt: 'Mergulhamos no negócio, no mercado e nas pessoas. Boas perguntas antes de qualquer pixel.',
-      en: 'We dive into the business, the market and the people. Good questions before any pixel.',
-    },
-  },
-  {
-    n: '02',
-    title: { pt: 'Definir', en: 'Define' },
-    desc: {
-      pt: 'Traduzimos o que descobrimos em direção — estratégia, território visual e critérios de sucesso.',
-      en: 'We translate what we found into direction — strategy, visual territory and success criteria.',
-    },
-  },
-  {
-    n: '03',
-    title: { pt: 'Desenhar', en: 'Design' },
-    desc: {
-      pt: 'Onde a craft acontece. Iteramos rápido, mostramos cedo e refinamos até estar certo.',
-      en: 'Where the craft happens. We iterate fast, show early and refine until it is right.',
-    },
-  },
-  {
-    n: '04',
-    title: { pt: 'Entregar', en: 'Deliver' },
-    desc: {
-      pt: 'Ficheiros impecáveis, sistemas documentados e um handoff que a tua equipa vai agradecer.',
-      en: 'Immaculate files, documented systems and a handoff your team will thank us for.',
-    },
-  },
+export const proof = [
+  // TODO confirm: "40+" comes from Figma
+  { value: tbc(40, '40+ products shipped, from Figma'), suffix: '+', label: { en: 'Products shipped', pt: 'Produtos lançados' } },
+  { text: 'Framer Expert', label: { en: 'Verified', pt: 'Verificado' } },
+  { text: { en: 'Portugal + abroad', pt: 'Portugal + fora' }, label: { en: 'Clients', pt: 'Clientes' } },
 ]
 
-export const values = [
-  {
-    title: { pt: 'Detalhe é tudo', en: 'Detail is everything' },
-    desc: {
-      pt: 'O que separa o bom do memorável está sempre nos detalhes que ninguém pediu.',
-      en: 'What separates good from memorable is always in the details nobody asked for.',
+export const sprint = {
+  name: 'Product sprint',
+  duration: { en: '2 weeks', pt: '2 semanas' },
+  line: { en: 'From problem to tested prototype in two weeks.', pt: 'Do problema ao protótipo testado em duas semanas.' },
+  labels: { duration: { en: 'Duration', pt: 'Duração' }, price: { en: 'Price', pt: 'Preço' }, includes: { en: 'You get', pt: 'Inclui' } },
+  // Draft list, not in copy doc v0
+  includes: [
+    { en: 'Problem framing workshop', pt: 'Workshop para definir o problema' },
+    { en: 'Clickable prototype', pt: 'Protótipo clicável' },
+    { en: 'Tests with real users', pt: 'Testes com utilizadores reais' },
+    { en: 'Build plan and estimate', pt: 'Plano de construção e estimativa' },
+  ],
+  // TODO confirm: base price not decided by the studio
+  price: tbc({ en: 'From €X,XXX', pt: 'Desde X.XXX €' }, 'Sprint base price not set'),
+  // Draft answers, review with the studio before publishing.
+  faqTitle: { en: 'Before you book', pt: 'Antes de marcar' },
+  faq: [
+    {
+      q: { en: 'Who is it for?', pt: 'Para quem é?' },
+      a: { en: 'Teams with an idea or a problem that is not yet clear enough to build. Startups before a first version, companies before a big rebuild.', pt: 'Equipas com uma ideia ou um problema ainda pouco claro para construir. Startups antes da primeira versão, empresas antes de uma grande reconstrução.' },
     },
-  },
-  {
-    title: { pt: 'Poucos, mas bem', en: 'Few, but well' },
-    desc: {
-      pt: 'Trabalhamos em poucos projetos de cada vez. Foco é a nossa vantagem injusta.',
-      en: 'We take on few projects at a time. Focus is our unfair advantage.',
+    {
+      q: { en: 'What is not included?', pt: 'O que não está incluído?' },
+      a: { en: 'Production code, a full brand identity and ongoing support. Those come after, if the sprint shows they are worth it.', pt: 'Código de produção, identidade de marca completa e suporte contínuo. Isso vem depois, se o sprint mostrar que vale a pena.' },
     },
-  },
-  {
-    title: { pt: 'Design que trabalha', en: 'Design that works' },
-    desc: {
-      pt: 'Bonito não chega. Tem de vender, converter, funcionar. Craft com resultado.',
-      en: 'Beautiful is not enough. It has to sell, convert, work. Craft with results.',
+    {
+      q: { en: 'What do you need from us?', pt: 'O que precisam de nós?' },
+      a: { en: 'One decision-maker for the kick-off workshop and the final review, and access to a few real users for the tests.', pt: 'Uma pessoa que decide, no workshop inicial e na revisão final, e acesso a alguns utilizadores reais para os testes.' },
     },
-  },
-  {
-    title: { pt: 'Parceiros, não fornecedores', en: 'Partners, not vendors' },
-    desc: {
-      pt: 'Entramos como parte da tua equipa. O teu problema passa a ser o nosso.',
-      en: 'We come in as part of your team. Your problem becomes ours.',
+    {
+      q: { en: 'What happens after?', pt: 'O que acontece depois?' },
+      a: { en: 'You keep the prototype, the findings and a build plan with an estimate. Build it with us, with your team, or not at all.', pt: 'Fica com o protótipo, as conclusões e um plano de construção com estimativa. Construa connosco, com a sua equipa, ou não construa.' },
     },
-  },
-]
-
-export const clients = ['Lumen', 'Meridian', 'Ferve', 'Orbit', 'Casa Nova', 'Pulse', 'Northwind', 'Atlas']
-
-// Exploration / lab tiles — off-brief experiments, laid out as a mosaic.
-// `ratio` drives the masonry variety. Placeholder duotones for now.
-export const explorations = [
-  { name: 'ASCII', category: { pt: 'Ferramenta', en: 'Design Tool' }, colors: ['#0b0b0d', '#1d1d20'], ratio: '4 / 5' },
-  { name: 'Kinetic Type', category: { pt: 'Motion', en: 'Motion' }, colors: ['#ffc700', '#0b0b0d'], ratio: '4 / 3' },
-  { name: 'Midjourney', category: { pt: 'Exploração', en: 'Exploration' }, colors: ['#7c8cff', '#0b0b0d'], ratio: '3 / 4' },
-  { name: 'OiOne', category: { pt: 'Interno', en: 'Internal' }, colors: ['#ff7a4d', '#151517'], ratio: '16 / 11' },
-  { name: 'Noteworthy', category: { pt: 'Conceito', en: 'Concept' }, colors: ['#0b0b0d', '#ffc700'], ratio: '1 / 1' },
-  { name: 'Paleta', category: { pt: 'Estudo de cor', en: 'Colour study' }, colors: ['#ff5c8a', '#0b0b0d'], ratio: '3 / 4' },
-  { name: 'Warlock Island', category: { pt: 'Jogo', en: 'Game' }, colors: ['#4de3c1', '#0b0b0d'], ratio: '16 / 9' },
-  { name: 'SuppStack', category: { pt: 'Produto', en: 'Product' }, colors: ['#e8e2d4', '#0b0b0d'], ratio: '3 / 4' },
-  { name: 'Grelha', category: { pt: 'Sistema', en: 'System' }, colors: ['#1d1d20', '#151517'], ratio: '4 / 5' },
-  { name: 'Ícones', category: { pt: 'Set', en: 'Set' }, colors: ['#ffc700', '#151517'], ratio: '1 / 1' },
-  { name: 'Web Toy', category: { pt: 'Experiência', en: 'Experiment' }, colors: ['#7c8cff', '#151517'], ratio: '4 / 3' },
-  { name: '3D', category: { pt: 'Exploração', en: 'Exploration' }, colors: ['#ff7a4d', '#0b0b0d'], ratio: '3 / 4' },
-]
-
-export const social = [
-  { label: 'Instagram', href: 'https://instagram.com' },
-  { label: 'Behance', href: 'https://behance.net' },
-  { label: 'LinkedIn', href: 'https://linkedin.com' },
-  { label: 'Dribbble', href: 'https://dribbble.com' },
-]
+  ],
+}
 
 export const contact = {
-  email: 'hello@rochadesign.pt',
-  location: 'Portugal · Remoto no mundo',
-  locationEn: 'Portugal · Remote worldwide',
+  lead: { en: 'Have something in mind?', pt: 'Tem algo em mente?' },
+  title: { en: 'Tell us what you’re building.', pt: 'Diga-nos o que está a construir.' },
+}
+
+// Full case content. Only Ecoxperience is written; the others show a short version.
+export const cases = {
+  ecoxperience: {
+    client: 'Ecoxperience',
+    sector: { en: 'Sustainable cleaning products', pt: 'Produtos de limpeza sustentáveis' },
+    services: ['Web', 'E-commerce', 'Automation'],
+    platform: 'Shopify',
+    intro: {
+      en: 'Ecoxperience sells refillable, eco-certified cleaning products. The brand had grown. The WooCommerce store had not: slow pages, conflicting plugins and a look from two years ago.',
+      pt: 'A Ecoxperience vende produtos de limpeza recarregáveis e com certificação ecológica. A marca tinha crescido. A loja em WooCommerce não: páginas lentas, plugins em conflito e um visual de há dois anos.',
+    },
+    results: [
+      // TODO confirm: both figures come from the current site, period not stated
+      { value: tbc('+300%', 'Confirm number and period'), label: { en: 'Online sales in the months after launch', pt: 'Vendas online nos meses após o lançamento' }, signal: true },
+      { value: tbc('−45%', 'Confirm number and how it was measured'), label: { en: 'Time to complete checkout', pt: 'Tempo para concluir o checkout' } },
+      { value: 'Shopify', label: { en: 'Migrated from WooCommerce', pt: 'Migrado de WooCommerce' } },
+    ],
+    chapters: [
+      {
+        eyebrow: { en: 'Problem', pt: 'Problema' },
+        title: { en: 'The store held the brand back.', pt: 'A loja travava a marca.' },
+        body: {
+          en: 'Every change took a developer. Pages loaded slowly, checkout lost people at each step, and the store no longer matched the brand customers knew.',
+          pt: 'Cada alteração precisava de um programador. As páginas eram lentas, o checkout perdia pessoas a cada passo e a loja já não correspondia à marca que os clientes conheciam.',
+        },
+      },
+      {
+        eyebrow: { en: 'Approach', pt: 'Abordagem' },
+        title: { en: 'Rebuild the store. Then automate the story.', pt: 'Refazer a loja. Depois, automatizar a história.' },
+        body: {
+          en: 'We moved the store to Shopify and redesigned it end to end: navigation, product pages, checkout, post-purchase and email. An automation layer turns every order into a real impact figure, sent to the customer.',
+          pt: 'Passámos a loja para Shopify e redesenhámo-la de ponta a ponta: navegação, páginas de produto, checkout, pós-compra e email. Uma camada de automação transforma cada encomenda num número de impacto real, enviado ao cliente.',
+        },
+      },
+      {
+        eyebrow: { en: 'Result', pt: 'Resultado' },
+        title: { en: 'A store that sells and explains itself.', pt: 'Uma loja que vende e se explica.' },
+        body: {
+          en: 'Checkout is shorter, the team edits the store without a developer, and each order shows the plastic it saved. The sustainable choice is now the easy one.',
+          pt: 'O checkout é mais curto, a equipa edita a loja sem programador e cada encomenda mostra o plástico que poupou. A escolha sustentável passou a ser a mais fácil.',
+        },
+      },
+    ],
+    quote: {
+      lead: { en: 'When the product is good and the mission is real,', pt: 'Quando o produto é bom e a missão é real,' },
+      text: { en: 'design gets out of the way.', pt: 'o design sai do caminho.' },
+    },
+  },
 }

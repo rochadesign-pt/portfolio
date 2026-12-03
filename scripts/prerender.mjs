@@ -1,72 +1,83 @@
-// Per-route <head> prerender. After `vite build`, write dist/<route>/index.html
-// for every route with that route's SEO baked into the <head> (title,
-// description, canonical, Open Graph, Twitter) — so social scrapers and crawlers
-// that don't run JS get the correct per-page metadata. The <body> stays the
-// empty SPA shell: the client boots normally (createRoot), so there is no double
-// render and no hydration mismatch from the localStorage-based language/theme.
+// Static prerender. After the client build (dist/) and the SSR build (dist-ssr/), render every
+// route in both languages to real HTML: body content, per-page <head> (title, description,
+// canonical, hreflang, Open Graph) and the Sanity data the page was built with (window.__CMS__),
+// so the browser hydrates instead of rendering from scratch. Also writes 404.html and sitemap.xml.
+//
+// SITE_URL sets the absolute origin for canonical/OG links (default: the planned domain, TBC).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { dict } from '../src/i18n/dict.js'
-import { projects } from '../src/data/projects.js'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const SITE = 'https://rochadesign.pt'
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const root = resolve(__dirname, '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const SITE = (process.env.SITE_URL || 'https://rochadesign.pt').replace(/\/$/, '') // TODO confirm domain
 
-const esc = (s) =>
-  String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const ssr = await import(pathToFileURL(resolve(root, 'dist-ssr/entry-server.js')).href)
+const { render, resolvePage, pageMeta, localWorks, fetchCms, mergeWorks } = ssr
 
-// Route -> { title, description }. Mirrors what useSeo sets at runtime.
-const seo = dict.pt.seo
-const routeMeta = {
-  '/': seo.home,
-  '/work': seo.work,
-  '/services': seo.services,
-  '/studio': seo.studio,
-  '/contact': seo.contact,
-}
-for (const p of projects) {
-  routeMeta[`/work/${p.slug}`] = {
-    title: `${p.title} — Rocha Design Studio`,
-    description: `${p.category} · ${p.tagline.pt}`,
-  }
+let cms = []
+try {
+  cms = await fetchCms()
+  console.log(`[prerender] Sanity: ${cms.length} projects`)
+} catch (e) {
+  console.warn(`[prerender] Sanity unreachable (${e.message}); building with local data only`)
 }
 
-// Match a <meta> tag by one of its attributes, tolerant of multi-line
-// formatting and attribute order ([^>] spans newlines but stops at the tag's >).
-const metaRe = (attr, value) => new RegExp(`<meta\\b[^>]*\\b${attr}="${value}"[^>]*>`)
-const CANONICAL_RE = /<link\b[^>]*\brel="canonical"[^>]*>/
-
-// Rewrite the head tags that are route-specific.
-function patchHead(html, { title, description, url }) {
-  const t = esc(title)
-  const d = esc(description)
-  return html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
-    .replace(CANONICAL_RE, `<link rel="canonical" href="${url}" />`)
-    .replace(metaRe('property', 'og:url'), `<meta property="og:url" content="${url}" />`)
-    .replace(metaRe('name', 'description'), `<meta name="description" content="${d}" />`)
-    .replace(metaRe('property', 'og:title'), `<meta property="og:title" content="${t}" />`)
-    .replace(metaRe('property', 'og:description'), `<meta property="og:description" content="${d}" />`)
-    .replace(metaRe('name', 'twitter:title'), `<meta name="twitter:title" content="${t}" />`)
-    .replace(metaRe('name', 'twitter:description'), `<meta name="twitter:description" content="${d}" />`)
-}
+// Same merge as the CmsProvider: CMS projects first, then local-only works.
+const cmsSlugs = cms.map((p) => p.slug)
+const slugs = [...cmsSlugs, ...localWorks.map((w) => w.slug).filter((s) => !cmsSlugs.includes(s))]
+const paths = ['/', '/privacy', ...slugs.map((s) => `/work/${s}`)]
 
 const template = readFileSync(resolve(root, 'dist/index.html'), 'utf8')
-if (!metaRe('name', 'description').test(template) || !CANONICAL_RE.test(template)) {
-  throw new Error('prerender: description meta or canonical link not found in built index.html')
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c')
+const metaRe = (attr, key) => new RegExp(`<meta\\b[^>]*\\b${attr}="${key}"[^>]*>`)
+
+function page(url, path, lang, cmsWorks) {
+  const { page: kind, work } = resolvePage(path, cmsWorks)
+  const m = pageMeta({ page: kind, path, work, lang, origin: SITE })
+  const body = render(url, cms)
+  const alt = m.alternates.map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${u}" />`).join('\n    ')
+  return template
+    .replace('<html lang="en"', `<html lang="${lang === 'pt' ? 'pt-PT' : 'en'}"`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(m.title)}</title>`)
+    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${m.url}" />\n    ${alt}`)
+    .replace(metaRe('name', 'description'), `<meta name="description" content="${esc(m.description)}" />`)
+    .replace(metaRe('name', 'robots'), `<meta name="robots" content="${m.robots}" />`)
+    .replace(metaRe('property', 'og:url'), `<meta property="og:url" content="${m.url}" />`)
+    .replace(metaRe('property', 'og:locale'), `<meta property="og:locale" content="${m.ogLocale}" />`)
+    .replace(metaRe('property', 'og:title'), `<meta property="og:title" content="${esc(m.title)}" />`)
+    .replace(metaRe('property', 'og:description'), `<meta property="og:description" content="${esc(m.description)}" />`)
+    .replace(metaRe('property', 'og:image'), `<meta property="og:image" content="${m.ogImage}" />`)
+    .replace(metaRe('name', 'twitter:image'), `<meta name="twitter:image" content="${m.ogImage}" />`)
+    .replace('<div id="root"></div>', `<div id="root">${body}</div>\n    <script>window.__CMS__=${json(cms)}</script>`)
 }
 
-let ok = 0
-for (const [route, meta] of Object.entries(routeMeta)) {
-  const url = route === '/' ? `${SITE}/` : `${SITE}${route}`
-  const html = patchHead(template, { ...meta, url })
-  const outPath =
-    route === '/' ? resolve(root, 'dist/index.html') : resolve(root, `dist${route}/index.html`)
-  mkdirSync(dirname(outPath), { recursive: true })
-  writeFileSync(outPath, html)
-  ok++
-}
+// Works list as the client builds it, for page resolution and titles.
+const works = mergeWorks(cms)
 
-console.log(`[prerender] wrote per-route <head> for ${ok} pages`)
+let n = 0
+for (const lang of ['en', 'pt']) {
+  for (const path of paths) {
+    const url = lang === 'pt' ? (path === '/' ? '/pt' : `/pt${path}`) : path
+    // /work/nevo → dist/work/nevo.html (served at /work/nevo with cleanUrls on Vercel, and by vite preview).
+    const out = url === '/' ? resolve(root, 'dist/index.html') : resolve(root, 'dist', `.${url}.html`)
+    mkdirSync(dirname(out), { recursive: true })
+    writeFileSync(out, page(url, path, lang, works))
+    n++
+  }
+}
+writeFileSync(resolve(root, 'dist/404.html'), page('/404', '/404', 'en', works))
+
+const loc = (p, l) => SITE + (l === 'pt' ? (p === '/' ? '/pt' : `/pt${p}`) : p)
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ...paths.flatMap((p) =>
+    ['en', 'pt'].map(
+      (l) => `  <url><loc>${loc(p, l)}</loc><xhtml:link rel="alternate" hreflang="en" href="${loc(p, 'en')}"/><xhtml:link rel="alternate" hreflang="pt-PT" href="${loc(p, 'pt')}"/></url>`
+    )
+  ),
+  '</urlset>',
+].join('\n')
+writeFileSync(resolve(root, 'dist/sitemap.xml'), sitemap + '\n')
+console.log(`[prerender] ${n} pages + 404.html + sitemap.xml (${SITE})`)

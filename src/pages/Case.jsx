@@ -1,0 +1,437 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { gsap } from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { getLenis } from '../lib/smooth-scroll'
+import { useRouter, consumeZoomEntry, HeroMedia, ZOOM_LANDED } from '../lib/router'
+import { cases as localCases, ui } from '../data/site'
+import { useCms } from '../lib/cms'
+import DotPlate from '../components/DotPlate'
+import { useLang } from '../lib/i18n'
+import { Eyebrow, Tag, Tbc, Reveal, Button, ArrowRight } from '../components/ui'
+import WorkCard from '../components/WorkCard'
+import Contact from '../components/Contact'
+
+export default function Case({ slug }) {
+  const { t } = useLang()
+  const { works, cases } = useCms()
+  const work = works.find((w) => w.slug === slug)
+  if (!work) return <NotFound />
+  const cms = cases[slug]
+  const local = !cms ? localCases[slug] : null
+  const idx = works.indexOf(work)
+  const next = works[(idx + 1) % works.length]
+
+  return (
+    <div className="case">
+      <CaseHero work={work} />
+      <CaseIntro work={work} data={cms || local} />
+      {cms ? <CmsBody data={cms} /> : local ? <CaseBody work={work} data={local} /> : <CaseSoon />}
+      <section className="section next" aria-labelledby="next-title">
+        <div className="container">
+          <Eyebrow>{t(ui.nextProject)}</Eyebrow>
+          <h2 id="next-title" className="sr-only">
+            {t(ui.nextProject)}: {next.name}
+          </h2>
+          <WorkCard work={next} size="lg" headingLevel={3} />
+        </div>
+      </section>
+      <Contact />
+    </div>
+  )
+}
+
+/*
+  Hero: full viewport, same media as the zoom overlay, so the overlay lands exactly on it.
+  When we arrive through the zoom, the hero text waits for "rds:zoomlanded" (fallback 1.4 s),
+  then staggers in (GSAP, 0.9 s power3.out, 0.12 s apart), as on V2.
+*/
+function CaseHero({ work }) {
+  const { t } = useLang()
+  const root = useRef(null)
+  const [viaZoom] = useState(() => consumeZoomEntry())
+  const [ready, setReady] = useState(!viaZoom)
+  const reduce = useReducedMotion()
+  const { scrollY } = useScroll()
+  const y = useTransform(scrollY, [0, 900], [0, reduce ? 0 : 140])
+
+  useEffect(() => {
+    if (!viaZoom) return
+    const on = () => setReady(true)
+    window.addEventListener(ZOOM_LANDED, on)
+    const t = setTimeout(on, 1400)
+    return () => {
+      window.removeEventListener(ZOOM_LANDED, on)
+      clearTimeout(t)
+    }
+  }, [viaZoom])
+
+  useGSAP(
+    () => {
+      if (!ready || !viaZoom) return // direct visits use the CSS intro (.case-hero-intro)
+      const items = root.current.querySelectorAll('[data-hero]')
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return gsap.set(items, { opacity: 1, y: 0 })
+      gsap.fromTo(items, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12, delay: viaZoom ? 0 : 0.2 })
+    },
+    { dependencies: [ready], scope: root }
+  )
+
+  return (
+    <section className={`case-hero ${viaZoom ? 'is-pending' : 'case-hero-intro'}`} ref={root} aria-labelledby="case-title">
+      <motion.div className="case-hero-media" style={{ y }}>
+        <HeroMedia image={work.image} alt={`${work.name}, project overview`} />
+      </motion.div>
+      <div className="case-hero-content container">
+        <div data-hero className="case-hero-eyebrow">
+          <Eyebrow>
+            {work.concept ? t({ en: 'Concept', pt: 'Conceito' }) : t(ui.caseStudy)} · {work.year}
+          </Eyebrow>
+        </div>
+        <h1 id="case-title" className="display-xl case-title" data-hero>
+          {work.name}.
+        </h1>
+        <p className="h2 case-result" data-hero>
+          {t(work.result)}
+        </p>
+      </div>
+    </section>
+  )
+}
+
+function CaseIntro({ work, data }) {
+  const { t } = useLang()
+  const F = ui.facts
+  return (
+    <section className="section case-intro" aria-label="Overview">
+      <div className="container case-intro-grid">
+        <Reveal>
+          {data?.intro ? <p className="h2 case-lede">{t(data.intro)}</p> : <p className="h2 case-lede muted">{t(work.result)}</p>}
+        </Reveal>
+        <Reveal delay={0.08} className="case-aside">
+          <dl className="facts">
+            {data && (
+              <>
+                <div>
+                  <dt className="label">{t(F.client)}</dt>
+                  <dd>{data.client}</dd>
+                </div>
+                {data.sector && (
+                  <div>
+                    <dt className="label">{t(F.sector)}</dt>
+                    <dd>{t(data.sector)}</dd>
+                  </div>
+                )}
+                {data.platform && (
+                  <div>
+                    <dt className="label">{t(F.platform)}</dt>
+                    <dd>{data.platform}</dd>
+                  </div>
+                )}
+                {data.country && (
+                  <div>
+                    <dt className="label">{t({ en: 'Country', pt: 'País' })}</dt>
+                    <dd>{data.country}</dd>
+                  </div>
+                )}
+              </>
+            )}
+            <div>
+              <dt className="label">{t(F.year)}</dt>
+              <dd>{work.year}</dd>
+            </div>
+            <div>
+              <dt className="label">{t(F.services)}</dt>
+              <dd className="facts-tags">
+                {(data?.services || work.tags).map((tg) => (
+                  <Tag key={tg}>{tg}</Tag>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+const NUMBERS = { en: 'In numbers', pt: 'Em números' }
+const CHAPTERS = { en: 'Chapters', pt: 'Capítulos' }
+
+/* Sticky chapter index (as on V2): a rail with one dot per chapter; the one in view turns Signal,
+   the rail fills down to it. Click scrolls there through Lenis. Hidden under 1024px. */
+function Toc({ items }) {
+  const { t } = useLang()
+  const [active, setActive] = useState(0)
+  useEffect(() => {
+    const els = items.map((it) => document.getElementById(it.id)).filter(Boolean)
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(els.indexOf(e.target))),
+      { rootMargin: '-35% 0px -60% 0px' }
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [items])
+  const go = (e, id) => {
+    e.preventDefault()
+    const el = document.getElementById(id)
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(el, { offset: -120 })
+    else el?.scrollIntoView({ behavior: 'smooth' })
+  }
+  const fill = items.length > 1 ? (active / (items.length - 1)) * 100 : 0
+  return (
+    <nav className="toc" aria-label={t(CHAPTERS)}>
+      <p className="label toc-label">{t(CHAPTERS)}</p>
+      <ol className="toc-list" style={{ '--fill': `${fill}%` }}>
+        {items.map((it, i) => (
+          <li key={it.id} className={i === active ? 'is-active' : i < active ? 'is-past' : ''}>
+            <a href={`#${it.id}`} onClick={(e) => go(e, it.id)} aria-current={i === active ? 'true' : undefined}>
+              <span className="toc-dot" aria-hidden="true" />
+              <span className="toc-n">0{i + 1}</span>
+              <span>{it.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+// Live captures of ecox.pt (Nov 2026). TODO: swap for the studio's own design exports where they exist.
+const IMG = '/works/ecoxperience'
+
+function Shot({ src, cap, phone }) {
+  return (
+    <figure className={`shot ${phone ? 'shot-phone' : 'shot-screen'}`}>
+      <img src={src} alt={cap} loading="lazy" />
+      <figcaption className="label shot-cap">{cap}</figcaption>
+    </figure>
+  )
+}
+
+function CaseBody({ work, data }) {
+  const { t } = useLang()
+  const items = [{ id: 'ch-numbers', label: t(NUMBERS) }, ...data.chapters.map((c, i) => ({ id: `ch-${i + 1}`, label: t(c.eyebrow) }))]
+  return (
+    <>
+      <div className="container case-layout">
+        <aside className="case-aside-toc">
+          <Toc items={items} />
+        </aside>
+        <div className="case-main">
+          <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
+            <Eyebrow index="01">{t(NUMBERS)}</Eyebrow>
+            <ul className="results-grid">
+              {data.results.map((r, i) => (
+                <Reveal as="li" key={i} delay={i * 0.08} className={`result ${r.signal ? 'is-signal' : ''}`}>
+                  <span className="display result-value">
+                    <Tbc v={r.value} />
+                  </span>
+                  <span className="muted">{t(r.label)}</span>
+                </Reveal>
+              ))}
+            </ul>
+          </section>
+
+          {data.chapters.map((c, i) => (
+            <section className="section-tight chapter" key={i} id={`ch-${i + 1}`}>
+              <Eyebrow index={`0${i + 2}`}>{t(c.eyebrow)}</Eyebrow>
+              <Reveal>
+                <h2 className="h1 chapter-title">{t(c.title)}</h2>
+              </Reveal>
+              <Reveal delay={0.08}>
+                <p className="lead muted chapter-body">{t(c.body)}</p>
+              </Reveal>
+              {i === 0 && (
+                <Reveal className="gallery">
+                  <Shot src={`${IMG}/store-collection.webp`} cap="ecox.pt · collection" />
+                </Reveal>
+              )}
+              {i === 1 && (
+                <>
+                  <Reveal className="gallery">
+                    <Shot src={`${IMG}/store-product.webp`} cap="ecox.pt · product page" />
+                  </Reveal>
+                  <div className="gallery gallery-3">
+                    {['mobile-home', 'mobile-collection', 'mobile-product'].map((m, k) => (
+                      <Reveal key={m} delay={k * 0.08}>
+                        <Shot src={`${IMG}/${m}.webp`} phone cap={['Home', 'Collection', 'Product'][k]} />
+                      </Reveal>
+                    ))}
+                  </div>
+                </>
+              )}
+              {i === 2 && (
+                <div className="gallery gallery-2">
+                  <Reveal>
+                    <Shot src={`${IMG}/store-values.webp`} cap="ecox.pt · purpose" />
+                  </Reveal>
+                  <Reveal delay={0.08}>
+                    <Shot src={`${IMG}/store-campaign.webp`} cap="ecox.pt · seasonal campaign" />
+                  </Reveal>
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <section className="section quote">
+        <div className="container">
+          <Reveal>
+            {/* Studio line, not a client quote. Swap for a real client quote if one exists. */}
+            <p className="display quote-text">
+              <span className="muted">{t(data.quote.lead)}</span> {t(data.quote.text)}
+            </p>
+          </Reveal>
+        </div>
+      </section>
+    </>
+  )
+}
+
+/* Case body from Sanity: numbers, then Challenge / Approach / Outcome, then the gallery blocks
+   (image + note, half images pair up, colour palettes), then the client quote. */
+
+// "The platform. Shopify was…" → lead phrase in foreground, rest muted (emphasis by tone only).
+function Para({ text }) {
+  const m = text.match(/^([^.?!]{2,48}[.?!])\s+(.*)$/s)
+  return m ? (
+    <p className="lead chapter-p">
+      <span className="chapter-lead">{m[1]}</span> <span className="muted">{m[2]}</span>
+    </p>
+  ) : (
+    <p className="lead muted chapter-p">{text}</p>
+  )
+}
+
+function Block({ b }) {
+  const { t } = useLang()
+  const note = (b.heading || b.caption) && (
+    <figcaption className="block-note">
+      {b.heading && <span className="block-heading">{t(b.heading)}</span>} {b.caption && <span className="muted">{t(b.caption)}</span>}
+    </figcaption>
+  )
+  if (b.kind === 'palette')
+    return (
+      <figure className="block block-full block-palette">
+        <div className="swatches">
+          {b.swatches.map((s) => (
+            <div key={s.hex} className="swatch">
+              <span className="swatch-chip" style={{ background: s.hex }} />
+              <span className="label">{s.name}</span>
+              <span className="label swatch-hex">{s.hex}</span>
+            </div>
+          ))}
+        </div>
+        {note}
+      </figure>
+    )
+  return (
+    <figure className={`block block-${b.width} block-${b.aspect}`}>
+      <div className="block-media">
+        {b.src ? <img src={b.src} srcSet={b.srcSet} sizes={b.width === 'half' ? '(max-width: 860px) 100vw, 40vw' : '(max-width: 860px) 100vw, 80vw'} alt={b.heading ? t(b.heading) : ''} loading="lazy" decoding="async" /> : <DotPlate seed={b.key?.length || 5} label={t(ui.imageSoon)} />}
+      </div>
+      {note}
+    </figure>
+  )
+}
+
+function CmsBody({ data }) {
+  const { t } = useLang()
+  const items = [
+    ...(data.results.length ? [{ id: 'ch-numbers', label: t(NUMBERS) }] : []),
+    ...data.chapters.map((c) => ({ id: `ch-${c.key}`, label: t(c.eyebrow) })),
+    ...(data.blocks.length ? [{ id: 'ch-gallery', label: t({ en: 'Work', pt: 'Trabalho' }) }] : []),
+  ]
+  let n = 0
+  return (
+    <>
+      <div className="container case-layout">
+        <aside className="case-aside-toc">
+          <Toc items={items} />
+        </aside>
+        <div className="case-main">
+          {data.results.length > 0 && (
+            <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
+              <Eyebrow index={`0${++n}`}>{t(NUMBERS)}</Eyebrow>
+              <ul className="results-grid">
+                {data.results.map((r, i) => (
+                  <Reveal as="li" key={i} delay={i * 0.08} className={`result ${r.signal ? 'is-signal' : ''}`}>
+                    <span className="display result-value">{r.value}</span>
+                    <span className="muted">{t(r.label)}</span>
+                  </Reveal>
+                ))}
+              </ul>
+            </section>
+          )}
+          {data.chapters.map((c) => (
+            <section className="section-tight chapter" key={c.key} id={`ch-${c.key}`}>
+              <Eyebrow index={`0${++n}`}>{t(c.eyebrow)}</Eyebrow>
+              <div className="chapter-paras">
+                {t(c.paras).map((p, i) => (
+                  <Reveal key={i} delay={Math.min(i, 3) * 0.05}>
+                    <Para text={p} />
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          ))}
+          {data.blocks.length > 0 && (
+            <section className="section-tight" id="ch-gallery" aria-label={t({ en: 'Work', pt: 'Trabalho' })}>
+              <Eyebrow index={`0${++n}`}>{t({ en: 'Work', pt: 'Trabalho' })}</Eyebrow>
+              <div className="blocks">
+                {data.blocks.map((b, i) => (
+                  <Reveal key={b.key || i} className={`block-wrap block-wrap-${b.kind === 'palette' ? 'full' : b.width}`}>
+                    <Block b={b} />
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {data.quote && (
+        <section className="section quote">
+          <div className="container">
+            <Reveal as="figure" className="quote-fig">
+              <blockquote className="display quote-text">“{t(data.quote.text)}”</blockquote>
+              <figcaption className="label">
+                {data.quote.author}
+                {data.quote.role ? `, ${t(data.quote.role)}` : ''}
+              </figcaption>
+            </Reveal>
+          </div>
+        </section>
+      )}
+    </>
+  )
+}
+
+function CaseSoon() {
+  const { navigate } = useRouter()
+  const { t } = useLang()
+  return (
+    <section className="section-tight">
+      <div className="container case-soon">
+        <p className="lead muted">{t(ui.caseSoon)}</p>
+        <Button variant="outline" href="/" onClick={(e) => (e.preventDefault(), navigate('/'))}>
+          {t(ui.cta.back)} <ArrowRight />
+        </Button>
+      </div>
+    </section>
+  )
+}
+
+function NotFound() {
+  const { navigate } = useRouter()
+  return (
+    <div className="section container" style={{ paddingTop: 200 }}>
+      <h1 className="display">Not found.</h1>
+      <Button href="/" onClick={(e) => (e.preventDefault(), navigate('/'))}>
+        Go home
+      </Button>
+    </div>
+  )
+}

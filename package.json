@@ -1,39 +1,24 @@
 {
-  "name": "rds-portfolio",
+  "name": "rocha-site",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "sitemap": "node scripts/gen-sitemap.mjs",
-    "prebuild": "node scripts/gen-sitemap.mjs",
-    "build": "vite build && node scripts/prerender.mjs",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && NODE_ENV=production node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "build:spa": "vite build"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
-    "@sanity/client": "^7.26.0",
-    "@sanity/image-url": "^2.1.1",
-    "@sanity/react-loader": "^2.1.2",
-    "@sanity/visual-editing": "^5.7.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
-    "framer-motion": "^12.42.2",
-    "gsap": "^3.15.0",
-    "lenis": "^1.3.25",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "react-router-dom": "^7.18.2",
-    "tailwindcss": "^4.3.3"
+    "@gsap/react": "^2.1.1",
+    "framer-motion": "^11.11.17",
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.14",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
-    "oxlint": "^1.71.0",
-    "playwright": "^1.62.1",
-    "vite": "^8.1.1"
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
   }
 }

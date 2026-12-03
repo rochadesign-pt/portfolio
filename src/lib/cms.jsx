@@ -1,0 +1,150 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { works as localWorks, testimonials as localQuotes, teasers } from '../data/site'
+
+/*
+  Case studies come live from the V2 Sanity project (same CMS as the current site).
+  Public dataset, read through the API CDN with a plain GROQ GET, no SDK.
+
+  - Works on the home and the "next project" card: CMS projects in CMS order, then any local
+    work in data/site.js that the CMS does not have yet (Tablō, Tenure…), shown as short cases.
+  - If the CMS is unreachable, everything falls back to data/site.js.
+  - Gallery blocks without an uploaded image show a dot plate until one is added in Sanity.
+*/
+
+const PROJECT = import.meta.env.VITE_SANITY_PROJECT_ID || 'amrp5r6y'
+const DATASET = import.meta.env.VITE_SANITY_DATASET || 'production'
+const API = `https://${PROJECT}.apicdn.sanity.io/v2024-01-01/data/query/${DATASET}`
+
+const QUERY = `*[_type == "project" && defined(slug.current)] | order(order asc){
+  "slug": slug.current, title, isCaseStudy, concept, category, industry, country, year, services, disciplines,
+  "cover": coverImage.asset->url, tagline, intro, challenge, approach, outcome, quote, results,
+  gallery[]{
+    _type, _key,
+    _type == "captionedImage" => { width, aspect, heading, caption, "img": image.asset->url },
+    _type == "paletteBlock" => { heading, caption, swatches[]{ hex, name } }
+  }
+}`
+
+// Sanity image CDN: resize + modern format.
+export const sized = (url, w) => (url ? `${url}?w=${w}&auto=format&q=80` : null)
+export const srcSet = (url, widths = [640, 960, 1400, 2000]) => (url ? widths.map((w) => `${sized(url, w)} ${w}w`).join(', ') : undefined)
+
+// Locale objects from Sanity carry _type; keep only { en, pt } so t() picks the language.
+const loc = (v) => (v && (v.en || v.pt) ? { en: v.en || v.pt, pt: v.pt || v.en } : null)
+const paras = (v) => {
+  const split = (s) => (s || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+  return v ? { en: split(v.en || v.pt), pt: split(v.pt || v.en) } : null
+}
+
+// Until images are uploaded to the Ecoxperience gallery in Sanity, use our ecox.pt captures where they match.
+const LOCAL_SHOTS = {
+  ecoxperience: {
+    'The new store': '/works/ecoxperience/store-campaign.webp',
+    'Collections without the noise': '/works/ecoxperience/mobile-collection.webp',
+    'Impact, in real time': '/works/ecoxperience/store-values.webp',
+  },
+}
+
+function mapProject(p) {
+  const concept = p.concept === true || /concept|study/i.test(p.category || '')
+  const local = localWorks.find((w) => w.slug === p.slug)
+  return {
+    work: {
+      slug: p.slug,
+      name: p.title,
+      result: loc(p.tagline) || local?.result || '',
+      teaser: teasers[p.slug] || loc(p.tagline) || local?.result || '',
+      image: sized(p.cover, 2400) || local?.image || null,
+      thumb: sized(p.cover, 1400) || local?.image || null,
+      srcSet: srcSet(p.cover),
+      tags: [...(p.disciplines?.length ? p.disciplines : local?.tags || []), ...(concept ? ['Concept'] : [])],
+      year: p.year || local?.year || '',
+      concept,
+      metric: p.results?.[0] && !concept && /^[+−-]/.test(p.results[0].value) ? { en: `${p.results[0].value} ${p.results[0].label?.en?.toLowerCase() || ''}`.trim(), pt: `${p.results[0].value} ${p.results[0].label?.pt?.toLowerCase() || ''}`.trim() } : null,
+    },
+    case: p.isCaseStudy === false
+      ? null
+      : {
+          client: p.title,
+          concept,
+          category: p.category,
+          sector: loc(p.industry),
+          country: p.country,
+          services: p.services || [],
+          intro: loc(p.intro),
+          results: (p.results || []).map((r, i) => ({ value: r.value, label: loc(r.label) || '', signal: i === 0 && !concept })),
+          chapters: [
+            { key: 'challenge', eyebrow: { en: 'Challenge', pt: 'Desafio' }, paras: paras(p.challenge) },
+            { key: 'approach', eyebrow: { en: 'Approach', pt: 'Abordagem' }, paras: paras(p.approach) },
+            { key: 'outcome', eyebrow: { en: 'Outcome', pt: 'Resultado' }, paras: paras(p.outcome) },
+          ].filter((c) => c.paras && c.paras.en.length),
+          blocks: (p.gallery || []).map((g) =>
+            g._type === 'paletteBlock'
+              ? { kind: 'palette', key: g._key, heading: loc(g.heading), caption: loc(g.caption), swatches: (g.swatches || []).filter((s) => s?.hex) }
+              : {
+                  kind: 'image',
+                  key: g._key,
+                  src: sized(g.img, 2000) || LOCAL_SHOTS[p.slug]?.[g.heading?.en] || null,
+                  srcSet: srcSet(g.img),
+                  width: g.width || 'full',
+                  aspect: g.aspect || 'wide',
+                  heading: loc(g.heading),
+                  caption: loc(g.caption),
+                }
+          ),
+          quote: p.quote?.text ? { text: loc(p.quote.text), author: p.quote.author, role: loc(p.quote.role) } : null,
+        },
+  }
+}
+
+/** CMS projects in CMS order, then local works the CMS does not have yet. */
+export function mergeWorks(raw) {
+  const cms = raw.map(mapProject)
+  const slugs = new Set(cms.map((p) => p.work.slug))
+  return [...cms.map((p) => p.work), ...localWorks.filter((w) => !slugs.has(w.slug)).map((w) => ({ ...w, teaser: teasers[w.slug] || w.result }))]
+}
+
+const CmsCtx = createContext(null)
+
+/** Raw GROQ result. Used at build time (prerender) and in the browser. */
+export async function fetchCms() {
+  const r = await fetch(`${API}?query=${encodeURIComponent(QUERY)}`)
+  if (!r.ok) throw new Error(`Sanity ${r.status}`)
+  return (await r.json()).result || []
+}
+
+/*
+  initial: the raw result baked into the page at build time (window.__CMS__), so the first render
+  matches the prerendered HTML. The browser still refetches once, quietly, to pick up edits
+  made in Sanity since the last build.
+*/
+export function CmsProvider({ children, initial }) {
+  const seed = initial ?? (typeof window !== 'undefined' ? window.__CMS__ : undefined)
+  const [state, setState] = useState(() => (seed ? { status: 'ready', raw: seed } : { status: 'loading', raw: [] }))
+  useEffect(() => {
+    let alive = true
+    fetchCms()
+      .then((raw) => alive && setState((s) => (JSON.stringify(s.raw) === JSON.stringify(raw) && s.status === 'ready' ? s : { status: 'ready', raw })))
+      .catch(() => alive && setState((s) => (s.status === 'ready' ? s : { status: 'error', raw: [] })))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const value = useMemo(() => {
+    const cms = state.raw.map(mapProject)
+    const works = mergeWorks(state.raw)
+    const cases = Object.fromEntries(cms.filter((p) => p.case).map((p) => [p.work.slug, p.case]))
+    // Real client quotes from the CMS first, then the placeholders.
+    const withQuote = cms.filter((p) => p.case?.quote && !p.case.concept)
+    const real = withQuote.map((p) => ({ quote: p.case.quote.text, name: p.case.quote.author, role: p.case.quote.role }))
+    const covered = withQuote.map((p) => p.work.name)
+    const pending = localQuotes.filter((q) => !covered.some((n) => q.role.en.includes(n)))
+    const quotes = [...real, ...pending].slice(0, Math.max(2, real.length))
+    return { status: state.status, works, cases, quotes }
+  }, [state])
+
+  return <CmsCtx.Provider value={value}>{children}</CmsCtx.Provider>
+}
+
+export const useCms = () => useContext(CmsCtx)
