@@ -62,9 +62,16 @@ export function ArrowUpRight({ size = 16 }) {
  * Value that the studio has not confirmed (see tbc() in data/site.js).
  * Renders the value with a dashed outline + "TBC" in dev builds so nobody mistakes it for final.
  */
+/* Unconfirmed values (tbc) show with a TBC mark in local dev only. Any build (Vercel previews,
+   production) leaves them out, and the element that holds them is hidden too (see shown()). */
+export const SHOW_TBC = import.meta.env.DEV
+export const isTbc = (v) => !!(v && typeof v === 'object' && v.tbc)
+export const shown = (v) => v != null && (SHOW_TBC || !isTbc(v))
+export const allShown = (parts) => (Array.isArray(parts) ? parts : [parts]).every((p) => SHOW_TBC || !isTbc(p))
+
 export function Tbc({ v, className = '' }) {
   const { t } = useLang()
-  if (v == null) return null
+  if (!shown(v)) return null
   if (typeof v !== 'object' || !v.tbc) return <>{t(v)}</>
   return (
     <span className={`tbc ${className}`} title={`Placeholder: ${v.note || 'to be confirmed'}`} data-tbc>

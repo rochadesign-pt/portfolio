@@ -125,9 +125,11 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
     function portraitTargets(narrow) {
       const { cols, rows, q } = PORTRAIT
       const fc = 70, fr = 107 // face (glasses), in cells
-      const cell = narrow ? (W * 1.1) / cols : Math.max(H / rows, (W * 0.62) / cols)
-      const ox = narrow ? W - cols * cell + cell * 6 : Math.max(W - cols * cell, W * 0.6 - fc * cell)
-      const oy = narrow ? 20 : H - rows * cell
+      // Mobile: the whole head, smaller, in the top band above the eyebrow, so the silhouette reads
+      // as a face (it was cropped so close it became a black shape). Desktop: the full portrait on the right.
+      const cell = narrow ? Math.min(W / 172, (H * 0.44) / 165) : Math.max(H / rows, (W * 0.62) / cols)
+      const ox = narrow ? W * 0.6 - 110 * cell : Math.max(W - cols * cell, W * 0.6 - fc * cell)
+      const oy = narrow ? 64 - 12 * cell : H - rows * cell
       sparkAt = { x: ox + fc * cell, y: oy + fr * cell, cell: cell * 0.8 }
       const out = []
       for (let r = 0; r < rows; r++)
@@ -278,10 +280,11 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           ctx.fillStyle = g; ctx.fillRect(0, H * 0.2, W * 0.55, H * 0.8)
         }
         else {
-          // Mobile: the lower arm fades out before it reaches the headline.
-          const g = ctx.createLinearGradient(0, H * 0.34, 0, H * 0.46)
-          g.addColorStop(0, hexA(C.bg, 0)); g.addColorStop(1, hexA(C.bg, 0.94))
-          ctx.fillStyle = g; ctx.fillRect(0, H * 0.34, W, H * 0.66)
+          // Mobile: the art fades out before it reaches the eyebrow and headline.
+          const f0 = art === 'portrait' ? H * 0.33 : H * 0.34, f1 = art === 'portrait' ? H * 0.44 : H * 0.46
+          const g = ctx.createLinearGradient(0, f0, 0, f1)
+          g.addColorStop(0, hexA(C.bg, 0)); g.addColorStop(1, hexA(C.bg, 0.96))
+          ctx.fillStyle = g; ctx.fillRect(0, f0, W, H - f0)
         }
         // The arm reaching the top edge fades out under the header, so it never runs behind the nav links.
         {

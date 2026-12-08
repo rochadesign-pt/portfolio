@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useRouter } from '../lib/router'
-import { ArrowUpRight, EASE, Tbc } from './ui'
+import { ArrowUpRight, EASE, Tbc, shown } from './ui'
 import DotPlate from './DotPlate'
 import AreaIcon, { areaKind, AREA_COLORS } from './AreaIcon'
 import { useLang } from '../lib/i18n'
@@ -81,11 +81,11 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3, quote })
           <p className="work-facts">
             {work.sector && <span>{t(work.sector)}</span>}
             <span>{(work.category || tags.join(' & ')).replace(/^Concept\s*·\s*/i, '')}</span>
-            {work.country && <span><Tbc v={work.country} /></span>}
+            {shown(work.country) && <span><Tbc v={work.country} /></span>}
           </p>
         )}
         {/* The client's words, under their own project (home only). */}
-        {quote && (
+        {quote && shown(quote.quote) && (
           <figure className="work-quote">
             <blockquote><Tbc v={quote.quote} /></blockquote>
             <figcaption className="label"><Tbc v={quote.name} /> · {t(quote.role)}</figcaption>

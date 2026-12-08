@@ -10,7 +10,7 @@ import MethodIcon from '../components/MethodIcon'
 import PortraitDots from '../components/PortraitDots'
 import AreaIcon from '../components/AreaIcon'
 import Clock from '../components/Clock'
-import { Button, Eyebrow, Tag, Tbc, Reveal, ArrowRight, EASE, EASE_OUT } from '../components/ui'
+import { Button, Eyebrow, Tag, Tbc, shown, allShown, Reveal, ArrowRight, EASE, EASE_OUT } from '../components/ui'
 import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
@@ -92,10 +92,12 @@ function Hero() {
       </div>
       <motion.div className="hero-foot container hi hi-5" {...up(1.2)}>
         <Clock className="label" />
-        <span className="label avail">
-          <span className="avail-dot" aria-hidden="true" />
-          <Tbc v={studio.availability} />
-        </span>
+        {shown(studio.availability) && (
+          <span className="label avail">
+            <span className="avail-dot" aria-hidden="true" />
+            <Tbc v={studio.availability} />
+          </span>
+        )}
       </motion.div>
     </section>
   )
@@ -323,14 +325,16 @@ function Studio() {
             {/* The hero portrait again, small and still: the page closes where it opened. */}
             <PortraitDots className="studio-dots" label={t(about.founder)} />
             <div>
-              <blockquote className="lead studio-note">
-                <Tbc v={studioNote} />
-              </blockquote>
+              {shown(studioNote) && (
+                <blockquote className="lead studio-note">
+                  <Tbc v={studioNote} />
+                </blockquote>
+              )}
               <p className="label studio-founder">{t(about.founder)}</p>
             </div>
           </Reveal>
           <Reveal delay={0.08} as="dl" className="studio-proof">
-            {proof.map((p, i) => {
+            {proof.filter((p) => p.value == null || shown(p.value)).map((p, i) => {
               const v = p.value && typeof p.value === 'object' && p.value.tbc ? p.value.value : p.value
               return (
                 <div key={i}>
@@ -387,7 +391,7 @@ function Start() {
                   {o.tag && <span className="label offer-tag">{t(o.tag)}</span>}
                 </div>
                 <h3 className="offer-name">{o.name}</h3>
-                <p className="label offer-time"><Tbc v={o.time} /></p>
+                {shown(o.time) && <p className="label offer-time"><Tbc v={o.time} /></p>}
                 <p className="offer-line">{t(o.line)}</p>
                 <dl className="offer-facts">
                   <div><dt className="label">{t(offers.labels.for)}</dt><dd>{t(o.for)}</dd></div>
@@ -395,7 +399,7 @@ function Start() {
                     <dt className="label">{t(offers.labels.gets)}</dt>
                     <dd><ul>{o.gets.map((g, k) => <li key={k}>{t(g)}</li>)}</ul></dd>
                   </div>
-                  <div><dt className="label">{t(offers.labels.price)}</dt><dd><Tbc v={o.price} /></dd></div>
+                  {shown(o.price) && <div><dt className="label">{t(offers.labels.price)}</dt><dd><Tbc v={o.price} /></dd></div>}
                 </dl>
                 <Button
                   variant={i === 0 ? 'ink' : 'outline'}
@@ -425,7 +429,7 @@ function FaqList({ title, items, idPrefix }) {
     <div className={`faq ${title ? '' : 'faq-solo'}`}>
       {title && <h3 className="h3 faq-title">{title}</h3>}
       <ul className="faq-list">
-        {items.map((f, i) => {
+        {items.filter((f) => allShown(f.a)).map((f, i) => {
           const isOpen = open === i
           const id = `${idPrefix}-${i}`
           return (

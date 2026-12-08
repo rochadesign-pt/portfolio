@@ -3,7 +3,7 @@ import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useTheme } from '../lib/theme'
 import { getLenis } from '../lib/smooth-scroll'
-import { Logo, Button, Tbc, raw, EASE } from './ui'
+import { Logo, Button, Tbc, raw, shown, EASE } from './ui'
 import { AnimatePresence, motion } from 'framer-motion'
 import Clock from './Clock'
 import { studio, ui } from '../data/site'
@@ -265,9 +265,11 @@ export function MenuPanel() {
           })}
         </nav>
         <div className="menu-foot" style={{ transitionDelay: open ? '0.5s' : '0s' }}>
-          <a className="link" href={`mailto:${raw(studio.email)}`} tabIndex={tab}>
-            <Tbc v={studio.email} />
-          </a>
+          {shown(studio.email) && (
+            <a className="link" href={`mailto:${raw(studio.email)}`} tabIndex={tab}>
+              <Tbc v={studio.email} />
+            </a>
+          )}
           <ul className="menu-social">
             {studio.social.map((s) => (
               <li key={s.label}>

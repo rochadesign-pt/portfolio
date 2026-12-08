@@ -8,7 +8,7 @@ import { cases as localCases, ui } from '../data/site'
 import { useCms } from '../lib/cms'
 import DotPlate from '../components/DotPlate'
 import { useLang } from '../lib/i18n'
-import { Eyebrow, Tag, Tbc, Reveal, Button, ArrowRight } from '../components/ui'
+import { Eyebrow, Tag, Tbc, shown, Reveal, Button, ArrowRight } from '../components/ui'
 import WorkCard from '../components/WorkCard'
 import Contact from '../components/Contact'
 
@@ -271,7 +271,7 @@ function CaseBody({ work, data }) {
           <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
             <Eyebrow index="01">{t(NUMBERS)}</Eyebrow>
             <ul className="results-grid">
-              {data.results.map((r, i) => (
+              {data.results.filter((r) => shown(r.value)).map((r, i) => (
                 <Reveal as="li" key={i} delay={i * 0.08} className={`result ${r.signal ? 'is-signal' : ''}`}>
                   <span className="display result-value">
                     <Tbc v={r.value} />
@@ -485,7 +485,7 @@ function CmsBody({ data }) {
             <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
               <Eyebrow index={`0${++n}`}>{t(NUMBERS)}</Eyebrow>
               <ul className="results-grid">
-                {data.results.map((r, i) => (
+                {data.results.filter((r) => shown(r.value)).map((r, i) => (
                   <Reveal as="li" key={i} delay={i * 0.08} className={`result ${r.signal ? 'is-signal' : ''}`}>
                     <span className="display result-value">{r.value}</span>
                     <span className="muted">{t(r.label)}</span>

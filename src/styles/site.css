@@ -844,3 +844,26 @@ figure.shot { margin: 0; }
   .method .step:is(:hover, :focus, :focus-within) .step-gets :is(.label, li) { opacity: 1; transform: none; }
 }
 @media (min-width: 861px) { .method .step-ai { min-height: 112px; } } /* same height in every column, so the titles line up */
+
+/* ── Mobile review (Dec 8) ─────────────────────── */
+@media (max-width: 480px) {
+  /* Hero eyebrow on one line; the foot is just the place and the clock, on one line. */
+  .hero .eyebrow { font-size: 10.5px; letter-spacing: 0.04em; white-space: nowrap; }
+  .hero-foot { justify-content: flex-start; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .hero-foot .label { font-size: 10.5px; letter-spacing: 0.04em; white-space: nowrap; }
+}
+@media (max-width: 720px) {
+  /* Vertical rhythm: sections were 96px top and bottom (192px between blocks). */
+  :root { --section: 72px; }
+}
+/* Work facts: the dot sits after each item, so a wrapped line never starts with "·". */
+.work-facts > span + span::before { content: none; }
+.work-facts > span:not(:last-child)::after { content: "·"; margin: 0 8px; opacity: 0.6; }
+@media (max-width: 720px) {
+  /* Case hero: the title sits on the lower half of a busy screenshot; darken that half more. */
+  .hero-media-shade { background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--background) 70%, transparent) 0%, transparent 20%),
+    linear-gradient(to top, var(--background) 0%, color-mix(in srgb, var(--background) 96%, transparent) 42%, color-mix(in srgb, var(--background) 60%, transparent) 66%, color-mix(in srgb, var(--background) 10%, transparent) 100%); }
+  /* Dot placeholders (no image yet) take less height than a real 4:5 photo. */
+  .shot:has(.dot-plate), .block-media:has(.dot-plate) { aspect-ratio: 16 / 10; }
+}

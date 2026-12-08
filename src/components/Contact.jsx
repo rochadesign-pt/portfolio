@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import SignalField from './SignalField'
-import { Button, Eyebrow, Reveal, Tbc, raw, ArrowRight, EASE, NoBreak } from './ui'
+import { Button, Eyebrow, Reveal, Tbc, raw, shown, ArrowRight, EASE, NoBreak } from './ui'
 import { useLang } from '../lib/i18n'
 import { useRouter } from '../lib/router'
 import { contact, studio, ui, sections, services, thread } from '../data/site'
@@ -119,7 +119,8 @@ export default function Contact() {
                   <span className="next-n">{i + 1}</span>
                   <div>
                     <p className="next-title">{t(s.title)}</p>
-                    <p className="muted">
+                    {/* Step 3's line is only "Within <reply time>": without a confirmed time it is left out. */}
+                    {(i !== 2 || shown(studio.replyTime)) && <p className="muted">
                       {t(s.line)}
                       {i === 2 && (
                         <>
@@ -127,7 +128,7 @@ export default function Contact() {
                           <Tbc v={studio.replyTime} />.
                         </>
                       )}
-                    </p>
+                    </p>}
                   </div>
                 </li>
               ))}
@@ -137,12 +138,14 @@ export default function Contact() {
             <img src="/tiago.webp" alt="" width="44" height="44" />
             <div>
               <p className="next-title">{t(T.founder)}</p>
-              <p className="muted">
-                {t(T.orWrite)}:{' '}
-                <a className="link" href={`mailto:${raw(studio.email)}`}>
-                  <Tbc v={studio.email} />
-                </a>
-              </p>
+              {shown(studio.email) && (
+                <p className="muted">
+                  {t(T.orWrite)}:{' '}
+                  <a className="link" href={`mailto:${raw(studio.email)}`}>
+                    <Tbc v={studio.email} />
+                  </a>
+                </p>
+              )}
             </div>
           </Reveal>
         </div>

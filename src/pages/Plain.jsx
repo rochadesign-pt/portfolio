@@ -1,4 +1,4 @@
-import { Button, Eyebrow, Tbc, raw } from '../components/ui'
+import { Button, Eyebrow, Tbc, raw, shown } from '../components/ui'
 import DotDissolve from '../components/DotDissolve'
 import { useLang } from '../lib/i18n'
 import { useRouter } from '../lib/router'
@@ -52,14 +52,14 @@ export function Privacy() {
               <p>{t(b.p)}</p>
             </div>
           ))}
-          <div>
+          {shown(studio.email) && <div>
             <h2>{t({ en: 'Contact', pt: 'Contacto' })}</h2>
             <p>
               <a className="link" href={`mailto:${raw(studio.email)}`}>
                 <Tbc v={studio.email} />
               </a>
             </p>
-          </div>
+          </div>}
         </div>
       </div>
     </section>

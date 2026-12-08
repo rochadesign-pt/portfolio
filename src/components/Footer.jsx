@@ -1,4 +1,4 @@
-import { raw, Tbc } from './ui'
+import { raw, Tbc, shown } from './ui'
 import Clock from './Clock'
 import { LangSelect, ThemeToggle } from './Nav'
 import { useLang } from '../lib/i18n'
@@ -19,12 +19,14 @@ export default function Footer() {
               <p>{studio.place}, Portugal</p>
               <Clock className="muted" withPlace={false} />
             </div>
-            <div>
-              <p className="label">{t(ui.footer.contact)}</p>
-              <a className="link" href={`mailto:${raw(studio.email)}`}>
-                <Tbc v={studio.email} />
-              </a>
-            </div>
+            {shown(studio.email) && (
+              <div>
+                <p className="label">{t(ui.footer.contact)}</p>
+                <a className="link" href={`mailto:${raw(studio.email)}`}>
+                  <Tbc v={studio.email} />
+                </a>
+              </div>
+            )}
             <div>
               <p className="label">{t(ui.footer.follow)}</p>
               {studio.social.map((s) => (
