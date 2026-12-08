@@ -146,10 +146,9 @@ export function ThemeToggle() {
 
 const LINKS = [
   { label: ui.nav.work, hash: '#work' },
-  { label: ui.nav.services, hash: '#services' },
   { label: ui.nav.approach, hash: '#approach' },
-  { label: ui.nav.studio, hash: '#studio' },
   { label: ui.nav.sprint, hash: '#sprint' },
+  { label: ui.nav.studio, hash: '#studio' },
 ]
 
 export default function Header() {
@@ -228,10 +227,9 @@ export function MenuPanel() {
   const items = [
     { label: ui.nav.home, hash: '#top' },
     { label: ui.nav.work, hash: '#work' },
-    { label: ui.nav.services, hash: '#services' },
     { label: ui.nav.approach, hash: '#approach' },
-    { label: ui.nav.studio, hash: '#studio' },
     { label: ui.nav.sprint, hash: '#sprint' },
+    { label: ui.nav.studio, hash: '#studio' },
     { label: ui.nav.contact, hash: '#contact' },
   ]
   const go = (e, hash) => {

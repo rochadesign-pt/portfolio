@@ -7,15 +7,15 @@ import SignalField from '../components/SignalField'
 import WorkCard from '../components/WorkCard'
 import Contact from '../components/Contact'
 import MethodIcon from '../components/MethodIcon'
-import AreaIcon, { AREA_COLORS, GLYPHS } from '../components/AreaIcon'
-import DitherArt from '../components/DitherArt'
+import PortraitDots from '../components/PortraitDots'
+import AreaIcon from '../components/AreaIcon'
 import Clock from '../components/Clock'
 import { Button, Eyebrow, Tag, Tbc, Reveal, ArrowRight, EASE, EASE_OUT } from '../components/ui'
 import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
 import { boot } from '../lib/boot'
-import { hero, statement, sections, services, method, sprint, ui, clients, about, proof, studio, faq } from '../data/site'
+import { hero, sections, method, sprint, ui, clients, about, proof, studio, faq, thread, proofStrip, how, offers, studioNote, services, build } from '../data/site'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -23,18 +23,16 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 const BOOKING = import.meta.env.VITE_BOOKING_URL
 
 export default function Home() {
+  // Seven blocks, one thread (see `thread` in data/site.js): what we do → what we've built →
+  // how we build it → how to start → who you work with → let's talk.
   return (
     <div id="top">
       <Hero />
-      <Statement />
-      <Clients />
+      <Proof />
       <Work />
-      <Testimonials />
-      <Services />
-      <Method />
+      <How />
+      <Start />
       <Studio />
-      <Sprint />
-      <Faq />
       <Contact />
     </div>
   )
@@ -56,7 +54,8 @@ function Hero() {
   })
   return (
     <section className={`hero ${first ? 'hero-intro' : ''}`} aria-labelledby="hero-title">
-      <SignalField layout="hero" className="hero-field" />
+      {/* Tiago's portrait as a halftone, mirrored to face the headline; it reveals in place from the face. */}
+      <SignalField layout="hero" art="portrait" intro="reveal" className="hero-field" />
       <div className="hero-content container">
         <motion.div className="hi hi-1" {...up(0.2)}>
           <Eyebrow index="01">{t(hero.eyebrow)}</Eyebrow>
@@ -102,16 +101,16 @@ function Hero() {
   )
 }
 
-/* ───────────────────────── Statement ───────────────────────── */
+/* ───────────────────────── 02 · Proof: the statement and the client names, one strip ───────────────────────── */
 
 /* Full-width statement that reads itself as you scroll: each word goes from faint to its final
    tone (lead in full foreground, the rest muted), scrubbed by GSAP ScrollTrigger. */
-function Statement() {
+function Proof() {
   const { t, lang } = useLang()
   const root = useRef(null)
   const words = [
-    ...t(statement.lead).split(' ').map((w) => ({ w, muted: false })),
-    ...t(statement.text).split(' ').map((w) => ({ w, muted: true })),
+    ...t(proofStrip.lead).split(' ').map((w) => ({ w, muted: false })),
+    ...t(proofStrip.text).split(' ').map((w) => ({ w, muted: true })),
   ]
   useGSAP(
     () => {
@@ -130,7 +129,7 @@ function Statement() {
     { scope: root, dependencies: [lang] }
   )
   return (
-    <section className="section statement" ref={root}>
+    <section className="section statement" ref={root} aria-label={t(clients.label)}>
       <div className="container">
         <p className="statement-text">
           {words.map(({ w, muted }, i) => (
@@ -140,6 +139,7 @@ function Statement() {
           ))}
         </p>
       </div>
+      <Clients />
     </section>
   )
 }
@@ -158,7 +158,7 @@ function Clients() {
     </ul>
   )
   return (
-    <section className="clients" aria-label={t(clients.label)}>
+    <div className="clients">
       <div className="container">
         <p className="label clients-label">{t(clients.label)}</p>
       </div>
@@ -172,7 +172,7 @@ function Clients() {
           </motion.div>
         </div>
       )}
-    </section>
+    </div>
   )
 }
 
@@ -180,12 +180,14 @@ function Clients() {
 
 function Work() {
   const { t } = useLang()
-  const { works } = useCms()
+  const { works, quotes } = useCms()
+  // Each client quote sits under the project it belongs to (matched by the client name in the role).
+  const quoteFor = (w) => quotes.find((q) => (q.role?.en || q.role || '').includes(w.name.split(' ')[0]))
   return (
     <section className="section work" id="work" aria-labelledby="work-title">
       <div className="container">
         <div className="section-head">
-          <Eyebrow index="02">{t(sections.work.eyebrow)}</Eyebrow>
+          <Eyebrow index="02">{t(thread.work)}</Eyebrow>
           <Reveal>
             <h2 id="work-title" className="display section-title">
               {t(sections.work.title)}
@@ -197,7 +199,7 @@ function Work() {
         <div className="work-grid">
           {works.map((w, i) => (
             <Reveal key={w.slug} delay={(i % 2) * 0.08}>
-              <WorkCard work={w} />
+              <WorkCard work={w} quote={quoteFor(w)} />
             </Reveal>
           ))}
         </div>
@@ -205,43 +207,6 @@ function Work() {
     </section>
   )
 }
-
-/* ───────────────────────── Testimonials ───────────────────────── */
-
-function Testimonials() {
-  const { t } = useLang()
-  const { quotes: testimonials } = useCms()
-  return (
-    <section className="section-tight testimonials" aria-labelledby="quotes-title">
-      <div className="container">
-        <h2 id="quotes-title" className="sr-only">
-          {t(sections.testimonials.eyebrow)}
-        </h2>
-        <Eyebrow>{t(sections.testimonials.eyebrow)}</Eyebrow>
-        <div className="quotes">
-          {testimonials.map((q, i) => (
-            <Reveal as="figure" key={i} delay={i * 0.08} className="quote-card">
-              <blockquote className="h2">
-                <Tbc v={q.quote} />
-              </blockquote>
-              <figcaption>
-                <span className="quote-name">
-                  <Tbc v={q.name} />
-                </span>
-                <span className="muted">{t(q.role)}</span>
-              </figcaption>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ───────────────────────── Services ─────────────────────────
-   Same language as "Signal to system": four cells on a 2×2 grid, each with its own dot icon,
-   the name, one line and what it covers. The active cell (hover/focus, or walking through
-   on its own while in view) lights its icon and draws the Signal bar along its top edge. */
 
 /** Cycles 0..n-1 every `ms` while the element is in view and nothing is hovered. */
 function useCycle(ref, n, ms = 2400) {
@@ -256,93 +221,37 @@ function useCycle(ref, n, ms = 2400) {
   return [hover ?? (inView ? auto : -1), setHover]
 }
 
-function Services() {
+/* ───────────────────────── 03 · What we build ─────────────────────────
+   The four services in concrete terms, in the layout Tiago picked: tall columns, number and
+   icon on top, air, then the name, one line, what you get and where AI helps. The method
+   (Signal → Shape → Build → System) is named once in the intro. Walks through while in view. */
+
+function How() {
   const { t } = useLang()
   const ref = useRef(null)
-  // Hover/focus only (no auto cycle here): the drawings are always visible, hover adds the colour.
-  const [active, setHover] = useState(null)
-  return (
-    <section className="section services" id="services" aria-labelledby="services-title" ref={ref}>
-      <div className="container">
-        <div className="section-head split">
-          <Eyebrow index="03">{t(sections.services.eyebrow)}</Eyebrow>
-          <Reveal>
-            <h2 id="services-title" className="display section-title">
-              {t(sections.services.title)} <span className="muted">{t(sections.services.sub)}</span>
-            </h2>
-          </Reveal>
-        </div>
-
-        <ol className="disc">
-          {services.map((sv, i) => (
-            <Reveal
-              as="li"
-              key={i}
-              delay={(i % 2) * 0.08}
-              className={`disc-item ${active === i ? 'is-active' : ''}`}
-              style={{ '--area': AREA_COLORS[sv.icon] }}
-              tabIndex={0}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(null)}
-            >
-              {/* Area glyph top-right inside a soft, always-on dot grid; on hover only the glyph takes the area colour. */}
-              <span className="disc-mark" aria-hidden="true">
-                <DitherArt cells={GLYPHS[sv.icon]} className="disc-art" />
-                <span className="disc-glyph">
-                  <AreaIcon kind={sv.icon} size={28} />
-                </span>
-              </span>
-              <h3 className="disc-name">{t(sv.name)}.</h3>
-              <p className="muted disc-line">{t(sv.line)}</p>
-              <div className="disc-caps">
-                <p className="label disc-caps-label">{t({ en: 'Includes', pt: 'Inclui' })}</p>
-                <ul>
-                  {sv.caps.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-              <span className="step-bar" aria-hidden="true" />
-            </Reveal>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
-/* ───────────────────────── Method ───────────────────────── */
-
-function Method() {
-  const { t } = useLang()
-  const ref = useRef(null)
-  // Walk through the four steps while the section is on screen and nobody is hovering.
-  const [active, setHover] = useCycle(ref, 4)
-
+  const [active, setHover] = useCycle(ref, services.length)
   return (
     <section className="section method" id="approach" aria-labelledby="method-title" ref={ref}>
       <div className="container">
         <div className="section-head split">
-          <Eyebrow index="04">{t(sections.method.eyebrow)}</Eyebrow>
+          <Eyebrow index="03">{t(thread.how)}</Eyebrow>
           <div>
             <Reveal>
               <h2 id="method-title" className="display section-title">
-                {t(method.title)}
+                {t(build.title)} <span className="muted">{t(build.sub)}</span>
               </h2>
             </Reveal>
             <Reveal delay={0.08}>
-              <p className="lead muted method-intro">{t(method.intro)}</p>
+              <p className="lead muted method-intro">{t(build.intro)}</p>
             </Reveal>
           </div>
         </div>
         <ol className="steps">
-          {method.steps.map((st, i) => (
+          {services.map((sv, i) => (
             <Reveal
               as="li"
-              key={st.n}
-              delay={i * 0.12}
+              key={sv.icon}
+              delay={i * 0.1}
               className={`step ${active === i ? 'is-active' : ''}`}
               tabIndex={0}
               onMouseEnter={() => setHover(i)}
@@ -350,12 +259,21 @@ function Method() {
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
             >
-              <div className="step-top">
-                <MethodIcon kind={st.icon} active={active === i} />
-                <span className="label">{st.n}</span>
+              <span className="label step-n">0{i + 1}</span>
+              <span className="step-icon" aria-hidden="true"><AreaIcon kind={sv.icon} size={32} /></span>
+              <div className="step-body">
+                <h3 className="step-name">{t(sv.name)}</h3>
+                <p className="muted step-line">{t(sv.line)}</p>
+                <p className="step-ai"><span className="label">{t(build.labels.ai)}</span> {t(build.ai[i])}</p>
+                {/* Last, so it opens downwards into space the column already has: nothing moves on hover.
+                    Always open on touch screens. */}
+                <div className="step-gets">
+                  <div>
+                    <p className="label">{t(build.labels.gets)}</p>
+                    <ul>{sv.caps.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>
+                  </div>
+                </div>
               </div>
-              <h3 className="step-name">{t(st.name)}</h3>
-              <p className="muted">{t(st.line)}</p>
               <span className="step-bar" aria-hidden="true" />
             </Reveal>
           ))}
@@ -366,8 +284,8 @@ function Method() {
 }
 
 /* ───────────────────────── Studio ─────────────────────────
-   Who is behind it (founder photo, short body, proof figures), then three concrete places
-   where AI is used. Proof figures count up once with GSAP. */
+   Who you work with: the portrait in dots again, Tiago's note and the proof figures.
+   Proof figures count up once with GSAP. (Where AI helps now lives in each method step.) */
 
 function Studio() {
   const { t } = useLang()
@@ -393,7 +311,7 @@ function Studio() {
     <section className="section studio" id="studio" aria-labelledby="studio-title" ref={root}>
       <div className="container">
         <div className="section-head split">
-          <Eyebrow index="05">{t(about.eyebrow)}</Eyebrow>
+          <Eyebrow index="05">{t(thread.studio)}</Eyebrow>
           <Reveal>
             <h2 id="studio-title" className="display section-title">
               <span className="muted">{t(about.lead)}</span> {t(about.title)}
@@ -402,9 +320,12 @@ function Studio() {
         </div>
         <div className="studio-grid">
           <Reveal className="studio-person">
-            <img src="/tiago.webp" alt={t(about.founder)} width="88" height="88" loading="lazy" />
+            {/* The hero portrait again, small and still: the page closes where it opened. */}
+            <PortraitDots className="studio-dots" label={t(about.founder)} />
             <div>
-              <p className="lead">{t(about.body)}</p>
+              <blockquote className="lead studio-note">
+                <Tbc v={studioNote} />
+              </blockquote>
               <p className="label studio-founder">{t(about.founder)}</p>
             </div>
           </Reveal>
@@ -430,92 +351,66 @@ function Studio() {
             })}
           </Reveal>
         </div>
-        <div className="studio-ai">
-          <p className="label">{t(about.aiTitle)}</p>
-          <ol className="ai-list">
-            {about.ai.map((a, i) => (
-              <Reveal as="li" key={i} delay={i * 0.08}>
-                <span className="label">0{i + 1}</span>
-                <h3 className="h3">{t(a.name)}</h3>
-                <p className="muted">{t(a.line)}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
       </div>
     </section>
   )
 }
 
-/* ───────────────────────── Sprint ───────────────────────── */
+/* ───────────────────────── 04 · How to start ─────────────────────────
+   The offer ladder, Sprint → Build → Partner, then a few straight answers. */
 
-function Sprint() {
+// The questions people ask before a first call, cut down to four.
+const START_FAQ = [sprint.faq[0], faq[1], faq[4], faq[5]]
+
+function Start() {
   const { goTo } = useRouter()
   const { t } = useLang()
+  const toContact = (e) => (e.preventDefault(), goTo('#contact'))
   return (
-    <section className="section sprint" id="sprint" aria-labelledby="sprint-title">
-      <div className="container">
-        <Reveal className="sprint-card">
-          <div className="sprint-main">
-            <Eyebrow index="06">{t(sections.sprint.eyebrow)}</Eyebrow>
-            <h2 id="sprint-title" className="display section-title">
-              {sprint.name}. <span className="muted">{t(sprint.line)}</span>
-            </h2>
-            <div className="sprint-actions">
-              <Button
-                variant="ink"
-                size="lg"
-                href={BOOKING || '/#contact'}
-                {...(BOOKING ? { target: '_blank', rel: 'noreferrer' } : { onClick: (e) => (e.preventDefault(), goTo('#contact')) })}
-              >
-                {t(ui.cta.bookSprint)} <ArrowRight />
-              </Button>
-            </div>
-          </div>
-          <dl className="sprint-facts">
-            <div>
-              <dt className="label">{t(sprint.labels.duration)}</dt>
-              <dd className="h3">{t(sprint.duration)}</dd>
-            </div>
-            <div>
-              <dt className="label">{t(sprint.labels.price)}</dt>
-              <dd className="h3">
-                <Tbc v={sprint.price} />
-              </dd>
-            </div>
-            <div className="sprint-includes">
-              <dt className="label">{t(sprint.labels.includes)}</dt>
-              <dd>
-                <ul>
-                  {sprint.includes.map((x, i) => (
-                    <li key={i}>{t(x)}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          </dl>
-        </Reveal>
-        <FaqList title={t(sprint.faqTitle)} items={sprint.faq} idPrefix="sprint-faq" />
-      </div>
-    </section>
-  )
-}
-
-/** General FAQ, before the contact form. Same accordion as the sprint one. */
-function Faq() {
-  const { t } = useLang()
-  return (
-    <section className="section faq-section" id="faq" aria-labelledby="faq-title">
+    <section className="section start" id="sprint" aria-labelledby="start-title">
       <div className="container">
         <div className="section-head split">
-          <Eyebrow index="07">{t(sections.faq.eyebrow)}</Eyebrow>
+          <Eyebrow index="04">{t(thread.start)}</Eyebrow>
           <Reveal>
-            <h2 id="faq-title" className="display section-title">
-              {t(sections.faq.title)} <span className="muted">{t(sections.faq.sub)}</span>
+            <h2 id="start-title" className="display section-title">
+              {t(offers.title)} <span className="muted">{t(offers.sub)}</span>
             </h2>
           </Reveal>
         </div>
-        <FaqList items={faq} idPrefix="faq" />
+        <ol className="offers">
+          {offers.items.map((o, i) => {
+            const book = i === 0 && BOOKING
+            return (
+              <Reveal as="li" key={o.name} delay={i * 0.08} className={`offer ${i === 0 ? 'is-first' : ''}`}>
+                <div className="offer-top">
+                  <span className="label">0{i + 1}</span>
+                  {o.tag && <span className="label offer-tag">{t(o.tag)}</span>}
+                </div>
+                <h3 className="offer-name">{o.name}</h3>
+                <p className="label offer-time"><Tbc v={o.time} /></p>
+                <p className="offer-line">{t(o.line)}</p>
+                <dl className="offer-facts">
+                  <div><dt className="label">{t(offers.labels.for)}</dt><dd>{t(o.for)}</dd></div>
+                  <div>
+                    <dt className="label">{t(offers.labels.gets)}</dt>
+                    <dd><ul>{o.gets.map((g, k) => <li key={k}>{t(g)}</li>)}</ul></dd>
+                  </div>
+                  <div><dt className="label">{t(offers.labels.price)}</dt><dd><Tbc v={o.price} /></dd></div>
+                </dl>
+                <Button
+                  variant={i === 0 ? 'ink' : 'outline'}
+                  size="lg"
+                  className="offer-cta"
+                  href={book || '/#contact'}
+                  {...(book ? { target: '_blank', rel: 'noreferrer' } : { onClick: toContact })}
+                >
+                  {t(o.cta)} <ArrowRight />
+                </Button>
+              </Reveal>
+            )
+          })}
+        </ol>
+        <FaqList title={t(sections.faq.title)} items={START_FAQ} idPrefix="start-faq" />
       </div>
     </section>
   )

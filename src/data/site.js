@@ -454,43 +454,45 @@ export const cases = {
     country: 'Portugal',
     services: ['Brand strategy', 'Design system', 'Web', 'Automation'],
     platform: 'Next.js',
+    // Showcase layout: short text, big media, no numbers until the club confirms them.
+    showcase: true,
+    stage: '#F5B800', // club yellow, from illiabumclube.pt
     intro: {
-      en: 'Illiabum has played basketball in Ílhavo since 1943. A Proliga team, age groups from Sub-6 to Masters, and a town that turns up. Every week there are games, results and news to share, and mostly volunteers to share them.',
-      pt: 'O Illiabum joga basquetebol em Ílhavo desde 1943. Uma equipa na Proliga, escalões dos Sub-6 aos Masters e uma terra que aparece. Todas as semanas há jogos, resultados e notícias para contar, e sobretudo voluntários para os contar.',
+      en: 'Basketball in Ílhavo since 1943. A Proliga team, age groups from Sub-6 to Masters, games every weekend, and mostly volunteers to tell it.',
+      pt: 'Basquetebol em Ílhavo desde 1943. Uma equipa na Proliga, escalões dos Sub-6 aos Masters, jogos todos os fins de semana, e sobretudo voluntários para os contar.',
     },
-    results: [
-      // TODO confirm with the club: hours spent on weekly posters before and after
-      { value: tbc('X h', 'Hours saved per week on fixtures and results posters'), label: { en: 'Saved every week on fixtures and results posters', pt: 'Poupadas todas as semanas nos cartazes de jogos e resultados' }, signal: true },
-      { value: { en: '1 system', pt: '1 sistema' }, label: { en: 'For the site, the posters and the season line', pt: 'Para o site, os cartazes e a frase da época' } },
-      { value: { en: 'Weekly', pt: 'Semanal' }, label: { en: 'Fixture lists in, finished posters out', pt: 'Entram as listas de jogos, saem os cartazes' } },
-    ],
-    chapters: [
+    beats: [
       {
-        eyebrow: { en: 'Problem', pt: 'Problema' },
-        title: { en: 'A big club, told in pieces.', pt: 'Um clube grande, contado aos bocados.' },
+        eyebrow: { en: 'Brand', pt: 'Marca' },
+        title: { en: 'One helm. One shirt.', pt: 'Um só leme. Uma só camisola.' },
         body: {
-          en: 'Every weekend brings games across every age group, each with its own sponsor, venue and time. Fixtures and results arrived as lists and screenshots, and every poster was built by hand. The club had a strong story, but no single place, look or rhythm to tell it.',
-          pt: 'Todos os fins de semana há jogos em todos os escalões, cada um com o seu patrocinador, pavilhão e hora. Os jogos e resultados chegavam em listas e capturas de ecrã, e cada cartaz era feito à mão. O clube tinha uma história forte, mas nenhum sítio, imagem ou ritmo para a contar.',
-        },
-        media: [{ kind: 'posters', items: [
-          { src: '/works/illiabum/poster-matchday.webp', cap: { en: 'Match day · Proliga', pt: 'Dia de jogo · Proliga' } },
-          { src: '/works/illiabum/poster-player.webp', cap: { en: 'Squad 2026/27', pt: 'Plantel 2026/27' } },
-          { src: '/works/illiabum/poster-staff.webp', cap: { en: 'Coaches', pt: 'Treinadores' } },
-          { src: '/works/illiabum/poster-tournament.webp', cap: { en: 'Tournament, live results', pt: 'Torneio, resultados ao vivo' } },
-        ] }],
-      },
-      {
-        eyebrow: { en: 'Approach', pt: 'Abordagem' },
-        title: { en: 'One brand. One system. One machine for the week.', pt: 'Uma marca. Um sistema. Uma máquina para a semana.' },
-        body: {
-          en: 'We started with the brand strategy: what the club is, and a season line everyone can carry, "Um só leme. Uma só camisola." Then a design system with real data inside it: fixtures, standings and match states, in light and dark. The new site is built on it. Last, the weekly work: AI reads the fixture and result lists, applies the club rules and lays out the posters. A person checks before anything goes out.',
-          pt: 'Começámos pela estratégia de marca: o que o clube é, e uma frase da época que todos levam consigo, "Um só leme. Uma só camisola." Depois, um design system com dados reais lá dentro: jogos, classificação e estados de jogo, em claro e escuro. O site novo assenta nele. Por fim, o trabalho da semana: a IA lê as listas de jogos e resultados, aplica as regras do clube e monta os cartazes. Uma pessoa revê antes de sair.',
+          en: 'The club had a strong story, told in pieces. We started with what the club is, and gave the season a line everyone can carry.',
+          pt: 'O clube tinha uma história forte, contada aos bocados. Começámos pelo que o clube é e demos à época uma frase que todos levam consigo.',
         },
         media: [
-          { kind: 'frames', items: [
-            { src: '/works/illiabum/ds-9.webp', cap: { en: 'Design system · components', pt: 'Design system · componentes' } },
-            { src: '/works/illiabum/ds-13.webp', cap: { en: 'Design system · widgets with real data', pt: 'Design system · widgets com dados reais' } },
-          ] },
+          { kind: 'stage', tone: 'club', video: '/works/illiabum/site-scroll.mp4', poster: '/works/illiabum/site-scroll-poster.jpg', cap: 'illiabumclube.pt' },
+        ],
+      },
+      {
+        eyebrow: { en: 'Design system', pt: 'Design system' },
+        title: { en: 'Built with real data.', pt: 'Feito com dados reais.' },
+        body: {
+          en: 'Fixtures, standings and match states, in light and dark. The site and every poster come from the same parts.',
+          pt: 'Jogos, classificação e estados de jogo, em claro e escuro. O site e todos os cartazes saem das mesmas peças.',
+        },
+        media: [
+          { kind: 'full', src: '/works/illiabum/ds-13.webp', ratio: '16/9', cap: { en: 'Widgets with real data', pt: 'Widgets com dados reais' } },
+          { kind: 'full', src: '/works/illiabum/ds-9.webp', ratio: '16/9', cap: { en: 'Components', pt: 'Componentes' } },
+        ],
+      },
+      {
+        eyebrow: { en: 'Automation', pt: 'Automação' },
+        title: { en: 'Lists in. Posters out.', pt: 'Entram listas. Saem cartazes.' },
+        body: {
+          en: 'AI reads the fixture and result lists, applies the club rules and fills the poster templates. A person checks before anything goes out.',
+          pt: 'A IA lê as listas de jogos e resultados, aplica as regras do clube e preenche os modelos dos cartazes. Uma pessoa revê antes de sair.',
+        },
+        media: [
           { kind: 'pipeline',
             steps: [
               { title: { en: 'Fixture lists', pt: 'Listas de jogos' }, text: { en: 'Fixtures and results, as they arrive: lists and screenshots.', pt: 'Jogos e resultados, como chegam: listas e capturas.' } },
@@ -501,30 +503,22 @@ export const cases = {
             ],
             note: { en: 'The weekly flow, from fixture lists to posters', pt: 'O fluxo da semana, das listas de jogos aos cartazes' },
           },
-          { kind: 'posters', items: [
-            { src: '/works/illiabum/poster-fixtures.webp', cap: { en: 'Youth fixtures', pt: 'Jogos da formação' } },
-            { src: '/works/illiabum/poster-results.webp', cap: { en: 'Youth results', pt: 'Resultados da formação' } },
-            { src: '/works/illiabum/poster-meet.webp', cap: { en: 'Sub-12 meet', pt: 'Concentração Sub-12' } },
-            { src: '/works/illiabum/poster-launch.webp', cap: { en: 'Site launch', pt: 'Lançamento do site' } },
-          ] },
         ],
       },
       {
         eyebrow: { en: 'Result', pt: 'Resultado' },
         title: { en: 'Ílhavo, every week.', pt: 'Ílhavo, todas as semanas.' },
         body: {
-          en: 'illiabumclube.pt is live, with fixtures, standings, squads and news in one place. Match days, results and youth weekends go out on time, in the same look as the site. The volunteers spend their time on the club, not on layouts.',
-          pt: 'O illiabumclube.pt está online, com jogos, classificação, plantel e notícias num só sítio. Dias de jogo, resultados e fins de semana da formação saem a tempo, com a mesma imagem do site. Os voluntários dedicam o tempo ao clube, não a paginar.',
+          en: 'Fixtures, standings, squads and news in one place. Match days and results go out on time, in the same look as the site.',
+          pt: 'Jogos, classificação, plantel e notícias num só sítio. Dias de jogo e resultados saem a tempo, com a mesma imagem do site.',
         },
         media: [
-          { kind: 'screen', src: '/works/illiabum/site-hero.webp', cap: 'illiabumclube.pt' },
-          { kind: 'screen', src: '/works/illiabum/site-season.webp', cap: { en: 'illiabumclube.pt · standings and fixtures', pt: 'illiabumclube.pt · classificação e jogos' } },
-          { kind: 'phones', items: [
+          { kind: 'phones', tone: 'dark', items: [
             { src: '/works/illiabum/mobile-home.webp', cap: 'Home' },
-            { src: '/works/illiabum/mobile-season.webp', cap: { en: 'Season', pt: 'Época' } },
+            { video: '/works/illiabum/mobile-scroll.mp4', poster: '/works/illiabum/mobile-scroll-poster.jpg', cap: 'illiabumclube.pt' },
             { src: '/works/illiabum/mobile-members.webp', cap: { en: 'Members', pt: 'Sócios' } },
           ] },
-          { kind: 'screen', src: '/works/illiabum/site-kit.webp', cap: { en: 'illiabumclube.pt · the kit', pt: 'illiabumclube.pt · a camisola' } },
+          { kind: 'full', src: '/works/illiabum/site-kit.webp', ratio: '16/10', cap: { en: 'The kit', pt: 'A camisola' } },
         ],
       },
     ],
@@ -533,4 +527,135 @@ export const cases = {
       text: { en: 'It needs to show up every week.', pt: 'Precisa de aparecer todas as semanas.' },
     },
   },
+}
+
+/* ───────────────── Home, 7 blocks (Dec 2026) ─────────────────
+   One thread: each block's eyebrow continues the one before it.
+   What we do (hero) → what we've built → how we build it → how to start → who you work with → let's talk. */
+export const thread = {
+  work: { en: 'What we’ve built', pt: 'O que já construímos' },
+  how: { en: 'What we build', pt: 'O que construímos' },
+  start: { en: 'How to start', pt: 'Como começar' },
+  studio: { en: 'Who you’ll work with', pt: 'Com quem vai trabalhar' },
+  contact: { en: 'Let’s talk', pt: 'Vamos falar' },
+}
+
+export const proofStrip = {
+  lead: { en: 'From first sketch to working product.', pt: 'Do primeiro esboço ao produto a funcionar.' },
+  text: {
+    en: 'Brand, product, web and automation in one place, so nothing gets lost between design and build.',
+    pt: 'Marca, produto, web e automação no mesmo sítio, para que nada se perca entre o design e a construção.',
+  },
+}
+
+// The method with the services inside it, and AI made visible: where it cuts time, what stays with people.
+// Draft lines, built from the method and "Where AI actually helps". Review with Tiago.
+export const how = {
+  title: { en: 'Signal to system.', pt: 'Do sinal ao sistema.' },
+  intro: {
+    en: 'Four steps, no hand-offs. AI is in every step to cut the slow parts. The decisions stay with people.',
+    pt: 'Quatro passos, sem passagens de testemunho. A IA está em todos para cortar o que é lento. As decisões ficam com pessoas.',
+  },
+  labels: { ai: { en: 'AI cuts', pt: 'A IA corta' }, human: { en: 'People keep', pt: 'Fica com pessoas' } },
+  steps: [
+    {
+      ai: { en: 'Interviews, reviews and tickets synthesised in hours.', pt: 'Entrevistas, reviews e pedidos de suporte sintetizados em horas.' },
+      human: { en: 'The conversations, and the call on what matters.', pt: 'As conversas, e a decisão sobre o que importa.' },
+      tags: ['Research', 'Strategy', 'Workshops'],
+    },
+    {
+      ai: { en: 'More directions explored. Prototypes in code from week one.', pt: 'Mais direções exploradas. Protótipos em código desde a primeira semana.' },
+      human: { en: 'Taste, the brand and every design decision.', pt: 'O gosto, a marca e cada decisão de design.' },
+      tags: ['Brand', 'UX/UI', 'Design systems'],
+    },
+    {
+      ai: { en: 'Code and content drafted faster, then checked by us.', pt: 'Código e conteúdo rascunhados mais depressa, e revistos por nós.' },
+      human: { en: 'Architecture, quality and the launch.', pt: 'A arquitetura, a qualidade e o lançamento.' },
+      tags: ['Web', 'E-commerce', 'Shopify', 'Framer'],
+    },
+    {
+      ai: { en: 'Agents and n8n workflows take over the repetitive work.', pt: 'Agentes e fluxos n8n ficam com o trabalho repetitivo.' },
+      human: { en: 'What to automate. A person checks what goes out.', pt: 'O que automatizar. Uma pessoa revê o que sai.' },
+      tags: ['Automation', 'AI agents', 'Integrations'],
+    },
+  ],
+}
+
+// Offer ladder: Sprint → Build → Partner (names chosen by Tiago, 7 Dec 2026). Prices and Build timeline not set.
+export const offers = {
+  title: { en: 'Start small.', pt: 'Comece pequeno.' },
+  sub: { en: 'Build what works.', pt: 'Construa o que funciona.' },
+  labels: { for: { en: 'For', pt: 'Para' }, gets: { en: 'You get', pt: 'Inclui' }, price: { en: 'Price', pt: 'Preço' } },
+  items: [
+    {
+      name: 'Sprint',
+      tag: { en: 'Start here', pt: 'Comece aqui' },
+      time: { en: '2 weeks', pt: '2 semanas' },
+      line: { en: 'From problem to tested prototype in two weeks.', pt: 'Do problema ao protótipo testado em duas semanas.' },
+      for: { en: 'Teams with an idea or a problem not yet clear enough to build.', pt: 'Equipas com uma ideia ou um problema ainda pouco claro para construir.' },
+      gets: [
+        { en: 'Problem framing workshop', pt: 'Workshop para definir o problema' },
+        { en: 'Clickable prototype', pt: 'Protótipo clicável' },
+        { en: 'Tests with real users', pt: 'Testes com utilizadores reais' },
+        { en: 'Build plan and estimate', pt: 'Plano de construção e estimativa' },
+      ],
+      price: tbc({ en: 'From €X,XXX', pt: 'Desde X.XXX €' }, 'Sprint base price not set'),
+      cta: { en: 'Book a sprint', pt: 'Marcar um sprint' },
+    },
+    {
+      name: 'Build',
+      time: tbc({ en: 'X–Y weeks', pt: 'X a Y semanas' }, 'Typical build timeline not set'),
+      line: { en: 'The product, site or brand, designed and built to ship.', pt: 'O produto, site ou marca, desenhado e construído para lançar.' },
+      for: { en: 'Teams who know what to build and need it done well, fast.', pt: 'Equipas que sabem o que construir e precisam disso bem feito, depressa.' },
+      gets: [
+        { en: 'Product, website or brand', pt: 'Produto, website ou marca' },
+        { en: 'Design system', pt: 'Design system' },
+        { en: 'Automation where it saves time', pt: 'Automação onde poupa tempo' },
+        { en: 'Launch', pt: 'Lançamento' },
+      ],
+      price: tbc({ en: 'Fixed quote', pt: 'Orçamento fechado' }, 'Typical project range not set'),
+      cta: { en: 'Start a project', pt: 'Começar um projeto' },
+    },
+    {
+      name: 'Partner',
+      time: { en: 'Monthly', pt: 'Mensal' },
+      line: { en: 'Design and product on call, after launch.', pt: 'Design e produto à mão, depois do lançamento.' },
+      for: { en: 'Teams with a live product that keeps moving.', pt: 'Equipas com um produto no ar que não para.' },
+      gets: [
+        { en: 'Improvements every month', pt: 'Melhorias todos os meses' },
+        { en: 'New features and pages', pt: 'Novas funcionalidades e páginas' },
+        { en: 'Automations kept running', pt: 'Automações sempre a funcionar' },
+        { en: 'Direct line to Tiago', pt: 'Linha direta com o Tiago' },
+      ],
+      price: tbc({ en: 'Monthly fee', pt: 'Mensalidade' }, 'Retainer not defined'),
+      cta: { en: 'Talk about it', pt: 'Falar sobre isso' },
+    },
+  ],
+}
+
+// Short note from Tiago for the Studio block. Draft in his direct tone: he confirms or rewrites it.
+export const studioNote = tbc(
+  {
+    en: 'I started Rocha to build things that work, not decks about them. You talk to me from the first call to the launch. I bring in specialists when a project needs them, and I use AI where it saves you time. The judgment stays mine.',
+    pt: 'Criei o Rocha para construir coisas que funcionam, não apresentações sobre elas. Fala comigo desde a primeira chamada até ao lançamento. Junto especialistas quando o projeto precisa, e uso IA onde lhe poupa tempo. O critério fica comigo.',
+  },
+  'Draft: Tiago to confirm or rewrite'
+)
+
+// 03 · What we build: the four services in concrete terms (replaces the abstract method columns).
+// Deliverables come from `services[].caps`. AI lines are drafts: Tiago reviews.
+export const build = {
+  title: { en: 'Four things we build.', pt: 'Quatro coisas que construímos.' },
+  sub: { en: 'One team, no hand-offs.', pt: 'Uma equipa, sem passagens de testemunho.' },
+  intro: {
+    en: 'Every project goes Signal → Shape → Build → System. AI cuts the slow parts in each step. The decisions stay with people.',
+    pt: 'Todos os projetos passam por Sinal → Forma → Construção → Sistema. A IA corta o que é lento em cada passo. As decisões ficam com pessoas.',
+  },
+  labels: { gets: { en: 'You get', pt: 'Inclui' }, ai: { en: 'Where AI helps', pt: 'Onde a IA ajuda' } },
+  ai: [
+    { en: 'More directions explored early. The brand calls stay with us.', pt: 'Mais direções exploradas cedo. As decisões de marca ficam connosco.' },
+    { en: 'Research synthesised in hours. Prototypes in code from week one.', pt: 'Pesquisa sintetizada em horas. Protótipos em código desde a primeira semana.' },
+    { en: 'Code and content drafted faster, then checked by us.', pt: 'Código e conteúdo rascunhados mais depressa, e revistos por nós.' },
+    { en: 'Agents and n8n workflows take the repetitive work. A person checks what goes out.', pt: 'Agentes e fluxos n8n ficam com o trabalho repetitivo. Uma pessoa revê o que sai.' },
+  ],
 }

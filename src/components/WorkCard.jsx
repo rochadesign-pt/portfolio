@@ -13,7 +13,7 @@ import { ui } from '../data/site'
  * small tickets under it (dot glyph + name). Below the image only the name and a short line. Clicking zooms the image frame into
  * the case page hero (fixed overlay + GSAP, see lib/router.jsx).
  */
-export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
+export default function WorkCard({ work, size = 'md', headingLevel = 3, quote }) {
   const { navigate, href: localHref } = useRouter()
   const frame = useRef(null)
   const reduce = useReducedMotion()
@@ -83,6 +83,13 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
             <span>{(work.category || tags.join(' & ')).replace(/^Concept\s*·\s*/i, '')}</span>
             {work.country && <span><Tbc v={work.country} /></span>}
           </p>
+        )}
+        {/* The client's words, under their own project (home only). */}
+        {quote && (
+          <figure className="work-quote">
+            <blockquote><Tbc v={quote.quote} /></blockquote>
+            <figcaption className="label"><Tbc v={quote.name} /> · {t(quote.role)}</figcaption>
+          </figure>
         )}
       </div>
     </motion.a>

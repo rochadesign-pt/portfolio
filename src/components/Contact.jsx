@@ -4,7 +4,7 @@ import SignalField from './SignalField'
 import { Button, Eyebrow, Reveal, Tbc, raw, ArrowRight, EASE, NoBreak } from './ui'
 import { useLang } from '../lib/i18n'
 import { useRouter } from '../lib/router'
-import { contact, studio, ui, sections, services } from '../data/site'
+import { contact, studio, ui, sections, services, thread } from '../data/site'
 
 /*
   Contact, after pixelmatters.com/get-in-touch: what happens next on the left (three numbered
@@ -102,10 +102,11 @@ export default function Contact() {
 
   return (
     <section className="section contact" id="contact" aria-labelledby="contact-title">
-      <SignalField layout="compact" className="contact-field" />
+      {/* The hands from the Creation of Adam, reaching for each other: the "get in touch". */}
+      <SignalField layout="contact" intro="reveal" className="contact-field" />
       <div className="container contact-inner">
         <div className="contact-copy">
-          <Eyebrow index="08">{t(sections.contact.eyebrow)}</Eyebrow>
+          <Eyebrow index="06">{t(thread.contact)}</Eyebrow>
           <Reveal>
             <h2 id="contact-title" className="display">
               <span className="muted">{t(contact.lead)}</span> <NoBreak>{t(contact.title)}</NoBreak>

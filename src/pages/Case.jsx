@@ -26,7 +26,7 @@ export default function Case({ slug }) {
     <div className="case">
       <CaseHero work={work} />
       <CaseIntro work={work} data={cms || local} />
-      {cms ? <CmsBody data={cms} /> : local ? <CaseBody work={work} data={local} /> : <CaseSoon />}
+      {cms ? <CmsBody data={cms} /> : local?.showcase ? <Showcase data={local} /> : local ? <CaseBody work={work} data={local} /> : <CaseSoon />}
       <section className="section next" aria-labelledby="next-title">
         <div className="container">
           <Eyebrow>{t(ui.nextProject)}</Eyebrow>
@@ -307,6 +307,114 @@ function CaseBody({ work, data }) {
           </Reveal>
         </div>
       </section>}
+    </>
+  )
+}
+
+/*
+  Showcase case (Illiabum first): short text beats, big media. No chapter rail, so the media gets
+  the full container. Media kinds: stage (video in a browser frame on a coloured panel), full
+  (one wide image), pair, row (four posters), phones (three phones on a panel, the middle one a
+  video), pipeline. Videos are muted loops that only play in view; reduced motion shows the poster.
+*/
+function LoopVideo({ src, poster, label }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    const v = ref.current
+    if (!v || reduce) return
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.25 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [reduce])
+  return <video ref={ref} src={reduce ? undefined : src} poster={poster} muted loop playsInline preload="none" aria-label={label} />
+}
+
+function Media({ it, cls = '' }) {
+  const { t } = useLang()
+  const cap = typeof it.cap === 'string' ? it.cap : it.cap ? t(it.cap) : ''
+  return (
+    <figure className={`sc-media ${cls}`} style={it.ratio ? { aspectRatio: it.ratio } : undefined}>
+      {it.video ? <LoopVideo src={it.video} poster={it.poster} label={cap} /> : <img src={it.src} alt={cap} loading="lazy" decoding="async" />}
+      {cap && <figcaption className="sr-only">{cap}</figcaption>}
+    </figure>
+  )
+}
+
+function ShowcaseMedia({ m, stage }) {
+  const { t } = useLang()
+  if (m.kind === 'pipeline') return <Pipeline steps={m.steps} note={m.note} />
+  if (m.kind === 'stage')
+    return (
+      <Reveal className={`sc-stage tone-${m.tone}`} style={m.tone === 'club' ? { '--stage': stage } : undefined}>
+        <div className="sc-browser">
+          <div className="sc-browser-bar" aria-hidden="true"><i /><i /><i /><span className="label">{m.cap}</span></div>
+          <LoopVideo src={m.video} poster={m.poster} label={m.cap} />
+        </div>
+      </Reveal>
+    )
+  if (m.kind === 'full')
+    return (
+      <Reveal>
+        <Media it={m} />
+      </Reveal>
+    )
+  if (m.kind === 'phones')
+    return (
+      <Reveal className={`sc-stage sc-phones tone-${m.tone}`}>
+        {m.items.map((it, j) => (
+          <Media key={j} it={it} cls={`sc-phone ${j === 1 ? 'is-center' : ''}`} />
+        ))}
+      </Reveal>
+    )
+  return (
+    <div className={`sc-grid sc-${m.kind}`}>
+      {m.items.map((it, j) => (
+        <Reveal key={j} delay={(j % 4) * 0.06}>
+          <Media it={it} />
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+function Showcase({ data }) {
+  const { t } = useLang()
+  return (
+    <>
+      {data.beats.map((b, i) => (
+        <section className="sc-beat" key={i} aria-labelledby={`beat-${i}`}>
+          <div className="container">
+            <div className="sc-text">
+              <Eyebrow index={`0${i + 1}`}>{t(b.eyebrow)}</Eyebrow>
+              <div>
+                <Reveal>
+                  <h2 id={`beat-${i}`} className="h1 sc-title">{t(b.title)}</h2>
+                </Reveal>
+                <Reveal delay={0.08}>
+                  <p className="lead muted sc-body">{t(b.body)}</p>
+                </Reveal>
+              </div>
+            </div>
+            <div className="sc-media-list">
+              {b.media.map((m, k) => (
+                <ShowcaseMedia key={k} m={m} stage={data.stage} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+      {data.quote && (
+        <section className="section quote">
+          <div className="container">
+            <Reveal>
+              <p className="display quote-text">
+                <span className="muted">{t(data.quote.lead)}</span> {t(data.quote.text)}
+              </p>
+            </Reveal>
+          </div>
+        </section>
+      )}
     </>
   )
 }

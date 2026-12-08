@@ -693,3 +693,154 @@ figure.shot { margin: 0; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
   .case-hero-content [data-hero] { opacity: 1; }
 }
+
+/* Showcase case (Illiabum): short beats, big media */
+.sc-beat { padding-top: clamp(96px, 12vw, 200px); }
+.sc-text { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-8); align-items: start; }
+.sc-text .eyebrow { margin-top: 0.9em; }
+.sc-title { max-width: 16ch; }
+.sc-body { margin-top: var(--space-6); max-width: 46ch; }
+.sc-media-list { display: grid; gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(48px, 6vw, 96px); }
+.sc-media { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); }
+.sc-media img, .sc-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sc-cap { position: absolute; left: 16px; bottom: 16px; color: var(--foreground); background: color-mix(in srgb, var(--background) 72%, transparent); padding: 6px 8px; }
+.sc-grid { display: grid; gap: clamp(12px, 1.6vw, 24px); }
+.sc-pair { grid-template-columns: 1fr 1fr; }
+.sc-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sc-stage { --stage: #141414; display: grid; place-items: center; padding: clamp(24px, 6vw, 112px); border-radius: var(--radius-lg); background: var(--stage); overflow: hidden; }
+.sc-stage.tone-dark { --stage: #111; }
+.sc-browser { width: 100%; max-width: 1180px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.sc-browser-bar { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; background: #f1f1f1; color: #6b6b6b; }
+.sc-browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6d6d6; }
+.sc-browser-bar span { margin: 0 auto; transform: translateX(-24px); font-size: 11px; }
+.sc-browser video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.sc-phones { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 3vw, 48px); }
+.sc-phone { width: clamp(120px, 22%, 300px); aspect-ratio: 390 / 844; border-radius: clamp(16px, 2.4vw, 36px); border: 1px solid rgba(255, 255, 255, 0.12); background: #000; }
+.sc-phone img, .sc-phone video { object-position: top; }
+.sc-phone:not(.is-center) { transform: translateY(8%); opacity: 0.9; }
+.sc-phone.is-center { width: clamp(140px, 26%, 340px); }
+.sc-phone .sc-cap { display: none; }
+@media (max-width: 860px) {
+  .sc-text { grid-template-columns: 1fr; gap: var(--space-4); }
+  .sc-text .eyebrow { margin-top: 0; }
+  .sc-pair { grid-template-columns: 1fr; }
+  .sc-row { grid-template-columns: 1fr 1fr; }
+  .sc-browser-bar { height: 24px; }
+  .sc-browser-bar span { display: none; }
+  .sc-phone:not(.is-center) { display: none; }
+  .sc-phone.is-center { width: 62%; }
+  .sc-media-list .pipeline-steps { grid-template-columns: 1fr; }
+}
+.sc-media-list > .gallery { margin-top: 0; }
+/* the phone stills carry their own white bezel; give the video phone the same */
+.sc-phone { border: 0; background: transparent; }
+.sc-phone:has(video) { background: #fff; padding: clamp(5px, 0.7vw, 10px); }
+.sc-phone video { border-radius: clamp(12px, 1.9vw, 28px); }
+
+/* ───────────────── Home in 7 blocks (Dec 2026) ───────────────── */
+
+/* 02 · Proof: the statement and the client names in one strip. */
+.statement .clients { padding-block: clamp(40px, 5vw, 72px) 0; }
+
+/* Work: the client's words under their own project. */
+.work-quote { margin: var(--space-4) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--border); display: grid; gap: 8px; max-width: 46ch; }
+.work-quote blockquote { margin: 0; font-size: 15px; line-height: 1.45; color: var(--foreground); }
+.work-quote figcaption { color: var(--muted-foreground); }
+
+/* 03 · How we build it: each step also says where AI cuts time, what people keep, and the services. */
+.step-split { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; }
+.step-split > div { display: grid; gap: 4px; padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.step-split dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted-foreground); max-width: 30ch; }
+.step-split .is-ai dt::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+.step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-4); }
+.step-tags li { font-family: var(--font-mono, ui-monospace); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--border); color: var(--muted-foreground); }
+
+/* 04 · How to start: Sprint → Build → Partner. The Sprint card is the one Signal block. */
+.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.offer { display: flex; flex-direction: column; padding: clamp(24px, 2.4vw, 36px); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.offer.is-first { background: #36D2FF; color: #0B0A08; border-color: #36D2FF; --foreground: #0B0A08; --muted-foreground: #0E5F7A; --border: rgba(11, 10, 8, 0.16); }
+.offer.is-first .label { color: rgba(11, 10, 8, 0.55); }
+.offer.is-first .tbc { outline-color: rgba(11, 10, 8, 0.6); }
+.offer.is-first .tbc-mark { background: #0B0A08; color: #36D2FF; }
+.offer-top { display: flex; justify-content: space-between; align-items: center; }
+.offer-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.offer-name { margin-top: clamp(32px, 4vw, 56px); font-size: clamp(36px, 3.4vw, 52px); font-weight: 400; letter-spacing: -0.035em; line-height: 1; }
+.offer-time { margin-top: 10px; }
+.offer-line { margin-top: var(--space-6); font-size: clamp(18px, 1.4vw, 21px); line-height: 1.3; max-width: 24ch; }
+.offer-facts { margin: var(--space-8) 0 0; display: grid; gap: var(--space-4); flex: 1; align-content: start; }
+.offer-facts > div { display: grid; gap: 6px; padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.offer-facts dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted-foreground); }
+.offer-facts ul { display: grid; gap: 2px; }
+.offer-cta { margin-top: var(--space-8); justify-content: center; }
+.start .faq { margin-top: clamp(48px, 6vw, 96px); }
+
+/* 05 · Studio: the portrait in dots, small and still, next to Tiago's note. */
+.studio-person { grid-template-columns: clamp(120px, 14vw, 200px) 1fr; }
+.portrait-dots { display: block; width: 100%; }
+.studio-note { margin: 0; max-width: 40ch; }
+.studio-note .tbc { display: inline; }
+
+@media (max-width: 1100px) {
+  .offers { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .studio-person { grid-template-columns: 1fr; }
+  .studio-dots { max-width: 200px; }
+}
+
+/* Contact, tighter (Dec 2026): less air between groups, fields and the steps on the left. */
+.form-body { gap: clamp(24px, 2.4vw, 32px); padding: clamp(20px, 2.2vw, 28px); }
+.form-group { gap: var(--space-3); }
+.form-legend { font-size: 17px; margin-bottom: var(--space-2); }
+.field { gap: 8px; }
+.field textarea { min-height: 104px; }
+.contact-copy { gap: var(--space-6); }
+.next-steps-wrap { margin-top: clamp(32px, 4vw, 56px); }
+.next-steps { gap: var(--space-4); }
+.next-steps li:not(:last-child)::after { bottom: calc(-1 * var(--space-4) + 6px); }
+
+/* 03 · How we build it, clearer (Dec 2026, from Tiago's reference): tall columns, number and icon
+   on top, air, the name big at the bottom, one line, and one AI line. */
+.method .steps { border-top: 1px solid var(--border); }
+.method .step { grid-template-rows: auto auto 1fr; min-height: clamp(420px, 38vw, 560px); padding: clamp(28px, 2.6vw, 40px) clamp(20px, 2.2vw, 36px); gap: 0; }
+.method .step + .step { padding-left: clamp(20px, 2.2vw, 36px); }
+.method .step:first-child { padding-left: 0; }
+.method .step-n { margin-bottom: clamp(28px, 3vw, 48px); }
+.method .step-top { display: none; }
+.method .step-body { align-self: end; display: grid; gap: var(--space-3); padding-top: clamp(48px, 6vw, 96px); }
+.method .step-name { font-size: clamp(30px, 2.8vw, 44px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+.method .step-line { max-width: 28ch; font-size: 16px; line-height: 1.5; }
+.method .step-ai { margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: 14px; line-height: 1.45; color: var(--muted-foreground); max-width: 30ch; }
+.method .step-ai .label { display: block; margin-bottom: 4px; }
+.method .step-ai .label::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+.method .step-bar { right: clamp(20px, 2.2vw, 36px); }
+.method .step + .step .step-bar { left: clamp(20px, 2.2vw, 36px); }
+.textarea-wrap textarea { min-height: 140px; }
+@media (max-width: 860px) {
+  .method .step { min-height: 0; padding-left: 0; }
+  .method .step + .step { padding-left: 0; }
+  .method .step-body { padding-top: var(--space-8); }
+}
+.contact-inner { padding-top: clamp(24px, 4vw, 56px); }
+.method .step-icon { color: var(--muted-foreground); transition: color 300ms; }
+.method .step.is-active .step-icon { color: var(--signal); }
+.method .step-gets { display: grid; gap: 6px; padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.method .step-gets ul { display: grid; gap: 2px; font-size: 14px; line-height: 1.45; color: var(--foreground); }
+/* Contact: room at the top for the hands (SignalField layout "contact"). */
+.contact-inner { padding-top: clamp(280px, 33vw, 500px); }
+@media (max-width: 860px) { .contact-inner { padding-top: clamp(200px, 62vw, 270px); } }
+
+/* Services: "You get" sits last and keeps its space, so nothing moves: on hover / focus the items
+   just fade up one by one (as in the earlier V2). Touch screens show them all the time. */
+.method .step-gets > div { display: grid; gap: 6px; }
+@media (hover: hover) {
+  .method .step-gets { border-top-color: transparent; transition: border-color 400ms; }
+  .method .step-gets .label, .method .step-gets li { opacity: 0; transform: translateY(6px); transition: opacity 450ms, transform 550ms cubic-bezier(.22,1,.36,1); }
+  .method .step-gets li:nth-child(1) { transition-delay: 60ms; }
+  .method .step-gets li:nth-child(2) { transition-delay: 120ms; }
+  .method .step-gets li:nth-child(3) { transition-delay: 180ms; }
+  .method .step-gets li:nth-child(4) { transition-delay: 240ms; }
+  .method .step:is(:hover, :focus, :focus-within) .step-gets { border-top-color: var(--border); }
+  .method .step:is(:hover, :focus, :focus-within) .step-gets :is(.label, li) { opacity: 1; transform: none; }
+}
+@media (min-width: 861px) { .method .step-ai { min-height: 112px; } } /* same height in every column, so the titles line up */

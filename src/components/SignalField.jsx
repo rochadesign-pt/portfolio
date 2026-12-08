@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motifPalette } from '../lib/theme'
+import PORTRAIT from './portrait.json' // TEST: Tiago's face (v3 "Behind it" photo), mirrored, 200×211 halftone, values 0–9
 import HANDS from './hands.json' // 290×74 halftone (was 190×48; K below keeps the cell-based sizes the same on screen) of the hands in Michelangelo's Creation of Adam (public domain), values 0–9
 
 /*
@@ -11,6 +12,7 @@ import HANDS from './hands.json' // 290×74 halftone (was 190×48; K below keeps
 
   layout: 'hero'    grid on the right (desktop) / top (mobile), full height
           'compact' smaller grid on the right, starts when scrolled into view
+          'contact' the hands, horizontal, across the top of the contact section; starts in view
 */
 
 const hexA = (hex, a) => {
@@ -28,13 +30,19 @@ const bez = (a, c, b, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t 
 // Dot density relative to the original 190-column grid.
 const K = HANDS.cols / 190
 
-export default function SignalField({ layout = 'hero', className = '' }) {
+export default function SignalField({ layout = 'hero', art = 'hands', intro = 'fly', className = '' }) {
   const ref = useRef(null)
 
   useEffect(() => {
     const cv = ref.current
     const ctx = cv.getContext('2d')
     let C = motifPalette()
+    // TEST: intro 'reveal' = no flying particles; each dot grows in place, from the face outwards.
+    const calm = intro === 'reveal'
+    // Contact: the reveal is driven by scroll instead of time. The hands build up dot by dot, from the
+    // shoulders towards the fingertips, as the section comes up; the fingertips close the gap and light up
+    // when it reaches the top of the screen. Scrolling back takes them apart again.
+    const scrub = layout === 'contact'
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let W = 0, H = 0, DPR = 1
     let parts = [], dust = [], stream = []
@@ -60,7 +68,7 @@ export default function SignalField({ layout = 'hero', className = '' }) {
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push({ x: ox + c * cell, y: oy + r * cell, col: c, cols })
         return out
       }
-      return handsTargets(narrow)
+      return art === 'portrait' ? portraitTargets(narrow) : handsTargets(narrow)
     }
 
     /* Hero: the two hands from the Creation of Adam, as a halftone (dot size = tone), turned on
@@ -70,14 +78,19 @@ export default function SignalField({ layout = 'hero', className = '' }) {
        outwards through the fingers and fades with distance. Mobile: cropped closer. */
     function handsTargets(narrow) {
       const { cols, rows, q, spark } = HANDS
-      const gx = narrow ? W * 0.5 : W * 0.66
-      const gy = narrow ? H * 0.24 : H * 0.5
+      // Contact: horizontal, as in the fresco, across the top band of the section ("get in touch").
+      const band = layout === 'contact'
+      const flat = narrow || band
+      const cell0 = band ? (W * (narrow ? 1.8 : 1.4)) / cols : 0 // close crop: the arms run off both edges
+      const gx = band ? W * 0.5 : narrow ? W * 0.5 : W * 0.66
+      const gy = band ? (rows * cell0) / 2 + (narrow ? 70 : 90) + W * (narrow ? 0.04 : 0.07) : narrow ? H * 0.24 : H * 0.5
       const topX = W * 0.4 // where the top arm (Adam's) crosses the top edge, between logo and nav links
       // Desktop: diagonal, turned 180° (Adam's arm comes down from the top, God's rises from below).
       // Mobile: horizontal, as in the fresco (Adam from the left, God from the right).
-      const th = narrow ? 0 : Math.atan2(-gy, topX - gx) + Math.PI
+      // Contact: tilted down to the right, so the line of the arms leads the eye to the form.
+      const th = band ? (narrow ? 0.12 : 0.17) : flat ? 0 : Math.atan2(-gy, topX - gx) + Math.PI
       const reach = Math.hypot(topX - gx, gy)
-      const cell = narrow ? Math.max(4 / K, (W * 2.2) / cols) : Math.max(6 / K, (reach * 3.3) / cols)
+      const cell = band ? cell0 : narrow ? Math.max(4 / K, (W * 2.2) / cols) : Math.max(6 / K, (reach * 3.3) / cols)
       const cos = Math.cos(th), sin = Math.sin(th)
       sparkAt = { x: gx, y: gy, cell }
       const span = Math.max(spark[0], cols - spark[0])
@@ -86,6 +99,8 @@ export default function SignalField({ layout = 'hero', className = '' }) {
         for (let c = 0; c < cols; c++) {
           const k = +q[r * cols + c]
           if (k < 2) continue
+          // Contact: only the two arms. Leave out the figures behind God's arm and the knee under Adam's.
+          if (band && ((c > 243 && r < 16) || (c > 238 && r > 49) || (c > 70 && c < 94 && r > 56))) continue
           const u = (c - spark[0]) * cell, v = (r - spark[1]) * cell
           const x = gx + u * cos - v * sin, y = gy + u * sin + v * cos
           if (x < -cell || x > W + cell || y < -cell || y > H + cell) continue
@@ -96,10 +111,45 @@ export default function SignalField({ layout = 'hero', className = '' }) {
             rad: Math.max(0.6, (k / 9) * cell * 0.46),
             glow: Math.max(0, 1 - dist / (22 * K)), // 1 at the gap → 0 about 22 cells out
             dist,
+            side: c < spark[0] ? -1 : 1,
             order: 1 - Math.min(1, Math.abs(c - spark[0]) / span),
           })
         }
       // (No extra dots in the gap: at this density they read as noise. The halo marks the spark.)
+      return out
+    }
+
+    /* TEST: the portrait as a halftone (dot size = light), cropped close on the face, mirrored so
+       Tiago faces the headline. The rim light on the face and glasses (the screen's light) is drawn
+       in Signal, and the dots converge from the face outwards. Right side (desktop) / top (mobile). */
+    function portraitTargets(narrow) {
+      const { cols, rows, q } = PORTRAIT
+      const fc = 70, fr = 107 // face (glasses), in cells
+      const cell = narrow ? (W * 1.1) / cols : Math.max(H / rows, (W * 0.62) / cols)
+      const ox = narrow ? W - cols * cell + cell * 6 : Math.max(W - cols * cell, W * 0.6 - fc * cell)
+      const oy = narrow ? 20 : H - rows * cell
+      sparkAt = { x: ox + fc * cell, y: oy + fr * cell, cell: cell * 0.8 }
+      const out = []
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const k = +q[r * cols + c]
+          if (k < 2) continue
+          const x = ox + c * cell, y = oy + r * cell
+          if (x < -cell || x > W + cell || y < -cell || y > H + cell) continue
+          const dist = Math.hypot(c - fc, r - fr)
+          // Soft left edge: dots thin out and shrink over the first 60 columns, so the photo has no hard border.
+          const edge = Math.min(1, c / 60)
+          const h = Math.sin(c * 127.1 + r * 311.7) * 43758.5453
+          if (h - Math.floor(h) > edge * edge) continue // thin out towards the edge
+          out.push({
+            x, y,
+            rad: Math.max(0.5, (k / 9) * cell * 0.48 * (0.5 + 0.5 * edge)),
+            glow: k >= 7 ? Math.min(1, (k - 6) / 3) : 0,
+            dist,
+            // Reveal: the face first, then outwards. Fly: the far dots land first, the face last.
+            order: calm ? Math.min(1, dist / 150) : 1 - Math.min(1, dist / 150),
+          })
+        }
       return out
     }
 
@@ -125,7 +175,7 @@ export default function SignalField({ layout = 'hero', className = '' }) {
         const sx = 20 + rnd() * srcW
         const sy = 60 + rnd() * (H - 120)
         parts.push({
-          tx: tg.x, ty: tg.y, sx, sy, ph: rnd() * 6.283, rad: tg.rad, glow: tg.glow || 0, dist: tg.dist || 0, core: tg.core,
+          tx: tg.x, ty: tg.y, side: tg.side || 0, sx, sy, ph: rnd() * 6.283, rad: tg.rad, glow: tg.glow || 0, dist: tg.dist || 0, core: tg.core,
           cx: (sx + tg.x) / 2 + (rnd() - 0.5) * 160,
           cy: sy + (tg.y - sy) * 0.25 + (rnd() - 0.5) * 300,
           d: tg.order != null ? tg.order * 0.75 + rnd() * 0.18 + (tg.core ? 0.25 : 0) : rnd() * 0.5 + 0.1 * ((tg.col || 0) / (tg.cols || 1)),
@@ -150,18 +200,24 @@ export default function SignalField({ layout = 'hero', className = '' }) {
     function frame(now) {
       if (t0 === null && started) t0 = now
       const el = reduce ? 99 : started ? (now - t0) / 1000 : 0
-      const HOLD = layout === 'hero' ? 2.2 : 0.4 // seconds the dots stay loose before they start to align
-      const P = Math.max(0, Math.min(2, (el - HOLD) / (layout === 'hero' ? 2.1 : 2.6)))
+      const HOLD = calm ? 0.25 : layout === 'hero' ? 2.2 : 0.4 // seconds the dots stay loose before they start to align
+      let P = Math.max(0, Math.min(2, (el - HOLD) / (layout === 'hero' ? 2.1 : 2.6)))
+      if (scrub) {
+        // 0 when the section's top enters at the bottom of the screen, 1 when it reaches ~12% from the top.
+        const vh = window.innerHeight, top = cv.getBoundingClientRect().top
+        const sp = reduce ? 1 : Math.max(0, Math.min(1, (vh - top) / (vh * 0.88)))
+        P = sp * 1.75 // 0–1.4: the dots build up over the whole scroll; 1.25–1.75: the glow spreads from the gap
+      }
       ctx.fillStyle = C.bg
       ctx.fillRect(0, 0, W, H)
 
       ctx.fillStyle = C.g1
-      dust.forEach((d) => {
+      if (!calm) dust.forEach((d) => {
         if (!reduce) { d.x += d.v; if (d.x > W) d.x = 0 }
         ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill()
       })
 
-      if (P > 0.3 && !reduce)
+      if (P > 0.3 && !reduce && !calm)
         stream.forEach((s, i) => {
           s.t += s.sp
           if (s.t >= 0.96) { stream[i] = newStream(false); return }
@@ -177,7 +233,11 @@ export default function SignalField({ layout = 'hero', className = '' }) {
         const lt = Math.max(0, Math.min(1, (P - p.d) / 0.45))
         const e = ease(lt)
         let x, y, r
-        if (lt < 1) {
+        if (lt < 1 && calm) {
+          // Reveal: the dot sits on its target and grows in, like a photo developing.
+          x = p.x = p.tx; y = p.y = p.ty; p.vx = p.vy = 0
+          r = Math.max(0.01, p.rad * e)
+        } else if (lt < 1) {
           // Loose drift around the start point, carried into the flight so there is no jump.
           const dx0 = reduce ? 0 : Math.sin(el * 0.5 + p.ph) * 14, dy0 = reduce ? 0 : Math.cos(el * 0.42 + p.ph * 1.3) * 10
           const sx = p.sx + dx0, sy = p.sy + dy0
@@ -197,7 +257,7 @@ export default function SignalField({ layout = 'hero', className = '' }) {
           x = p.x; y = p.y
           r = layout === 'compact' ? 2.4 : p.rad
         }
-        if (layout === 'hero') {
+        if (layout !== 'compact') {
           // Glow arrives after the hands have met and spreads outward from the gap (~1.6 s to reach the edge).
           const wave = Math.max(0, Math.min(1, (P - 1.25) * 2.2 - p.dist / (22 * K)))
           const breathe = reduce ? 1 : 0.9 + 0.1 * Math.sin(el * 0.9 - (p.dist / K) * 0.25)
@@ -230,8 +290,19 @@ export default function SignalField({ layout = 'hero', className = '' }) {
           g.addColorStop(0, hexA(C.bg, 1)); g.addColorStop(0.45, hexA(C.bg, 0.85)); g.addColorStop(1, hexA(C.bg, 0))
           ctx.fillStyle = g; ctx.fillRect(0, 0, W, hb)
         }
+      }
+      if (scrub) {
+        // The arms fade out at both edges instead of being cut.
+        const fw = Math.min(160, W * 0.14)
+        ;[[0, fw], [W, W - fw]].forEach(([a, b]) => {
+          const g = ctx.createLinearGradient(a, 0, b, 0)
+          g.addColorStop(0, hexA(C.bg, 1)); g.addColorStop(1, hexA(C.bg, 0))
+          ctx.fillStyle = g; ctx.fillRect(Math.min(a, b), 0, fw, H)
+        })
+      }
+      if (layout !== 'compact') {
         // A wide, very soft halo with an eased falloff, fading in after the colour wave.
-        if (sparkAt && P > 1.3) {
+        if (sparkAt && P > 1.3 && !scrub) {
           const k = Math.min(1, (P - 1.3) / 0.6) * (reduce ? 1 : 0.92 + 0.08 * Math.sin(el * 0.9))
           const R = sparkAt.cell * 24 * K
           const g = ctx.createRadialGradient(sparkAt.x, sparkAt.y, 0, sparkAt.x, sparkAt.y, R)
@@ -281,7 +352,7 @@ export default function SignalField({ layout = 'hero', className = '' }) {
       document.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('rocha:theme', onTheme)
     }
-  }, [layout])
+  }, [layout, art, intro])
 
   return <canvas ref={ref} className={`signal-field ${className}`} aria-hidden="true" />
 }
