@@ -127,8 +127,8 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       const fc = 70, fr = 107 // face (glasses), in cells
       // Mobile: the whole head, smaller, in the top band above the eyebrow, so the silhouette reads
       // as a face (it was cropped so close it became a black shape). Desktop: the full portrait on the right.
-      const cell = narrow ? Math.min(W / 172, (H * 0.44) / 165) : Math.max(H / rows, (W * 0.62) / cols)
-      const ox = narrow ? W * 0.6 - 110 * cell : Math.max(W - cols * cell, W * 0.6 - fc * cell)
+      const cell = narrow ? Math.min(W / 200, (H * 0.4) / 165) : Math.max(H / rows, (W * 0.62) / cols)
+      const ox = narrow ? W * 0.68 - 110 * cell : Math.max(W - cols * cell, W * 0.6 - fc * cell)
       const oy = narrow ? 64 - 12 * cell : H - rows * cell
       sparkAt = { x: ox + fc * cell, y: oy + fr * cell, cell: cell * 0.8 }
       const out = []
@@ -265,7 +265,10 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           const breathe = reduce ? 1 : 0.9 + 0.1 * Math.sin(el * 0.9 - (p.dist / K) * 0.25)
           const gl = Math.pow(p.glow, 1.6) * wave * breathe
           ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : gl > 0.01 ? mix(C.g3, C.signal, Math.min(1, gl * 1.15)) : C.g3
-          ctx.globalAlpha = lt < 1 ? 1 : 0.8 + 0.2 * Math.min(1, gl * 2)
+          // Mobile hero portrait: the grey dots are dimmed so the photo sits back behind the headline;
+          // the Signal rim light stays at full strength.
+          const dim = layout === 'hero' && art === 'portrait' && W < 720 ? 0.45 : 1
+          ctx.globalAlpha = (lt < 1 ? 1 : 0.8 + 0.2 * Math.min(1, gl * 2)) * (dim + (1 - dim) * Math.min(1, gl * 1.5))
         } else ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : C.signal
         ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill()
         ctx.globalAlpha = 1

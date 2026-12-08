@@ -867,3 +867,17 @@ figure.shot { margin: 0; }
   /* Dot placeholders (no image yet) take less height than a real 4:5 photo. */
   .shot:has(.dot-plate), .block-media:has(.dot-plate) { aspect-ratio: 16 / 10; }
 }
+@media (max-width: 860px) {
+  /* Push menu on phones: the fixed logo no longer sits on top of the slid-away page, one close
+     button (the header X; the page card also closes it), and the panel reaches the real bottom
+     of the screen when Safari's toolbar collapses. */
+  .nav-logo { transition: opacity 0.3s; }
+  .nav.is-menu .nav-logo { opacity: 0; pointer-events: none; }
+  .menu-close { display: none; }
+  .menu-panel { height: auto; bottom: 0; }
+  .menu-foot { bottom: max(32px, env(safe-area-inset-bottom)); }
+  .menu-foot .clock { flex-wrap: wrap; row-gap: 2px; font-size: 13px; }
+  .menu-foot .clock-sep { display: none; }
+  .menu-foot .clock > span, .menu-foot .clock time { white-space: nowrap; }
+  .menu-foot .clock time { flex-basis: 100%; padding-left: 14px; }
+}
