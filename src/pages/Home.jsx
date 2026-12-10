@@ -267,8 +267,8 @@ function How() {
                 <h3 className="step-name">{t(sv.name)}</h3>
                 <p className="muted step-line">{t(sv.line)}</p>
                 <p className="step-ai"><span className="label">{t(build.labels.ai)}</span> {t(build.ai[i])}</p>
-                {/* Last, so it opens downwards into space the column already has: nothing moves on hover.
-                    Always open on touch screens. */}
+                {/* Last and collapsed: on hover it opens and, as the body sits at the bottom of the column,
+                    the text above rises (as in portfolio-rouge). Always open on touch screens. */}
                 <div className="step-gets">
                   <div>
                     <p className="label">{t(build.labels.gets)}</p>

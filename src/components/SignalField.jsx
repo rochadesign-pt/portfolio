@@ -264,9 +264,11 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           const wave = Math.max(0, Math.min(1, (P - 1.25) * 2.2 - p.dist / (22 * K)))
           const breathe = reduce ? 1 : 0.9 + 0.1 * Math.sin(el * 0.9 - (p.dist / K) * 0.25)
           const gl = Math.pow(p.glow, 1.6) * wave * breathe
-          ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : gl > 0.01 ? mix(C.g3, C.signal, Math.min(1, gl * 1.15)) : C.g3
+          // Portrait: the rim light is the text colour (white in dark mode), not Signal blue.
+          const rim = art === 'portrait' ? C.fg : C.signal
+          ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : gl > 0.01 ? mix(C.g3, rim, Math.min(1, gl * 1.15)) : C.g3
           // Mobile hero portrait: the grey dots are dimmed so the photo sits back behind the headline;
-          // the Signal rim light stays at full strength.
+          // the rim light stays at full strength.
           const dim = layout === 'hero' && art === 'portrait' && W < 720 ? 0.45 : 1
           ctx.globalAlpha = (lt < 1 ? 1 : 0.8 + 0.2 * Math.min(1, gl * 2)) * (dim + (1 - dim) * Math.min(1, gl * 1.5))
         } else ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : C.signal
@@ -308,7 +310,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       }
       if (layout !== 'compact') {
         // A wide, very soft halo with an eased falloff, fading in after the colour wave.
-        if (sparkAt && P > 1.3 && !scrub) {
+        if (sparkAt && P > 1.3 && !scrub && art !== 'portrait') { // no blue halo on the portrait
           const k = Math.min(1, (P - 1.3) / 0.6) * (reduce ? 1 : 0.92 + 0.08 * Math.sin(el * 0.9))
           const R = sparkAt.cell * 24 * K
           const g = ctx.createRadialGradient(sparkAt.x, sparkAt.y, 0, sparkAt.x, sparkAt.y, R)
