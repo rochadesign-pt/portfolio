@@ -15,7 +15,7 @@ import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
 import { boot } from '../lib/boot'
-import { hero, sections, method, sprint, ui, clients, about, proof, studio, faq, thread, proofStrip, how, offers, studioNote, services, build } from '../data/site'
+import { hero, sections, method, sprint, ui, clients, about, proof, studio, faq, thread, proofStrip, how, offers, studioNote, services, build, promises, workFaq } from '../data/site'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -364,7 +364,7 @@ function Studio() {
    The offer ladder, Sprint → Build → Partner, then a few straight answers. */
 
 // The questions people ask before a first call, cut down to four.
-const START_FAQ = [sprint.faq[0], faq[1], faq[4], faq[5]]
+const START_FAQ = [sprint.faq[0], workFaq[0], workFaq[1], faq[1], workFaq[2], faq[4], faq[5]]
 
 function Start() {
   const { goTo } = useRouter()
@@ -414,6 +414,21 @@ function Start() {
             )
           })}
         </ol>
+        {/* How we work: each promise with its proof, so it can be checked. */}
+        <div className="promises">
+          <Reveal as="h3" className="h3 promises-title">
+            {t(promises.title)} <span className="muted">{t(promises.sub)}</span>
+          </Reveal>
+          <ol className="promises-list">
+            {promises.items.map((p, i) => (
+              <Reveal as="li" key={i} delay={i * 0.06} className="promise">
+                <span className="label promise-n">0{i + 1}</span>
+                <p className="promise-name">{t(p.name)}</p>
+                <p className="promise-proof"><span className="label">{t(promises.proofLabel)}</span> {t(p.proof)}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
         <FaqList title={t(sections.faq.title)} items={START_FAQ} idPrefix="start-faq" />
       </div>
     </section>

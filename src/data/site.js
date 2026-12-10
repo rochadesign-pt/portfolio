@@ -633,6 +633,56 @@ export const offers = {
   ],
 }
 
+// How we work: only promises the studio already keeps, each with the proof next to it (Tiago, 10 Dec 2026:
+// "put our money where our mouth is"). Anything not yet decided is tbc() and stays hidden online.
+export const promises = {
+  title: { en: 'How we work.', pt: 'Como trabalhamos.' },
+  sub: { en: 'Promises we can show you.', pt: 'Promessas que podemos mostrar.' },
+  proofLabel: { en: 'Proof', pt: 'Prova' },
+  items: [
+    {
+      name: { en: 'You talk to the person doing the work.', pt: 'Fala com quem faz o trabalho.' },
+      proof: { en: 'Tiago is on every call, from the first one to launch. No account managers in between.', pt: 'O Tiago está em todas as chamadas, da primeira ao lançamento. Sem gestores de conta pelo meio.' },
+    },
+    {
+      name: { en: 'Nothing goes live without your OK.', pt: 'Nada vai para o ar sem o seu OK.' },
+      proof: { en: 'Every change goes to a private preview link first. You approve it there, then we publish.', pt: 'Cada alteração vai primeiro para um link privado de pré-visualização. Aprova lá, e só depois publicamos.' },
+    },
+    {
+      name: { en: 'You own all of it.', pt: 'Tudo fica seu.' },
+      proof: { en: 'Files, code, domains and accounts are in your name from day one, not ours.', pt: 'Ficheiros, código, domínios e contas ficam em seu nome desde o primeiro dia, não no nosso.' },
+    },
+    {
+      name: { en: 'Your team can run it after launch.', pt: 'A sua equipa gere tudo depois do lançamento.' },
+      proof: { en: 'Content in a CMS (Framer or Sanity) and a short handover guide, so your team, or its AI tools, can change it without us. This site runs that way.', pt: 'Conteúdo num CMS (Framer ou Sanity) e um guia de passagem curto, para que a sua equipa, ou as ferramentas de IA dela, mudem o site sem nós. Este site funciona assim.' },
+    },
+  ],
+}
+
+// Extra questions (from the DesignMe benchmark). Cadence and start time are Tiago's call: tbc() until set.
+export const workFaq = [
+  {
+    q: { en: 'How does it work day to day?', pt: 'Como funciona no dia a dia?' },
+    a: [
+      { en: 'One person on your project, from the first call to launch: Tiago. You see work in progress on a private preview link and get ', pt: 'Uma pessoa no seu projeto, da primeira chamada ao lançamento: o Tiago. Vê o trabalho a avançar num link privado e recebe ' },
+      tbc({ en: 'an update every week', pt: 'um ponto de situação todas as semanas' }, 'Update cadence not set'),
+      { en: '. Nothing goes live until you approve it.', pt: '. Nada vai para o ar sem a sua aprovação.' },
+    ],
+  },
+  {
+    q: { en: 'Can we edit the site ourselves after launch?', pt: 'Podemos editar o site sozinhos depois do lançamento?' },
+    a: { en: 'Yes. Content lives in a CMS your team can use (Framer or Sanity), and you get a short guide at handover. Your team, or its AI tools, can change pages without calling us. This site works that way: its projects come from Sanity.', pt: 'Sim. O conteúdo fica num CMS que a sua equipa usa (Framer ou Sanity), e recebe um guia curto na passagem. A sua equipa, ou as ferramentas de IA dela, mudam páginas sem nos ligar. Este site funciona assim: os projetos vêm do Sanity.' },
+  },
+  {
+    q: { en: 'How fast can you start?', pt: 'Quando podem começar?' },
+    a: [
+      { en: 'Usually ', pt: 'Normalmente ' },
+      tbc({ en: 'within two weeks', pt: 'dentro de duas semanas' }, 'Typical start time not set'),
+      { en: ' of a signed proposal. If you have a hard date, tell us on the first call and we will say honestly whether we can make it.', pt: ' após a proposta assinada. Se tem uma data fixa, diga-nos na primeira chamada e dizemos com franqueza se conseguimos.' },
+    ],
+  },
+]
+
 // Short note from Tiago for the Studio block. Draft in his direct tone: he confirms or rewrites it.
 export const studioNote = tbc(
   {
