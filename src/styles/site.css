@@ -926,12 +926,14 @@ figure.shot { margin: 0; }
   .method .step { min-height: 548px; }
 }
 
-/* Studio: the real photo, cut out, chest up (a quiet portrait, so the proof on the right leads). */
-.studio-person { grid-template-columns: clamp(170px, 17vw, 240px) 1fr; align-items: end; }
-.studio-photo { margin: 0; aspect-ratio: 1 / 1; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); }
-.studio-photo img { width: 159%; max-width: none; height: auto; display: block; margin: -30% 0 0 -35%; }
-.studio-person > div { padding-bottom: var(--space-4); }
+/* Studio: two real photos on the right half, one plain paragraph under them. No proof list, no big claims. */
+.studio .studio-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8); }
+.studio-photos { grid-column: 7 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.studio-photos figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); }
+.studio-photos img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
+.studio-text { grid-column: 7 / -1; display: grid; gap: var(--space-4); }
+.studio-text .lead { max-width: 44ch; }
 @media (max-width: 860px) {
-  .studio-person { grid-template-columns: 1fr; }
-  .studio-photo { max-width: 200px; }
+  .studio .studio-grid { grid-template-columns: 1fr; gap: var(--space-6); }
+  .studio-photos, .studio-text { grid-column: 1 / -1; }
 }

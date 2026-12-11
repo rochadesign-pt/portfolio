@@ -14,7 +14,7 @@ import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
 import { boot } from '../lib/boot'
-import { hero, sections, method, sprint, ui, clients, about, proof, studio, faq, thread, proofStrip, how, offers, studioNote, services, build, promises, workFaq } from '../data/site'
+import { hero, sections, method, sprint, ui, clients, about, studio, faq, thread, proofStrip, how, offers, services, build, promises, workFaq } from '../data/site'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -285,31 +285,14 @@ function How() {
 }
 
 /* ───────────────────────── Studio ─────────────────────────
-   Who you work with: the portrait in dots again, Tiago's note and the proof figures.
+   Who you work with: two real photos and one plain line on speed and quality.
    Proof figures count up once with GSAP. (Where AI helps now lives in each method step.) */
 
 function Studio() {
   const { t } = useLang()
-  const root = useRef(null)
-  useGSAP(
-    () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      root.current.querySelectorAll('[data-count]').forEach((el) => {
-        const end = Number(el.dataset.count)
-        const o = { v: 0 }
-        gsap.to(o, {
-          v: end,
-          duration: 1,
-          ease: 'power2.out',
-          onUpdate: () => (el.textContent = Math.round(o.v)),
-          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-        })
-      })
-    },
-    { scope: root }
-  )
+  // No big claims here: two real photos and one plain line on speed and quality.
   return (
-    <section className="section studio" id="studio" aria-labelledby="studio-title" ref={root}>
+    <section className="section studio" id="studio" aria-labelledby="studio-title">
       <div className="container">
         <div className="section-head split">
           <Eyebrow index="05">{t(thread.studio)}</Eyebrow>
@@ -320,40 +303,13 @@ function Studio() {
           </Reveal>
         </div>
         <div className="studio-grid">
-          <Reveal className="studio-person">
-            {/* A real photo, cut out, fading into the page at the waist. */}
-            <figure className="studio-photo">
-              <img src="/tiago.webp" alt={t(about.founder)} width="682" height="1024" loading="lazy" decoding="async" />
-            </figure>
-            <div>
-              {shown(studioNote) && (
-                <blockquote className="lead studio-note">
-                  <Tbc v={studioNote} />
-                </blockquote>
-              )}
-              <p className="label studio-founder">{t(about.founder)}</p>
-            </div>
+          <Reveal className="studio-photos">
+            <figure><img src="/studio-work.webp" alt={t(about.photoWork)} width="800" height="1000" loading="lazy" decoding="async" /></figure>
+            <figure><img src="/studio-portrait.webp" alt={t(about.founder)} width="800" height="1000" loading="lazy" decoding="async" /></figure>
           </Reveal>
-          <Reveal delay={0.08} as="dl" className="studio-proof">
-            {proof.filter((p) => p.value == null || shown(p.value)).map((p, i) => {
-              const v = p.value && typeof p.value === 'object' && p.value.tbc ? p.value.value : p.value
-              return (
-                <div key={i}>
-                  <dt className="label">{t(p.label)}</dt>
-                  <dd className="h1">
-                    {p.value != null ? (
-                      <span className={p.value.tbc ? 'tbc' : ''} title={p.value.tbc ? `Placeholder: ${p.value.note}` : undefined}>
-                        <span data-count={v}>{v}</span>
-                        {p.suffix}
-                        {p.value.tbc && <sup className="tbc-mark" aria-hidden="true">TBC</sup>}
-                      </span>
-                    ) : (
-                      t(p.text)
-                    )}
-                  </dd>
-                </div>
-              )
-            })}
+          <Reveal delay={0.08} className="studio-text">
+            <p className="lead">{t(about.studioBody)}</p>
+            <p className="label studio-founder">{t(about.founder)}</p>
           </Reveal>
         </div>
       </div>

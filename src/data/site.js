@@ -123,12 +123,18 @@ export const testimonials = [
 // Studio section. Draft copy, review.
 export const about = {
   eyebrow: { en: 'Studio', pt: 'Estúdio' },
-  lead: { en: 'Small on purpose.', pt: 'Pequenos de propósito.' },
-  title: { en: 'You talk to the people doing the work.', pt: 'Fala com quem faz o trabalho.' },
+  lead: { en: 'Speed is the start.', pt: 'A rapidez é o começo.' },
+  title: { en: 'Quality is the point.', pt: 'A qualidade é o objetivo.' },
+  // Studio section, under the two photos. Plain facts only (AI does the repetitive work; you talk to Tiago).
   body: {
     en: 'Rocha was founded by Tiago Rocha, a designer from Ílhavo. We bring in specialists per project and keep the core team small, so decisions are fast and nothing is lost in hand-offs.',
     pt: 'O Rocha foi fundado pelo Tiago Rocha, designer de Ílhavo. Juntamos especialistas por projeto e mantemos a equipa principal pequena, para que as decisões sejam rápidas e nada se perca pelo caminho.',
   },
+  studioBody: {
+    en: 'AI takes the repetitive work, so our time goes into the details that make a product good. You talk to the person doing the work, from the first call to the launch.',
+    pt: 'A IA fica com o trabalho repetitivo, e o nosso tempo vai para os detalhes que fazem um bom produto. Falas com quem faz o trabalho, da primeira chamada ao lançamento.',
+  },
+  photoWork: { en: 'Tiago Rocha at work on a laptop', pt: 'Tiago Rocha a trabalhar no portátil' },
   founder: { en: 'Tiago Rocha, founder and designer', pt: 'Tiago Rocha, fundador e designer' },
   aiTitle: { en: 'Where AI actually helps', pt: 'Onde a IA ajuda de facto' },
   // Concrete practices, not claims. Edit to match how the studio really works.
