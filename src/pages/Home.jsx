@@ -7,7 +7,6 @@ import SignalField from '../components/SignalField'
 import WorkCard from '../components/WorkCard'
 import Contact from '../components/Contact'
 import MethodIcon from '../components/MethodIcon'
-import PortraitDots from '../components/PortraitDots'
 import AreaIcon from '../components/AreaIcon'
 import Clock from '../components/Clock'
 import { Button, Eyebrow, Tag, Tbc, shown, allShown, Reveal, ArrowRight, EASE, EASE_OUT } from '../components/ui'
@@ -322,8 +321,10 @@ function Studio() {
         </div>
         <div className="studio-grid">
           <Reveal className="studio-person">
-            {/* The hero portrait again, small and still: the page closes where it opened. */}
-            <PortraitDots className="studio-dots" label={t(about.founder)} />
+            {/* A real photo, cut out, fading into the page at the waist. */}
+            <figure className="studio-photo">
+              <img src="/tiago.webp" alt={t(about.founder)} width="682" height="1024" loading="lazy" decoding="async" />
+            </figure>
             <div>
               {shown(studioNote) && (
                 <blockquote className="lead studio-note">
