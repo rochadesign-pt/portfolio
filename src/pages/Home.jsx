@@ -247,35 +247,27 @@ function How() {
             </Reveal>
           </div>
         </div>
-        <ol className="steps">
+        {/* Services as one big list (after untile.pt): the name large, on hover or focus it moves in and
+            what it covers shows on the right. Walks through on its own while in view; always open on touch. */}
+        <ol className="svc-list">
           {services.map((sv, i) => (
             <Reveal
               as="li"
               key={sv.icon}
-              delay={i * 0.1}
-              className={`step ${active === i ? 'is-active' : ''}`}
+              delay={i * 0.06}
+              className={`svc ${active === i ? 'is-active' : ''}`}
               tabIndex={0}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
             >
-              <span className="label step-n">0{i + 1}</span>
-              <span className="step-icon" aria-hidden="true"><AreaIcon kind={sv.icon} size={32} /></span>
-              <div className="step-body">
-                <h3 className="step-name">{t(sv.name)}</h3>
-                <p className="muted step-line">{t(sv.line)}</p>
-                <p className="step-ai"><span className="label">{t(build.labels.ai)}</span> {t(build.ai[i])}</p>
-                {/* Last and collapsed: on hover it opens and, as the body sits at the bottom of the column,
-                    the text above rises (as in portfolio-rouge). Always open on touch screens. */}
-                <div className="step-gets">
-                  <div>
-                    <p className="label">{t(build.labels.gets)}</p>
-                    <ul>{sv.caps.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>
-                  </div>
-                </div>
+              <span className="label svc-n">0{i + 1}</span>
+              <h3 className="svc-name">{t(sv.name)}</h3>
+              <div className="svc-detail">
+                <ul>{sv.caps.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>
+                <p className="svc-ai"><span className="label">{t(build.labels.ai)}</span> {t(build.ai[i])}</p>
               </div>
-              <span className="step-bar" aria-hidden="true" />
             </Reveal>
           ))}
         </ol>
@@ -335,9 +327,7 @@ function Studio() {
 const START_FAQ = [sprint.faq[0], workFaq[0], workFaq[1], faq[1], workFaq[2], faq[4], faq[5]]
 
 function Start() {
-  const { goTo } = useRouter()
   const { t } = useLang()
-  const toContact = (e) => (e.preventDefault(), goTo('#contact'))
   return (
     <section className="section start" id="sprint" aria-labelledby="start-title">
       <div className="container">
@@ -349,42 +339,85 @@ function Start() {
             </h2>
           </Reveal>
         </div>
-        {/* One row per offer: what it is and how long, who it is for, what you get, the button. */}
-        <ol className="offers">
-          {offers.items.map((o, i) => {
-            const book = i === 0 && BOOKING
-            return (
-              <Reveal as="li" key={o.name} delay={i * 0.06} className={`offer ${i === 0 ? 'is-first' : ''}`}>
-                <div className="offer-head">
-                  <span className="label">0{i + 1}{o.tag && <span className="offer-tag">{t(o.tag)}</span>}</span>
-                  <h3 className="offer-name">{o.name}</h3>
-                  {shown(o.time) && <p className="label offer-time"><Tbc v={o.time} /></p>}
-                  <p className="offer-line">{t(o.line)}</p>
-                </div>
-                <dl className="offer-facts">
-                  <div><dt className="label">{t(offers.labels.for)}</dt><dd>{t(o.for)}</dd></div>
-                  <div>
-                    <dt className="label">{t(offers.labels.gets)}</dt>
-                    <dd><ul>{o.gets.map((g, k) => <li key={k}>{t(g)}</li>)}</ul></dd>
-                  </div>
-                  {shown(o.price) && <div><dt className="label">{t(offers.labels.price)}</dt><dd><Tbc v={o.price} /></dd></div>}
-                </dl>
-                <Button
-                  variant={i === 0 ? 'primary' : 'outline'}
-                  size="md"
-                  className="offer-cta"
-                  href={book || '/#contact'}
-                  {...(book ? { target: '_blank', rel: 'noreferrer' } : { onClick: toContact })}
-                >
-                  {t(o.cta)} <ArrowRight />
-                </Button>
-              </Reveal>
-            )
-          })}
-        </ol>
+        <Offers />
         <FaqList title={t(sections.faq.title)} items={START_FAQ} idPrefix="start-faq" />
       </div>
     </section>
+  )
+}
+
+/* Offers picker (after designme.agency/pricing): the three offers on the left, the chosen one in full
+   on the right. Prices only show once confirmed (tbc stays hidden online). */
+function Offers() {
+  const { goTo } = useRouter()
+  const { t } = useLang()
+  const [sel, setSel] = useState(0)
+  const o = offers.items[sel]
+  const book = sel === 0 && BOOKING
+  return (
+    <div className="pick">
+      <div className="pick-list" role="radiogroup" aria-label={t(offers.title)}>
+        {offers.items.map((it, i) => (
+          <button
+            key={it.name}
+            type="button"
+            role="radio"
+            aria-checked={sel === i}
+            className={`pick-opt ${sel === i ? 'is-on' : ''}`}
+            onClick={() => setSel(i)}
+          >
+            <span className="label pick-n">0{i + 1}</span>
+            <span className="pick-name">{it.name}</span>
+            <span className="label pick-tag">{it.tag ? t(it.tag) : ''}</span>
+            <span className="pick-meta">{shown(it.time) ? <Tbc v={it.time} /> : null}</span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.article
+          key={sel}
+          className="pick-panel"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.25, ease: EASE }}
+          aria-live="polite"
+        >
+          <h3 className="pick-title">{o.name}</h3>
+          <p className="pick-line">{t(o.line)}</p>
+          {/* The price once it is confirmed; until then, how long it takes. */}
+          {shown(o.price) ? (
+            <p className="pick-big"><Tbc v={o.price} /> {shown(o.time) && <span className="pick-sub">/ <Tbc v={o.time} /></span>}</p>
+          ) : shown(o.time) ? (
+            <p className="pick-big"><Tbc v={o.time} /></p>
+          ) : null}
+          <Button
+            variant="signal"
+            size="lg"
+            className="pick-cta"
+            href={book || '/#contact'}
+            {...(book ? { target: '_blank', rel: 'noreferrer' } : { onClick: (e) => (e.preventDefault(), goTo('#contact')) })}
+          >
+            {t(o.cta)} <ArrowRight />
+          </Button>
+          <div className="pick-group">
+            <p className="label">{t(offers.labels.for)}</p>
+            <p className="pick-for">{t(o.for)}</p>
+          </div>
+          <div className="pick-group">
+            <p className="label">{t(offers.labels.gets)}</p>
+            <ul className="pick-gets">
+              {o.gets.map((g, k) => (
+                <li key={k}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  {t(g)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </motion.article>
+      </AnimatePresence>
+    </div>
   )
 }
 

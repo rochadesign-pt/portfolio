@@ -954,3 +954,52 @@ figure.shot { margin: 0; }
 
 /* Contact honeypot: off-screen, never focusable. */
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Services as a big list (after untile.pt). The name is large; on hover/focus it slides in and the
+   detail shows on the right. Touch screens: detail always shown. */
+.svc-list { border-top: 1px solid var(--border); }
+.svc { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: center; gap: var(--space-8); padding: clamp(18px, 2vw, 28px) 0; border-bottom: 1px solid var(--border); outline: none; cursor: default; }
+.svc-n { position: absolute; top: clamp(16px, 1.6vw, 24px); left: 0; color: var(--muted-foreground); }
+.svc-name { font-size: clamp(52px, 7.6vw, 112px); font-weight: 300; letter-spacing: -0.045em; line-height: 0.95; padding-left: clamp(40px, 4vw, 64px); color: var(--muted-foreground); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s; }
+.svc.is-active .svc-name { transform: translateX(clamp(12px, 2vw, 32px)); color: var(--foreground); }
+.svc-detail { display: grid; gap: var(--space-3); font-size: 15px; line-height: 1.45; opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.svc.is-active .svc-detail { opacity: 1; transform: none; }
+.svc-line { color: var(--foreground); }
+.svc-detail ul { display: grid; gap: 2px; color: var(--muted-foreground); }
+.svc-ai { color: var(--muted-foreground); font-size: 14px; }
+.svc-ai .label { color: var(--signal); margin-right: 6px; }
+.svc:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+@media (hover: none), (max-width: 860px) {
+  .svc { grid-template-columns: 1fr; gap: var(--space-4); }
+  .svc-name { color: var(--foreground); padding-left: 0; padding-top: 28px; }
+  .svc.is-active .svc-name { transform: none; }
+  .svc-detail { opacity: 1; transform: none; }
+}
+
+/* Offers picker (after designme.agency/pricing): options left, the chosen one in full on the right. */
+.pick { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(16px, 2vw, 32px); align-items: start; }
+.pick-list { display: grid; gap: 8px; }
+.pick-opt { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: var(--space-4); width: 100%; padding: 18px 20px; text-align: left; border: 1px solid var(--border); border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; font: inherit; }
+.pick-opt:hover { background: var(--card); border-color: var(--muted-foreground); }
+.pick-opt.is-on { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.pick-opt.is-on .label { color: color-mix(in srgb, var(--background) 60%, transparent); }
+.pick-name { font-size: clamp(20px, 1.6vw, 24px); letter-spacing: -0.01em; }
+.pick-tag { justify-self: start; color: var(--signal); }
+.pick-opt.is-on .pick-tag { color: #0E5F7A; }
+.pick-meta { font-size: 14px; color: inherit; opacity: 0.75; white-space: nowrap; }
+.pick-panel { display: grid; gap: var(--space-4); padding: clamp(24px, 2.6vw, 40px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.pick-title { font-size: clamp(32px, 3vw, 48px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
+.pick-line { color: var(--muted-foreground); font-size: clamp(16px, 1.2vw, 18px); max-width: 44ch; }
+.pick-big { font-size: clamp(28px, 2.6vw, 40px); letter-spacing: -0.02em; line-height: 1; margin-top: var(--space-2); }
+.pick-sub { font-size: 16px; letter-spacing: 0; color: var(--muted-foreground); }
+.pick-cta { justify-content: center; margin-block: var(--space-2) var(--space-4); }
+.pick-group { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.pick-for { font-size: 16px; line-height: 1.45; }
+.pick-gets { display: grid; gap: 0; }
+.pick-gets li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 16px; }
+.pick-gets li:last-child { border-bottom: 0; }
+.pick-gets svg { color: var(--signal); flex: none; }
+@media (max-width: 860px) {
+  .pick { grid-template-columns: 1fr; }
+  .pick-opt { padding: 16px; }
+}
