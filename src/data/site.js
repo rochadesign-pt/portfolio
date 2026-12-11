@@ -706,6 +706,6 @@ export const build = {
     { en: 'More directions explored early. The brand calls stay with us.', pt: 'Mais direções exploradas cedo. As decisões de marca ficam connosco.' },
     { en: 'Research synthesised in hours. Prototypes in code from week one.', pt: 'Pesquisa sintetizada em horas. Protótipos em código desde a primeira semana.' },
     { en: 'Code and content drafted faster, then checked by us.', pt: 'Código e conteúdo rascunhados mais depressa, e revistos por nós.' },
-    { en: 'Agents and n8n workflows take the repetitive work. A person checks what goes out.', pt: 'Agentes e fluxos n8n ficam com o trabalho repetitivo. Uma pessoa revê o que sai.' },
+    { en: 'Agents and n8n take the repetitive work. We check what goes out.', pt: 'Agentes e n8n ficam com o repetitivo. Nós revemos o que sai.' },
   ],
 }

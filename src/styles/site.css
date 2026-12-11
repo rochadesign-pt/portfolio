@@ -898,8 +898,8 @@ figure.shot { margin: 0; }
   .method .step:is(:hover, :focus, :focus-within) .step-gets li:nth-child(4) { transition-delay: 300ms; }
   .method .step-ai { min-height: 0; }
   /* Tall enough for the open list, so opening one column never pushes the row. */
-  .method .step { min-height: clamp(620px, 46vw, 700px); }
-  .method .step-body { padding-top: var(--space-8); }
+  .method .step { min-height: clamp(512px, 36.5vw, 548px); } /* about half the old gap under the number, still room for "You get" to rise */
+  .method .step-body { padding-top: var(--space-4); }
 }
 
 /* How we work: four promises, each with its proof (Sprint section, above the FAQ). */
@@ -917,4 +917,11 @@ figure.shot { margin: 0; }
   .promises { grid-template-columns: 1fr; gap: var(--space-6); }
   .promises-list { grid-template-columns: 1fr; }
   .promise, .promise:nth-child(even) { padding: var(--space-6) 0; border-left: 0; }
+}
+
+/* Services, narrower desktops: some lines wrap to three, so every column reserves three lines and the titles stay level. */
+@media (hover: hover) and (min-width: 861px) and (max-width: 1279px) {
+  .method .step-line { min-height: 3lh; }
+  .method .step-ai { min-height: 94px; }
+  .method .step { min-height: 548px; }
 }
