@@ -82,7 +82,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       const left = host.querySelector('.contact-copy')?.getBoundingClientRect()
       const form = host.querySelector('.contact-form-wrap')?.getBoundingClientRect()
       if (!box) return { x: W * 0.5, y: H * 0.3 }
-      const y = box.top + box.height * (narrow ? 0.5 : 0.62) - c.top // desktop: lower in the box, well clear of the headline
+      const y = box.top + box.height * (narrow ? 0.5 : 0.46) - c.top // desktop: lower in the box, well clear of the headline
       // Desktop: the fingertips sit inside the text column (about 60% across), so God's hand shows before it goes behind the form.
       const x = narrow || !left || !form ? W * 0.5 : left.left + left.width * 0.6 - c.left
       return { x, y }
