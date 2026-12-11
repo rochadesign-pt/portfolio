@@ -25,7 +25,7 @@
   --gutter: clamp(20px, 4vw, 56px);
   --max: 1520px;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --section: clamp(96px, 14vw, 200px); /* space-24 and up: generous */
+  --section: clamp(88px, 11vw, 168px); /* space-24 and up: generous */
 }
 
 /* ── Base ───────────────────────────────────────── */
@@ -219,6 +219,10 @@ ul, ol { list-style: none; }
 
 /* ── Sections ──────────────────────────────────── */
 .section { padding-block: var(--section); position: relative; }
+/* Two sections in a row would stack both paddings (Tiago: too much dead space): the second one starts closer. */
+.section + .section { padding-top: clamp(48px, 6vw, 96px); }
+.section:has(+ .section) { padding-bottom: clamp(48px, 6vw, 96px); }
+.section-faq .faq { margin-top: 0; }
 .section-tight { padding-block: clamp(48px, 7vw, 112px); position: relative; }
 .section-head { display: grid; gap: var(--space-6); margin-bottom: clamp(40px, 5vw, 80px); }
 .section-head.split { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: start; gap: var(--space-8); }
@@ -249,6 +253,8 @@ ul, ol { list-style: none; }
 /* Staggered (masonry feel): right column drops by a share of a card; translate keeps rows equal, padding absorbs the overhang. */
 .work-grid { --stagger: clamp(0px, 9vw, 160px); padding-bottom: var(--stagger); }
 .work-grid > :nth-child(even) { translate: 0 var(--stagger); }
+/* Odd number of cases: the last one is on the left, so the stagger space under the grid is dead space. */
+.work-grid:has(> :last-child:nth-child(odd)) { padding-bottom: 0; }
 .work-card { display: block; }
 .work-frame { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); aspect-ratio: 4 / 3; isolation: isolate; }
 .work-card-lg .work-frame { aspect-ratio: 16 / 9; }
@@ -760,30 +766,27 @@ figure.shot { margin: 0; }
 .step-tags li { font-family: var(--font-mono, ui-monospace); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--border); color: var(--muted-foreground); }
 
 /* 04 · How to start: Sprint → Build → Partner. The Sprint card is the one Signal block. */
-/* Offers: one compact row each (name and length | who it is for | what you get | button). */
-.offers { display: grid; border-top: 1px solid var(--border); }
-.offer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); gap: var(--space-8); align-items: start; padding: clamp(20px, 1.8vw, 28px) 0; border-bottom: 1px solid var(--border); }
+/* Offers: three cards on one grid row. Build (the middle one) is the main offer: Signal border, a very soft glow, Signal button. */
+.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); align-items: stretch; }
+.offer { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: var(--space-6); padding: clamp(24px, 2.2vw, 36px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.offer.is-main { border-color: color-mix(in srgb, var(--signal) 55%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--signal) 9%, var(--card)), var(--card) 60%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 12%, transparent), 0 24px 80px -24px color-mix(in srgb, var(--signal) 32%, transparent); }
 .offer-head { display: grid; gap: 8px; }
 .offer-tag { margin-left: 12px; color: var(--signal); }
 .offer-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
-.offer-name { margin-top: 4px; font-size: clamp(28px, 2.4vw, 38px); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+.offer-name { margin-top: 8px; font-size: clamp(32px, 2.8vw, 44px); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+.offer.is-main .offer-name, .offer.is-main .offer-time { color: var(--signal); }
 .offer-time { color: var(--foreground); }
-.offer-line { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--muted-foreground); max-width: 30ch; }
-.offer-facts { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
-.offer-facts > div { display: grid; gap: 6px; align-content: start; }
-.offer-facts dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--foreground); }
-.offer-facts ul { display: grid; gap: 2px; }
-.offer-cta { justify-self: end; white-space: nowrap; }
+.offer-line { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--muted-foreground); max-width: 32ch; }
+.offer-block { display: grid; gap: 8px; align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: 15px; line-height: 1.45; }
+.offer-gets { display: grid; gap: 6px; }
+.offer-gets li { display: flex; gap: 10px; align-items: baseline; }
+.offer-gets svg { flex: none; position: relative; top: 3px; color: var(--muted-foreground); }
+.offer.is-main .offer-gets svg { color: var(--signal); }
+.offer-cta { align-self: end; justify-self: stretch; justify-content: center; white-space: nowrap; }
 @media (max-width: 1100px) {
-  .offer { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-  .offer-cta { grid-column: 2; justify-self: start; }
+  .offers { grid-template-columns: 1fr; max-width: 640px; }
+  .offer { grid-row: auto; grid-template-rows: none; }
 }
-@media (max-width: 860px) {
-  .offer { grid-template-columns: 1fr; gap: var(--space-6); }
-  .offer-facts { grid-template-columns: 1fr; gap: var(--space-4); }
-  .offer-cta { grid-column: 1; }
-}
-.start .faq { margin-top: clamp(48px, 6vw, 96px); }
 
 /* 05 · Studio: the portrait in dots, small and still, next to Tiago's note. */
 .studio-person { grid-template-columns: clamp(120px, 14vw, 200px) 1fr; }
@@ -791,9 +794,6 @@ figure.shot { margin: 0; }
 .studio-note { margin: 0; max-width: 40ch; }
 .studio-note .tbc { display: inline; }
 
-@media (max-width: 1100px) {
-  .offers { grid-template-columns: 1fr; }
-}
 @media (max-width: 860px) {
   .studio-person { grid-template-columns: 1fr; }
   .studio-dots { max-width: 200px; }
@@ -911,21 +911,6 @@ figure.shot { margin: 0; }
   /* Tall enough for the open list, so opening one column never pushes the row. */
   .method .step { min-height: clamp(512px, 36.5vw, 548px); } /* about half the old gap under the number, still room for "You get" to rise */
   .method .step-body { padding-top: var(--space-4); }
-}
-
-/* How we work: four promises as plain rows (no boxes): number, the promise, how we keep it. Closes the Studio section. */
-.promises { margin-top: clamp(64px, 8vw, 128px); }
-.sub-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-8); margin-bottom: var(--space-6); }
-.sub-head .h3 { grid-column: 2; font-weight: 400; font-size: clamp(22px, 2vw, 28px); }
-.promises-grid { border-bottom: 1px solid var(--border); }
-.promise-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: var(--space-8); align-items: baseline; padding: clamp(18px, 1.8vw, 26px) 0; border-top: 1px solid var(--border); }
-.promise-name { font-size: clamp(18px, 1.5vw, 22px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.25; }
-.promise-proof { font-size: 15px; line-height: 1.5; color: var(--muted-foreground); max-width: 52ch; }
-@media (max-width: 860px) {
-  .sub-head { grid-template-columns: 1fr; }
-  .sub-head .h3 { grid-column: 1; }
-  .promise-row { grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
-  .promise-proof { grid-column: 2; }
 }
 
 /* Services, narrower desktops: some lines wrap to three, so every column reserves three lines and the titles stay level. */

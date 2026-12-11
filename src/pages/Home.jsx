@@ -14,7 +14,7 @@ import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
 import { boot } from '../lib/boot'
-import { hero, sections, method, sprint, ui, clients, about, studio, faq, thread, proofStrip, how, offers, services, build, promises, workFaq } from '../data/site'
+import { hero, sections, method, sprint, ui, clients, about, studio, faq, thread, proofStrip, how, offers, services, build, workFaq } from '../data/site'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -32,6 +32,7 @@ export default function Home() {
       <How />
       <Start />
       <Studio />
+      <Faq />
       <Contact />
     </div>
   )
@@ -300,21 +301,6 @@ function Studio() {
           <p>{t(about.studioBody)}</p>
         </Reveal>
       </div>
-      {/* How we work: the four promises, each with its proof, as plain rows: the promise, then how we keep it. */}
-      <div className="container promises">
-        <div className="sub-head">
-          <h3 className="h3">{t(promises.title)} <span className="muted">{t(promises.sub)}</span></h3>
-        </div>
-        <ol className="promises-grid">
-          {promises.items.map((p, i) => (
-            <Reveal as="li" key={i} delay={i * 0.06} className="promise-row">
-              <span className="label">0{i + 1}</span>
-              <p className="promise-name">{t(p.name)}</p>
-              <p className="promise-proof">{t(p.proof)}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </div>
     </section>
   )
 }
@@ -340,28 +326,37 @@ function Start() {
             </h2>
           </Reveal>
         </div>
-        {/* One row per offer: what it is and how long, who it is for, what you get, the button. */}
+        {/* Three cards: what it is and how long, who it is for, what you get, the button. Build, the main
+            offer, sits in the middle in Signal with a soft glow. No prices on the page: the quote comes after a call. */}
         <ol className="offers">
           {offers.items.map((o, i) => {
             const book = i === 0 && BOOKING
+            const main = i === 1
             return (
-              <Reveal as="li" key={o.name} delay={i * 0.06} className={`offer ${i === 0 ? 'is-first' : ''}`}>
+              <Reveal as="li" key={o.name} delay={i * 0.06} className={`offer ${main ? 'is-main' : ''}`}>
                 <div className="offer-head">
                   <span className="label">0{i + 1}{o.tag && <span className="offer-tag">{t(o.tag)}</span>}</span>
                   <h3 className="offer-name">{o.name}</h3>
                   {shown(o.time) && <p className="label offer-time"><Tbc v={o.time} /></p>}
                   <p className="offer-line">{t(o.line)}</p>
                 </div>
-                <dl className="offer-facts">
-                  <div><dt className="label">{t(offers.labels.for)}</dt><dd>{t(o.for)}</dd></div>
-                  <div>
-                    <dt className="label">{t(offers.labels.gets)}</dt>
-                    <dd><ul>{o.gets.map((g, k) => <li key={k}>{t(g)}</li>)}</ul></dd>
-                  </div>
-                  {shown(o.price) && <div><dt className="label">{t(offers.labels.price)}</dt><dd><Tbc v={o.price} /></dd></div>}
-                </dl>
+                <div className="offer-block">
+                  <p className="label">{t(offers.labels.for)}</p>
+                  <p>{t(o.for)}</p>
+                </div>
+                <div className="offer-block">
+                  <p className="label">{t(offers.labels.gets)}</p>
+                  <ul className="offer-gets">
+                    {o.gets.map((g, k) => (
+                      <li key={k}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                        {t(g)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <Button
-                  variant={i === 0 ? 'primary' : 'outline'}
+                  variant={main ? 'signal' : 'outline'}
                   size="md"
                   className="offer-cta"
                   href={book || '/#contact'}
@@ -373,6 +368,17 @@ function Start() {
             )
           })}
         </ol>
+      </div>
+    </section>
+  )
+}
+
+/* Straight answers: its own block after the studio, just before contact. */
+function Faq() {
+  const { t } = useLang()
+  return (
+    <section className="section section-faq" aria-label={t(sections.faq.title)}>
+      <div className="container">
         <FaqList title={t(sections.faq.title)} items={START_FAQ} idPrefix="start-faq" />
       </div>
     </section>
