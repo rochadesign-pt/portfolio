@@ -155,6 +155,8 @@ function CaseIntro({ work, data }) {
 }
 
 const NUMBERS = { en: 'In numbers', pt: 'Em números' }
+// Stat cards are off for now (Tiago, 11 Dec 2026). Set to true to bring the numbers back.
+const SHOW_NUMBERS = false
 const CHAPTERS = { en: 'Chapters', pt: 'Capítulos' }
 
 /* Sticky chapter index (as on V2): a rail with one dot per chapter; the one in view turns Signal,
@@ -260,7 +262,8 @@ function Pipeline({ steps, note }) {
 
 function CaseBody({ work, data }) {
   const { t } = useLang()
-  const items = [{ id: 'ch-numbers', label: t(NUMBERS) }, ...data.chapters.map((c, i) => ({ id: `ch-${i + 1}`, label: t(c.eyebrow) }))]
+  const items = [...(SHOW_NUMBERS ? [{ id: 'ch-numbers', label: t(NUMBERS) }] : []), ...data.chapters.map((c, i) => ({ id: `ch-${i + 1}`, label: t(c.eyebrow) }))]
+  const base = SHOW_NUMBERS ? 2 : 1
   return (
     <>
       <div className="container case-layout">
@@ -268,7 +271,7 @@ function CaseBody({ work, data }) {
           <Toc items={items} />
         </aside>
         <div className="case-main">
-          <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
+          {SHOW_NUMBERS && <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
             <Eyebrow index="01">{t(NUMBERS)}</Eyebrow>
             <ul className="results-grid">
               {data.results.filter((r) => shown(r.value)).map((r, i) => (
@@ -280,11 +283,11 @@ function CaseBody({ work, data }) {
                 </Reveal>
               ))}
             </ul>
-          </section>
+          </section>}
 
           {data.chapters.map((c, i) => (
             <section className="section-tight chapter" key={i} id={`ch-${i + 1}`}>
-              <Eyebrow index={`0${i + 2}`}>{t(c.eyebrow)}</Eyebrow>
+              <Eyebrow index={`0${i + base}`}>{t(c.eyebrow)}</Eyebrow>
               <Reveal>
                 <h2 className="h1 chapter-title">{t(c.title)}</h2>
               </Reveal>
@@ -469,7 +472,7 @@ function Block({ b }) {
 function CmsBody({ data }) {
   const { t } = useLang()
   const items = [
-    ...(data.results.length ? [{ id: 'ch-numbers', label: t(NUMBERS) }] : []),
+    ...(SHOW_NUMBERS && data.results.length ? [{ id: 'ch-numbers', label: t(NUMBERS) }] : []),
     ...data.chapters.map((c) => ({ id: `ch-${c.key}`, label: t(c.eyebrow) })),
     ...(data.blocks.length ? [{ id: 'ch-gallery', label: t({ en: 'Work', pt: 'Trabalho' }) }] : []),
   ]
@@ -481,7 +484,7 @@ function CmsBody({ data }) {
           <Toc items={items} />
         </aside>
         <div className="case-main">
-          {data.results.length > 0 && (
+          {SHOW_NUMBERS && data.results.length > 0 && (
             <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
               <Eyebrow index={`0${++n}`}>{t(NUMBERS)}</Eyebrow>
               <ul className="results-grid">

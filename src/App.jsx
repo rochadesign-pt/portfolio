@@ -9,7 +9,7 @@ import Header, { MenuProvider, MenuPanel, PageShell } from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Case from './pages/Case'
-import { Privacy, NotFound } from './pages/Plain'
+import { Privacy, Archive, NotFound } from './pages/Plain'
 import { resolvePage, pageMeta } from './lib/seo'
 import { CmsProvider, useCms } from './lib/cms'
 import { ui } from './data/site'
@@ -92,7 +92,7 @@ function Routes() {
         <LangFade>
           <AnimatePresence mode="wait" initial={false}>
             <Page key={path}>
-              {page === 'home' ? <Home /> : page === 'case' ? <Case slug={slug} /> : page === 'privacy' ? <Privacy /> : page === 'loading' ? <div style={{ minHeight: '100svh' }} /> : <NotFound />}
+              {page === 'home' ? <Home /> : page === 'case' ? <Case slug={slug} /> : page === 'privacy' ? <Privacy /> : page === 'archive' ? <Archive /> : page === 'loading' ? <div style={{ minHeight: '100svh' }} /> : <NotFound />}
             </Page>
           </AnimatePresence>
         </LangFade>

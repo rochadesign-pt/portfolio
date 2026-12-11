@@ -15,8 +15,7 @@ export const studio = {
   name: 'Rocha',
   place: 'Ílhavo, Aveiro',
   timeZone: 'Europe/Lisbon',
-  // TODO confirm: final contact address
-  email: tbc('hello@rochadesign.pt', 'Contact email not confirmed'),
+  email: 'tiago@rochadesign.pt', // confirmed by Tiago, 11 Dec 2026
   // TODO confirm: only use if the studio can keep it
   replyTime: tbc({ en: '48 hours', pt: '48 horas' }, 'Reply time is a suggestion in the copy doc'),
   // TODO confirm: only show what is true. Update when the calendar changes.
@@ -79,6 +78,7 @@ export const ui = {
     contact: { en: 'Contact', pt: 'Contacto' },
     follow: { en: 'Follow', pt: 'Seguir' },
     privacy: { en: 'Privacy', pt: 'Privacidade' },
+    archive: { en: 'Archive', pt: 'Arquivo' },
   },
 }
 
@@ -611,7 +611,8 @@ export const offers = {
     },
     {
       name: 'Build',
-      time: tbc({ en: 'X–Y weeks', pt: 'X a Y semanas' }, 'Typical build timeline not set'),
+      // No number until Tiago sets a typical range (was tbc 'X–Y weeks'): say plainly that scope sets it.
+      time: { en: 'Length set by scope', pt: 'Duração conforme o âmbito' },
       line: { en: 'The product, site or brand, designed and built to ship.', pt: 'O produto, site ou marca, desenhado e construído para lançar.' },
       for: { en: 'Teams who know what to build and need it done well, fast.', pt: 'Equipas que sabem o que construir e precisam disso bem feito, depressa.' },
       gets: [

@@ -123,7 +123,9 @@ function Proof() {
           opacity: 1,
           ease: 'none',
           stagger: 0.1,
-          scrollTrigger: { trigger: root.current, start: 'top 78%', end: 'bottom 45%', scrub: 0.6 },
+          // Trigger on the text itself (not the section, which also holds the client marquee), so it is
+          // fully read while it is still on screen.
+          scrollTrigger: { trigger: root.current.querySelector('.statement-text'), start: 'top 85%', end: 'bottom 62%', scrub: 0.6 },
         }
       )
     },
@@ -181,9 +183,7 @@ function Clients() {
 
 function Work() {
   const { t } = useLang()
-  const { works, quotes } = useCms()
-  // Each client quote sits under the project it belongs to (matched by the client name in the role).
-  const quoteFor = (w) => quotes.find((q) => (q.role?.en || q.role || '').includes(w.name.split(' ')[0]))
+  const { works } = useCms()
   return (
     <section className="section work" id="work" aria-labelledby="work-title">
       <div className="container">
@@ -200,7 +200,7 @@ function Work() {
         <div className="work-grid">
           {works.map((w, i) => (
             <Reveal key={w.slug} delay={(i % 2) * 0.08}>
-              <WorkCard work={w} quote={quoteFor(w)} />
+              <WorkCard work={w} />
             </Reveal>
           ))}
         </div>
@@ -296,6 +296,7 @@ function Studio() {
       {/* Laid out like the reference: headline left, eyebrow bottom left; two photos right, the paragraph under them. */}
       <div className="container studio-layout">
         <Reveal className="studio-head">
+          <Eyebrow index="05">{t(thread.studio)}</Eyebrow>
           <h2 id="studio-title" className="h1 studio-title">
             <span className="muted">{t(about.lead)}</span> {t(about.title)}
           </h2>
@@ -304,10 +305,24 @@ function Studio() {
           <figure><img src="/studio-meeting.webp?v=2" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
           <figure><img src="/studio-laptop-figma.webp?v=2" alt={t(about.photoFigma)} width="900" height="900" loading="lazy" decoding="async" /></figure>
         </Reveal>
-        <div className="studio-eyebrow"><Eyebrow index="05">{t(thread.studio)}</Eyebrow></div>
         <Reveal delay={0.08} className="studio-text">
           <p>{t(about.studioBody)}</p>
         </Reveal>
+      </div>
+      {/* How we work: the four promises, each with its proof, as 12px cards on the site grid. */}
+      <div className="container promises">
+        <div className="sub-head">
+          <h3 className="h3">{t(promises.title)} <span className="muted">{t(promises.sub)}</span></h3>
+        </div>
+        <ol className="promises-grid">
+          {promises.items.map((p, i) => (
+            <Reveal as="li" key={i} delay={i * 0.06} className="promise-card">
+              <span className="label">0{i + 1}</span>
+              <p className="promise-name">{t(p.name)}</p>
+              <p className="promise-proof"><span className="label">{t(promises.proofLabel)}</span>{t(p.proof)}</p>
+            </Reveal>
+          ))}
+        </ol>
       </div>
     </section>
   )
@@ -334,18 +349,18 @@ function Start() {
             </h2>
           </Reveal>
         </div>
+        {/* One row per offer: what it is and how long, who it is for, what you get, the button. */}
         <ol className="offers">
           {offers.items.map((o, i) => {
             const book = i === 0 && BOOKING
             return (
-              <Reveal as="li" key={o.name} delay={i * 0.08} className={`offer ${i === 0 ? 'is-first' : ''}`}>
-                <div className="offer-top">
-                  <span className="label">0{i + 1}</span>
-                  {o.tag && <span className="label offer-tag">{t(o.tag)}</span>}
+              <Reveal as="li" key={o.name} delay={i * 0.06} className={`offer ${i === 0 ? 'is-first' : ''}`}>
+                <div className="offer-head">
+                  <span className="label">0{i + 1}{o.tag && <span className="offer-tag">{t(o.tag)}</span>}</span>
+                  <h3 className="offer-name">{o.name}</h3>
+                  {shown(o.time) && <p className="label offer-time"><Tbc v={o.time} /></p>}
+                  <p className="offer-line">{t(o.line)}</p>
                 </div>
-                <h3 className="offer-name">{o.name}</h3>
-                {shown(o.time) && <p className="label offer-time"><Tbc v={o.time} /></p>}
-                <p className="offer-line">{t(o.line)}</p>
                 <dl className="offer-facts">
                   <div><dt className="label">{t(offers.labels.for)}</dt><dd>{t(o.for)}</dd></div>
                   <div>
@@ -355,8 +370,8 @@ function Start() {
                   {shown(o.price) && <div><dt className="label">{t(offers.labels.price)}</dt><dd><Tbc v={o.price} /></dd></div>}
                 </dl>
                 <Button
-                  variant={i === 0 ? 'ink' : 'outline'}
-                  size="lg"
+                  variant={i === 0 ? 'primary' : 'outline'}
+                  size="md"
                   className="offer-cta"
                   href={book || '/#contact'}
                   {...(book ? { target: '_blank', rel: 'noreferrer' } : { onClick: toContact })}
@@ -367,21 +382,6 @@ function Start() {
             )
           })}
         </ol>
-        {/* How we work: each promise with its proof, so it can be checked. */}
-        <div className="promises">
-          <Reveal as="h3" className="h3 promises-title">
-            {t(promises.title)} <span className="muted">{t(promises.sub)}</span>
-          </Reveal>
-          <ol className="promises-list">
-            {promises.items.map((p, i) => (
-              <Reveal as="li" key={i} delay={i * 0.06} className="promise">
-                <span className="label promise-n">0{i + 1}</span>
-                <p className="promise-name">{t(p.name)}</p>
-                <p className="promise-proof"><span className="label">{t(promises.proofLabel)}</span> {t(p.proof)}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
         <FaqList title={t(sections.faq.title)} items={START_FAQ} idPrefix="start-faq" />
       </div>
     </section>

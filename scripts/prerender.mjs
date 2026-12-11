@@ -26,6 +26,8 @@ try {
 const cmsSlugs = cms.map((p) => p.slug)
 const slugs = [...cmsSlugs, ...localWorks.map((w) => w.slug).filter((s) => !cmsSlugs.includes(s))]
 const paths = ['/', '/privacy', ...slugs.map((s) => `/work/${s}`)]
+// Rendered but noindex and left out of the sitemap: the old site's text, kept word for word.
+const hidden = ['/archive']
 
 const template = readFileSync(resolve(root, 'dist/index.html'), 'utf8')
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -57,7 +59,7 @@ const works = mergeWorks(cms)
 
 let n = 0
 for (const lang of ['en', 'pt']) {
-  for (const path of paths) {
+  for (const path of [...paths, ...hidden]) {
     const url = lang === 'pt' ? (path === '/' ? '/pt' : `/pt${path}`) : path
     // /work/nevo → dist/work/nevo.html (served at /work/nevo with cleanUrls on Vercel, and by vite preview).
     const out = url === '/' ? resolve(root, 'dist/index.html') : resolve(root, 'dist', `.${url}.html`)

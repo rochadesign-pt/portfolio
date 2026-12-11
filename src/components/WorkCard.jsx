@@ -1,19 +1,17 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useRouter } from '../lib/router'
-import { ArrowUpRight, EASE, Tbc, shown } from './ui'
+import { ArrowUpRight, EASE } from './ui'
 import DotPlate from './DotPlate'
-import AreaIcon, { areaKind, AREA_COLORS } from './AreaIcon'
 import { useLang } from '../lib/i18n'
 import { ui } from '../data/site'
 
 /**
- * Work thumbnail. On hover, "View case" appears in the top-left corner of the image (screens sit
- * right and low in the covers), with the project's areas as
- * small tickets under it (dot glyph + name). Below the image only the name and a short line. Clicking zooms the image frame into
- * the case page hero (fixed overlay + GSAP, see lib/router.jsx).
+ * Work thumbnail. On hover, "View case" appears in the top-left corner of the image. Below the
+ * image only the name and a short line: no area tags, facts or quote. Clicking zooms the image
+ * frame into the case page hero (fixed overlay + GSAP, see lib/router.jsx).
  */
-export default function WorkCard({ work, size = 'md', headingLevel = 3, quote }) {
+export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
   const { navigate, href: localHref } = useRouter()
   const frame = useRef(null)
   const reduce = useReducedMotion()
@@ -21,7 +19,6 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3, quote })
   const path = `/work/${work.slug}`
   const href = localHref(path)
   const H = `h${headingLevel}`
-  const tags = work.tags.filter((tg) => tg !== 'Concept')
 
   const open = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
@@ -56,41 +53,12 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3, quote })
           <span className="work-label">
             {t(ui.cta.viewCase)} <ArrowUpRight />
           </span>
-          {tags.length > 0 && (
-            <span className="work-tickets">
-              {tags.slice(0, 3).map((tg) => (
-                <span key={tg} className="ticket" style={areaKind(tg) ? { '--area': AREA_COLORS[areaKind(tg)] } : undefined}>
-                  {areaKind(tg) && (
-                    <span className="ticket-ic">
-                      <AreaIcon kind={areaKind(tg)} />
-                    </span>
-                  )}
-                  <span className="ticket-tx">{tg}</span>
-                </span>
-              ))}
-            </span>
-          )}
         </motion.div>
       </div>
       <div className="work-meta">
         <H className="work-line">
           <span className="work-name">{work.name}.</span> <span className="muted">{t(work.teaser || work.result)}</span>
         </H>
-        {/* Sector · what we did · country, as on the case page (CMS fields, local fallback). */}
-        {(work.sector || work.country) && (
-          <p className="work-facts">
-            {work.sector && <span>{t(work.sector)}</span>}
-            <span>{(work.category || tags.join(' & ')).replace(/^Concept\s*·\s*/i, '')}</span>
-            {shown(work.country) && <span><Tbc v={work.country} /></span>}
-          </p>
-        )}
-        {/* The client's words, under their own project (home only). */}
-        {quote && shown(quote.quote) && (
-          <figure className="work-quote">
-            <blockquote><Tbc v={quote.quote} /></blockquote>
-            <figcaption className="label"><Tbc v={quote.name} /> · {t(quote.role)}</figcaption>
-          </figure>
-        )}
       </div>
     </motion.a>
   )

@@ -3,6 +3,7 @@ import DotDissolve from '../components/DotDissolve'
 import { useLang } from '../lib/i18n'
 import { useRouter } from '../lib/router'
 import { studio } from '../data/site'
+import { archive } from '../data/archive'
 
 /* Privacy policy and 404. Plain text pages on the same shell as the rest of the site. */
 
@@ -26,7 +27,7 @@ const PRIVACY = {
     },
     {
       h: { en: 'Who else sees it', pt: 'Quem mais tem acesso' },
-      p: { en: 'Nobody, except the services that run the form and our email. We never sell or share your details.', pt: 'Ninguém, além dos serviços que gerem o formulário e o nosso email. Nunca vendemos nem partilhamos os seus dados.' },
+      p: { en: 'Nobody, except the services that run the site and deliver the form to our inbox: Vercel (hosting) and Resend (email delivery). We never sell or share your details.', pt: 'Ninguém, além dos serviços que alojam o site e entregam o formulário na nossa caixa de correio: Vercel (alojamento) e Resend (envio de email). Nunca vendemos nem partilhamos os seus dados.' },
     },
     {
       h: { en: 'Your rights', pt: 'Os seus direitos' },
@@ -60,6 +61,36 @@ export function Privacy() {
               </a>
             </p>
           </div>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Text from the previous site, word for word. noindex, not in the sitemap, linked only from the footer. */
+export function Archive() {
+  const { t } = useLang()
+  const paras = (p) => (Array.isArray(p) ? p : p ? [p] : [])
+  return (
+    <section className="plain archive">
+      <div className="container">
+        <Eyebrow>{t(archive.eyebrow)}</Eyebrow>
+        <h1 className="display">{t(archive.title)}</h1>
+        <p className="label" style={{ marginTop: 24 }}>{t(archive.note)}</p>
+        <div className="plain-body" lang="en">
+          {archive.sections.map((s) => (
+            <article key={s.h} className="archive-section">
+              <h2 className="h3">{s.h}</h2>
+              {s.blocks.map((b, i) => (
+                <div key={i} className="archive-block">
+                  {b.h && <p className="label">{b.h}</p>}
+                  {b.lead && <p className="archive-lead">{b.lead}</p>}
+                  {paras(b.p).map((p, k) => <p key={k}>{p}</p>)}
+                  {b.list && <ul>{b.list.map((l) => <li key={l}>{l}</li>)}</ul>}
+                </div>
+              ))}
+            </article>
+          ))}
         </div>
       </div>
     </section>

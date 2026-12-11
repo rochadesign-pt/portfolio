@@ -53,16 +53,17 @@ const T = {
   legal: { en: ['By sending, you agree to our ', 'privacy policy', '. We only use your details to reply.'], pt: ['Ao enviar, aceita a nossa ', 'política de privacidade', '. Só usamos os seus dados para responder.'] },
   sending: { en: 'Sending…', pt: 'A enviar…' },
   tooBig: { en: 'That file is over 4 MB. Try a smaller one.', pt: 'Esse ficheiro tem mais de 4 MB. Experimente um mais pequeno.' },
-  error: { en: 'Something went wrong and the message was not sent. Try again, or write to us directly.', pt: 'Algo correu mal e a mensagem não foi enviada. Tente outra vez ou escreva-nos diretamente.' },
+  error: { en: 'The message was not sent. Try again, or write to', pt: 'A mensagem não foi enviada. Tente outra vez ou escreva para' },
+  invalid: { en: 'Check the fields marked with * and try again.', pt: 'Confirme os campos marcados com * e tente outra vez.' },
   sentReal: { en: 'Thanks. Your message is with us and Tiago will reply soon.', pt: 'Obrigado. A mensagem chegou e o Tiago responde em breve.' },
   remove: { en: 'Remove file', pt: 'Remover ficheiro' },
 }
 
 const BUDGETS = ['< €5k', '€5–15k', '€15–40k', '€40k+'] // TODO confirm: budget bands are a placeholder
 
-// Form endpoint (Formspree, Basin, an n8n webhook…). Set VITE_FORM_ENDPOINT in .env; see .env.example.
-// It receives a multipart POST with every field and the optional file. Without it the form stays a prototype.
-const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT
+// The form posts (multipart) to the Vercel function api/contact.js, which sends it through Resend.
+// VITE_FORM_ENDPOINT can point it elsewhere. If sending fails, the form says so and shows the email.
+const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '/api/contact'
 const MAX_FILE = 4 * 1024 * 1024
 
 const Req = () => <span className="req" aria-hidden="true">*</span>
@@ -162,7 +163,7 @@ export default function Contact() {
                 role="status"
               >
                 <span className="status-dot" aria-hidden="true" />
-                <p className="h2">{ENDPOINT ? t(T.sentReal) : t(ui.form.sent)}</p>
+                <p className="h2">{t(T.sentReal)}</p>
                 <Button variant="outline" onClick={() => (setSent(false), setFile(null))}>
                   {t(ui.cta.writeAgain)}
                 </Button>
@@ -175,7 +176,6 @@ export default function Contact() {
                 transition={{ duration: 0.2 }}
                 onSubmit={async (e) => {
                   e.preventDefault()
-                  if (!ENDPOINT) return setSent(true)
                   const data = new FormData(e.currentTarget)
                   data.set('language', lang)
                   data.set('page', window.location.href)
@@ -184,7 +184,9 @@ export default function Contact() {
                   setStatus('sending')
                   try {
                     const res = await fetch(ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-                    if (!res.ok) throw new Error(String(res.status))
+                    const out = await res.json().catch(() => null)
+                    // Only a clear yes from the server counts as sent; anything else shows the error.
+                    if (!res.ok || !out?.ok) return setStatus(res.status === 422 ? 'invalid' : 'error')
                     setStatus('idle')
                     setSent(true)
                   } catch {
@@ -192,6 +194,11 @@ export default function Contact() {
                   }
                 }}
               >
+                {/* Honeypot: hidden from people and screen readers; bots fill it and the server drops the message. */}
+                <div className="hp" aria-hidden="true">
+                  <label htmlFor="c-website">Website</label>
+                  <input id="c-website" name="website" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="form-body">
                   <fieldset className="form-group">
                     <legend className="form-legend">{t(T.about)}</legend>
@@ -305,8 +312,12 @@ export default function Contact() {
                 </div>
                 {status === 'error' && (
                   <p className="form-error" role="alert">
-                    {t(T.error)}
+                    {t(T.error)}{' '}
+                    <a className="link" href={`mailto:${raw(studio.email)}`}>{raw(studio.email)}</a>.
                   </p>
+                )}
+                {status === 'invalid' && (
+                  <p className="form-error" role="alert">{t(T.invalid)}</p>
                 )}
                 <p className="form-legal">
                   {t(T.legal)[0]}

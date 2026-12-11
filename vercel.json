@@ -1,6 +1,123 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/about",
+      "destination": "/#studio",
+      "statusCode": 301
+    },
+    {
+      "source": "/works",
+      "destination": "/#work",
+      "statusCode": 301
+    },
+    {
+      "source": "/case-studies",
+      "destination": "/#work",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/nevo",
+      "destination": "/work/nevo",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/ecox",
+      "destination": "/work/ecoxperience",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/tablo",
+      "destination": "/work/tablo",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/tenure",
+      "destination": "/work/tenure",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/materia",
+      "destination": "/work/bombeiros-ilhavo",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/kinetic-vision",
+      "destination": "/work/materia",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/:slug",
+      "destination": "/#work",
+      "statusCode": 301
+    },
+    {
+      "source": "/work/piripirico",
+      "destination": "/work/piri-piri-co",
+      "statusCode": 301
+    },
+    {
+      "source": "/work/lumen",
+      "destination": "/#work",
+      "statusCode": 301
+    },
+    {
+      "source": "/work/meridian",
+      "destination": "/#work",
+      "statusCode": 301
+    },
+    {
+      "source": "/work/orbit",
+      "destination": "/#work",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms-conditions",
+      "destination": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/teste",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/fabric",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/style-guide",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/licence-page",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/changelog",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ],
   "rewrites": [
     {
       "source": "/:slug([a-z0-9-]+)",

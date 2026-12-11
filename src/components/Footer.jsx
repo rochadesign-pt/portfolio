@@ -50,6 +50,16 @@ export default function Footer() {
             >
               {t(ui.footer.privacy)}
             </a>
+            <a
+              className="link"
+              href={href('/archive')}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate('/archive')
+              }}
+            >
+              {t(ui.footer.archive)}
+            </a>
           </span>
           <div className="footer-prefs">
             <ThemeToggle />

@@ -541,6 +541,10 @@ figure.shot { margin: 0; }
 .plain-body h2 { font-size: 20px; font-weight: 500; margin-bottom: var(--space-2); }
 .plain-body p { color: var(--muted-foreground); }
 .plain .btn { margin-top: var(--space-8); }
+.archive-section { display: grid; gap: var(--space-6); padding-top: var(--space-8); border-top: 1px solid var(--border); }
+.archive-block { display: grid; gap: var(--space-3); }
+.archive-lead { color: var(--foreground) !important; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.35; }
+.archive-block ul { display: grid; gap: 4px; color: var(--muted-foreground); }
 
 /* footer legal */
 .footer-legal { display: inline-flex; gap: 16px; align-items: center; }
@@ -756,22 +760,29 @@ figure.shot { margin: 0; }
 .step-tags li { font-family: var(--font-mono, ui-monospace); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--border); color: var(--muted-foreground); }
 
 /* 04 · How to start: Sprint → Build → Partner. The Sprint card is the one Signal block. */
-.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
-.offer { display: flex; flex-direction: column; padding: clamp(24px, 2.4vw, 36px); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.offer.is-first { background: #36D2FF; color: #0B0A08; border-color: #36D2FF; --foreground: #0B0A08; --muted-foreground: #0E5F7A; --border: rgba(11, 10, 8, 0.16); }
-.offer.is-first .label { color: rgba(11, 10, 8, 0.55); }
-.offer.is-first .tbc { outline-color: rgba(11, 10, 8, 0.6); }
-.offer.is-first .tbc-mark { background: #0B0A08; color: #36D2FF; }
-.offer-top { display: flex; justify-content: space-between; align-items: center; }
-.offer-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
-.offer-name { margin-top: clamp(32px, 4vw, 56px); font-size: clamp(36px, 3.4vw, 52px); font-weight: 400; letter-spacing: -0.035em; line-height: 1; }
-.offer-time { margin-top: 10px; }
-.offer-line { margin-top: var(--space-6); font-size: clamp(18px, 1.4vw, 21px); line-height: 1.3; max-width: 24ch; }
-.offer-facts { margin: var(--space-8) 0 0; display: grid; gap: var(--space-4); flex: 1; align-content: start; }
-.offer-facts > div { display: grid; gap: 6px; padding-top: var(--space-3); border-top: 1px solid var(--border); }
-.offer-facts dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted-foreground); }
+/* Offers: one compact row each (name and length | who it is for | what you get | button). */
+.offers { display: grid; border-top: 1px solid var(--border); }
+.offer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); gap: var(--space-8); align-items: start; padding: clamp(20px, 1.8vw, 28px) 0; border-bottom: 1px solid var(--border); }
+.offer-head { display: grid; gap: 8px; }
+.offer-tag { margin-left: 12px; color: var(--signal); }
+.offer-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+.offer-name { margin-top: 4px; font-size: clamp(28px, 2.4vw, 38px); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+.offer-time { color: var(--foreground); }
+.offer-line { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--muted-foreground); max-width: 30ch; }
+.offer-facts { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
+.offer-facts > div { display: grid; gap: 6px; align-content: start; }
+.offer-facts dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--foreground); }
 .offer-facts ul { display: grid; gap: 2px; }
-.offer-cta { margin-top: var(--space-8); justify-content: center; }
+.offer-cta { justify-self: end; white-space: nowrap; }
+@media (max-width: 1100px) {
+  .offer { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .offer-cta { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 860px) {
+  .offer { grid-template-columns: 1fr; gap: var(--space-6); }
+  .offer-facts { grid-template-columns: 1fr; gap: var(--space-4); }
+  .offer-cta { grid-column: 1; }
+}
 .start .faq { margin-top: clamp(48px, 6vw, 96px); }
 
 /* 05 · Studio: the portrait in dots, small and still, next to Tiago's note. */
@@ -902,21 +913,21 @@ figure.shot { margin: 0; }
   .method .step-body { padding-top: var(--space-4); }
 }
 
-/* How we work: four promises, each with its proof (Sprint section, above the FAQ). */
-.promises { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-8); margin-top: clamp(48px, 6vw, 96px); }
-.promises-title .muted { display: block; }
-.promises-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border); }
-.promise { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-6) var(--space-6) var(--space-8) 0; border-bottom: 1px solid var(--border); }
-.promise:nth-child(even) { padding-left: var(--space-6); padding-right: 0; border-left: 1px solid var(--border); }
-.promise-n { color: var(--muted-foreground); }
-.promise-name { font-size: clamp(20px, 1.7vw, 26px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.2; max-width: 22ch; }
-.promise-proof { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); max-width: 40ch; }
-.promise-proof .label { display: block; margin-bottom: 4px; color: var(--foreground); }
+/* How we work: four promises as 12px cards on the site grid, closing the Studio section. */
+.promises { margin-top: clamp(64px, 8vw, 128px); }
+.sub-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-8); margin-bottom: var(--space-8); }
+.sub-head .h3 { grid-column: 2; font-weight: 400; font-size: clamp(22px, 2vw, 28px); }
+.promises-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.promise-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-4); align-content: start; padding: clamp(20px, 2vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.promise-name { font-size: clamp(18px, 1.4vw, 21px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.25; }
+.promise-proof { display: grid; gap: 6px; align-content: start; padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
+.promise-proof .label { color: var(--foreground); }
 .promise-proof .label::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+@media (max-width: 1100px) { .promises-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
-  .promises { grid-template-columns: 1fr; gap: var(--space-6); }
-  .promises-list { grid-template-columns: 1fr; }
-  .promise, .promise:nth-child(even) { padding: var(--space-6) 0; border-left: 0; }
+  .sub-head { grid-template-columns: 1fr; }
+  .sub-head .h3 { grid-column: 1; }
+  .promises-grid { grid-template-columns: 1fr; }
 }
 
 /* Services, narrower desktops: some lines wrap to three, so every column reserves three lines and the titles stay level. */
@@ -928,17 +939,18 @@ figure.shot { margin: 0; }
 
 /* Studio, as the reference: headline left (middle), eyebrow bottom left; two photos right, paragraph under them. */
 .studio-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-8); row-gap: clamp(32px, 4vw, 56px); }
-.studio-head { grid-column: 1; grid-row: 1; align-self: center; }
+.studio-head { grid-column: 1; grid-row: 1 / span 2; align-self: start; display: grid; gap: var(--space-6); } /* eyebrow on top, headline under it */
 .studio-title { max-width: 15ch; margin: 0; }
 .studio-photos { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-3); align-items: start; }
 .studio-photos figure + figure { aspect-ratio: 1 / 1; } /* the second one smaller and shorter, as in the reference */
 .studio-photos figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--card); }
 .studio-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.studio-eyebrow { grid-column: 1; grid-row: 2; align-self: end; }
 .studio-text { grid-column: 2; grid-row: 2; }
 .studio-text p { max-width: 40ch; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.4; }
 @media (max-width: 860px) {
   .studio-layout { grid-template-columns: 1fr; row-gap: var(--space-6); }
-  .studio-head, .studio-photos, .studio-eyebrow, .studio-text { grid-column: 1; grid-row: auto; }
-  .studio-eyebrow { order: -1; }
+  .studio-head, .studio-photos, .studio-text { grid-column: 1; grid-row: auto; }
 }
+
+/* Contact honeypot: off-screen, never focusable. */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
