@@ -104,6 +104,18 @@ export const statement = {
 export const clients = {
   label: { en: 'Clients and partners', pt: 'Clientes e parceiros' },
   names: ['Ecoxperience', 'Zaplyze', 'Tablō', 'Tenure', 'Bombeiros de Ílhavo', 'Materia'],
+  // Hero, bottom right: logos as soft white marks (public/logos, made from each brand's own logo).
+  // List from Tiago (11 Dec 2026). h / m = height in px on desktop / mobile (crests taller than wordmarks).
+  trust: { en: 'Brands that trust us', pt: 'Marcas que confiam em nós' },
+  logos: [
+    { name: 'Liverpool FC', src: '/logos/liverpool.png', h: 54, m: 30 },
+    { name: 'Al-Nassr', src: '/logos/al-nassr.png', h: 50, m: 28 },
+    { name: 'Universidade de Aveiro', src: '/logos/universidade-aveiro.png', h: 30, m: 21 },
+    { name: 'FNAJ', src: '/logos/fnaj.png', h: 46, m: 26 },
+    { name: 'Ecoxperience', src: '/logos/ecoxperience.png', h: 25, m: 16 },
+    { name: 'Bombeiros Voluntários de Ílhavo', src: '/logos/bombeiros-ilhavo.png', h: 48, m: 28 },
+    { name: 'Zaplyze', src: '/logos/zaplyze.png', h: 30, m: 19 },
+  ],
 }
 
 // TODO collect: real quotes, with permission. Until then each one renders as a TBC placeholder.

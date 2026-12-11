@@ -91,7 +91,13 @@ function Hero() {
             {t(ui.cta.start)}
           </Button>
         </motion.div>
+        <motion.div className="hi hi-4" {...up(1.05)}>
+          <BrandsRow />
+        </motion.div>
       </div>
+      <motion.div className="hero-brands-wrap container hi hi-5" {...up(1.2)}>
+        <BrandsRotator />
+      </motion.div>
       <motion.div className="hero-foot container hi hi-5" {...up(1.2)}>
         <Clock className="label" />
         {shown(studio.availability) && (
@@ -145,39 +151,69 @@ function Proof() {
           ))}
         </p>
       </div>
-      <Clients />
     </section>
   )
 }
 
-/* ───────────────────────── Clients ─────────────────────────
-   One slow marquee of client names (Framer Motion loop; static wrapped row with reduced motion). */
+/* ───────────────────────── Brands (hero) ─────────────────────────
+   "Brands that trust us", in the dark corner of the portrait (bottom right). Desktop: two logos at a
+   time, the pair changing every few seconds. Mobile: all of them in one small row, slowly moving. */
 
-function Clients() {
+function BrandsRotator() {
+  const { t } = useLang()
+  const reduce = useReducedMotion()
+  const L = clients.logos
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    if (reduce) return
+    const id = setInterval(() => setI((v) => (v + 2) % L.length), 3200)
+    return () => clearInterval(id)
+  }, [reduce, L.length])
+  const pair = [L[i], L[(i + 1) % L.length]]
+  return (
+    <div className="hero-brands" aria-label={t(clients.trust)}>
+      <p className="label hero-brands-label">{t(clients.trust)}</p>
+      <div className="hero-brands-slot">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.ul
+            key={i}
+            className="hero-brands-pair"
+            initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
+            transition={{ duration: 0.5, ease: EASE }}
+          >
+            {pair.map((l) => (
+              <li key={l.name}><img src={l.src} alt={l.name} style={{ height: l.h }} loading="lazy" decoding="async" /></li>
+            ))}
+          </motion.ul>
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+function BrandsRow() {
   const { t } = useLang()
   const reduce = useReducedMotion()
   const row = (hidden) => (
-    <ul className="clients-row" aria-hidden={hidden || undefined}>
-      {clients.names.map((n) => (
-        <li key={n}>{n}</li>
+    <ul className="brands-row" aria-hidden={hidden || undefined}>
+      {clients.logos.map((l) => (
+        <li key={l.name}><img src={l.src} alt={hidden ? '' : l.name} style={{ height: l.m }} loading="lazy" decoding="async" /></li>
       ))}
     </ul>
   )
   return (
-    <div className="clients">
-      <div className="container">
-        <p className="label clients-label">{t(clients.label)}</p>
-      </div>
-      {reduce ? (
-        <div className="container">{row(false)}</div>
-      ) : (
-        <div className="clients-track">
-          <motion.div className="clients-loop" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 38, ease: 'linear', repeat: Infinity }}>
+    <div className="hero-brands-m" aria-label={t(clients.trust)}>
+      <p className="label hero-brands-label">{t(clients.trust)}</p>
+      <div className="brands-track">
+        {reduce ? row(false) : (
+          <motion.div className="brands-loop" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 28, ease: 'linear', repeat: Infinity }}>
             {row(false)}
             {row(true)}
           </motion.div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

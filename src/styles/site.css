@@ -231,10 +231,10 @@ ul, ol { list-style: none; }
 
 /* ── Hero ──────────────────────────────────────── */
 .hero.dark { background: var(--background); color: var(--foreground); } /* always dark (see Home.jsx) */
-/* Light mode: the page fades between dark (over the hero) and light (below it). */
-html.theme-fade, html.theme-fade body, html.theme-fade *:not(canvas), html.theme-fade *::before, html.theme-fade *::after {
-  transition: background-color 0.8s ease, color 0.8s ease, border-color 0.8s ease, fill 0.8s ease, stroke 0.8s ease !important;
-}
+/* Light mode: the page swaps between dark (over the hero) and light (below it) under a veil in the old
+   background colour that fades out (ThemeProvider). */
+.theme-veil { position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 1; transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1); will-change: opacity; }
+.theme-veil.is-out { opacity: 0; }
 .hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
 .signal-field { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-content { position: relative; z-index: 1; align-self: end; padding-top: 140px; padding-bottom: clamp(40px, 6vh, 72px); pointer-events: none; }
@@ -244,6 +244,20 @@ html.theme-fade, html.theme-fade body, html.theme-fade *:not(canvas), html.theme
 .word { display: inline-block; }
 .hero-sub { margin-top: var(--space-8); max-width: 44ch; color: var(--muted-foreground); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
+.hero-brands-wrap { position: absolute; left: 0; right: 0; bottom: clamp(72px, 10vh, 112px); z-index: 1; display: flex; justify-content: flex-end; pointer-events: none; }
+.hero-brands { display: grid; gap: 14px; justify-items: end; }
+.hero-brands-label { color: var(--muted-foreground); }
+.hero-brands-slot { height: 58px; display: flex; align-items: center; }
+.hero-brands-pair { display: flex; align-items: center; gap: clamp(28px, 3vw, 44px); }
+.hero-brands img, .hero-brands-m img { display: block; width: auto; opacity: 0.62; }
+.hero-brands-m { display: none; }
+@media (max-width: 860px) {
+  .hero-brands-wrap { display: none; }
+  .hero-brands-m { display: grid; gap: 12px; margin-top: var(--space-8); }
+  .brands-track { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .brands-loop { display: flex; width: max-content; }
+  .brands-row { display: flex; align-items: center; gap: 28px; padding-right: 28px; }
+}
 .hero-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: var(--space-6); padding-bottom: var(--space-6); padding-top: var(--space-4); }
 
 /* ── Statement ─────────────────────────────────── */

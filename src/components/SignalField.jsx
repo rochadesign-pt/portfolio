@@ -375,7 +375,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerleave', onLeave)
 
-    const onTheme = () => { C = motifPalette(dark); size(); if (reduce || !visible) frame(performance.now()) } // rebuild: the portrait's tones depend on the theme
+    const onTheme = () => { if (dark) return; C = motifPalette(dark); size(); if (reduce || !visible) frame(performance.now()) } // rebuild: the portrait's tones depend on the theme
     window.addEventListener('rocha:theme', onTheme)
 
     size()

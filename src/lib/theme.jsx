@@ -32,9 +32,16 @@ export function ThemeProvider({ children }) {
       // Switches once the hero has gone under the header, so its black never sits next to a light page.
       const dark = !!hero && hero.getBoundingClientRect().bottom > 72
       if (dark === html.classList.contains('dark')) return
-      html.classList.add('theme-fade')
+      // Smooth on any device: swap the theme at once under a full-screen veil in the old background colour,
+      // then fade only the veil out (opacity on one layer, on the GPU). Transitioning colours on every
+      // element at once stuttered (Tiago).
+      const veil = document.createElement('div')
+      veil.className = 'theme-veil'
+      veil.style.background = dark ? '#F7F6F3' : '#0B0A08'
+      document.body.appendChild(veil)
+      requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('is-out')))
       clearTimeout(fadeT)
-      fadeT = setTimeout(() => html.classList.remove('theme-fade'), 900)
+      fadeT = setTimeout(() => document.querySelectorAll('.theme-veil').forEach((v) => v.remove()), 900)
       html.classList.toggle('dark', dark)
       html.style.colorScheme = dark ? 'dark' : 'light'
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B0A08' : '#F7F6F3')
@@ -48,7 +55,7 @@ export function ThemeProvider({ children }) {
       window.removeEventListener('scroll', check)
       window.removeEventListener('resize', check)
       clearInterval(id); clearTimeout(fadeT)
-      html.classList.remove('theme-fade')
+      document.querySelectorAll('.theme-veil').forEach((v) => v.remove())
     }
   }, [theme])
 
