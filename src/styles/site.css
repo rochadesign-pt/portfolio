@@ -769,19 +769,19 @@ figure.shot { margin: 0; }
 /* Offers: three cards on one grid row. Build (the middle one) is the main offer: Signal border, a very soft glow, Signal button. */
 .offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); align-items: stretch; }
 .offer { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: var(--space-6); padding: clamp(24px, 2.2vw, 36px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
-.offer.is-main { border-color: color-mix(in srgb, var(--signal) 55%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--signal) 9%, var(--card)), var(--card) 60%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 12%, transparent), 0 24px 80px -24px color-mix(in srgb, var(--signal) 32%, transparent); }
+.offer.is-main { border-color: var(--signal); background: var(--signal); color: var(--signal-foreground); box-shadow: 0 24px 90px -20px color-mix(in srgb, var(--signal) 45%, transparent); }
+.offer.is-main .label, .offer.is-main .offer-line, .offer.is-main .offer-gets svg { color: color-mix(in srgb, var(--signal-foreground) 72%, transparent); }
+.offer.is-main .offer-block { border-top-color: color-mix(in srgb, var(--signal-foreground) 20%, transparent); }
 .offer-head { display: grid; gap: 8px; }
 .offer-tag { margin-left: 12px; color: var(--signal); }
 .offer-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
 .offer-name { margin-top: 8px; font-size: clamp(32px, 2.8vw, 44px); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
-.offer.is-main .offer-name, .offer.is-main .offer-time { color: var(--signal); }
 .offer-time { color: var(--foreground); }
 .offer-line { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--muted-foreground); max-width: 32ch; }
 .offer-block { display: grid; gap: 8px; align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: 15px; line-height: 1.45; }
 .offer-gets { display: grid; gap: 6px; }
 .offer-gets li { display: flex; gap: 10px; align-items: baseline; }
 .offer-gets svg { flex: none; position: relative; top: 3px; color: var(--muted-foreground); }
-.offer.is-main .offer-gets svg { color: var(--signal); }
 .offer-cta { align-self: end; justify-self: stretch; justify-content: center; white-space: nowrap; }
 @media (max-width: 1100px) {
   .offers { grid-template-columns: 1fr; max-width: 640px; }

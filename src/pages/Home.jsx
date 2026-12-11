@@ -327,7 +327,7 @@ function Start() {
           </Reveal>
         </div>
         {/* Three cards: what it is and how long, who it is for, what you get, the button. Build, the main
-            offer, sits in the middle in Signal with a soft glow. No prices on the page: the quote comes after a call. */}
+            offer, sits in the middle filled in Signal blue with a soft glow. No prices on the page: the quote comes after a call. */}
         <ol className="offers">
           {offers.items.map((o, i) => {
             const book = i === 0 && BOOKING
@@ -356,7 +356,7 @@ function Start() {
                   </ul>
                 </div>
                 <Button
-                  variant={main ? 'signal' : 'outline'}
+                  variant={main ? 'ink' : 'outline'}
                   size="md"
                   className="offer-cta"
                   href={book || '/#contact'}
