@@ -230,6 +230,11 @@ ul, ol { list-style: none; }
 .section-title { max-width: 18ch; }
 
 /* ── Hero ──────────────────────────────────────── */
+.hero.dark { background: var(--background); color: var(--foreground); } /* always dark (see Home.jsx) */
+/* Light mode: the page fades between dark (over the hero) and light (below it). */
+html.theme-fade, html.theme-fade body, html.theme-fade *:not(canvas), html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color 0.8s ease, color 0.8s ease, border-color 0.8s ease, fill 0.8s ease, stroke 0.8s ease !important;
+}
 .hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
 .signal-field { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-content { position: relative; z-index: 1; align-self: end; padding-top: 140px; padding-bottom: clamp(40px, 6vh, 72px); pointer-events: none; }
@@ -953,11 +958,22 @@ figure.shot { margin: 0; }
 .svc-line { color: var(--foreground); }
 .svc-detail ul { display: grid; gap: 2px; color: var(--muted-foreground); }
 .svc:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+/* Touch / narrow: the row in the middle of the screen is active (set on scroll). The others sit back;
+   the active one comes forward, a Signal line runs along its top and its list lights up line by line. */
 @media (hover: none), (max-width: 860px) {
-  .svc { grid-template-columns: 1fr; gap: var(--space-4); }
-  .svc-name { color: var(--foreground); padding-left: 0; padding-top: 28px; }
-  .svc.is-active .svc-name { transform: none; }
+  .svc { grid-template-columns: 1fr; gap: var(--space-4); padding: 20px 0 24px; }
+  .svc::before { content: ""; position: absolute; left: 0; top: -1px; height: 1px; width: 100%; background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .svc.is-active::before { transform: scaleX(1); }
+  .svc-n { top: 20px; transition: color 0.3s; }
+  .svc.is-active .svc-n { color: var(--signal-text); }
+  .svc-name { padding-left: 0; padding-top: 28px; font-size: clamp(48px, 14vw, 72px); opacity: 0.45; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s, opacity 0.4s; }
+  .svc.is-active .svc-name { transform: translateX(10px); opacity: 1; }
   .svc-detail { opacity: 1; transform: none; }
+  .svc-detail li { opacity: 0.45; transform: translateY(4px); transition: opacity 0.4s, color 0.3s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--k) * 70ms); }
+  .svc.is-active .svc-detail li { opacity: 1; color: var(--foreground); transform: translateX(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc::before, .svc-name, .svc-detail li { transition: none; }
 }
 
 /* Offers picker (after designme.agency/pricing): options left, the chosen one in full on the right. */

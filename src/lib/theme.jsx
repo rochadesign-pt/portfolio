@@ -21,6 +21,37 @@ export function ThemeProvider({ children }) {
     window.dispatchEvent(new Event('rocha:theme'))
   }, [theme])
 
+  // Light mode, home page: the hero is always dark, so the whole page starts dark and fades to light
+  // as you scroll past the hero (and back). Only the <html> class changes; the chosen theme stays light.
+  useEffect(() => {
+    if (theme !== 'light') return
+    const html = document.documentElement
+    let fadeT = 0
+    const check = () => {
+      const hero = document.querySelector('.hero')
+      // Switches once the hero has gone under the header, so its black never sits next to a light page.
+      const dark = !!hero && hero.getBoundingClientRect().bottom > 72
+      if (dark === html.classList.contains('dark')) return
+      html.classList.add('theme-fade')
+      clearTimeout(fadeT)
+      fadeT = setTimeout(() => html.classList.remove('theme-fade'), 900)
+      html.classList.toggle('dark', dark)
+      html.style.colorScheme = dark ? 'dark' : 'light'
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B0A08' : '#F7F6F3')
+      window.dispatchEvent(new Event('rocha:theme'))
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    const id = setInterval(check, 500) // route changes (no scroll event)
+    return () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+      clearInterval(id); clearTimeout(fadeT)
+      html.classList.remove('theme-fade')
+    }
+  }, [theme])
+
   const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), [])
   return <ThemeCtx.Provider value={{ theme: mounted ? theme : 'dark', toggle }}>{children}</ThemeCtx.Provider>
 }

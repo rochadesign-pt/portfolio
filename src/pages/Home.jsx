@@ -53,9 +53,11 @@ function Hero() {
     transition: { duration: 0.8, ease: EASE_OUT, delay: d },
   })
   return (
-    <section className={`hero ${first ? 'hero-intro' : ''}`} aria-labelledby="hero-title">
+    // Always dark, in both themes: the portrait only works on black. In light mode the page goes from
+    // black to light as you scroll past it (ThemeProvider).
+    <section className={`hero dark ${first ? 'hero-intro' : ''}`} aria-labelledby="hero-title">
       {/* Tiago's portrait as a halftone, mirrored to face the headline; it reveals in place from the face. */}
-      <SignalField layout="hero" art="portrait" intro="reveal" className="hero-field" />
+      <SignalField layout="hero" art="portrait" intro="reveal" dark className="hero-field" />
       <div className="hero-content container">
         <motion.div className="hi hi-1" {...up(0.2)}>
           <Eyebrow index="01">{t(hero.eyebrow)}</Eyebrow>
@@ -223,6 +225,42 @@ function useCycle(ref, n, ms = 2400) {
   return [hover ?? (inView ? auto : -1), setHover]
 }
 
+/* Touch / narrow screens: the row nearest the middle of the screen is the active one, so the list
+   lights up row by row as you scroll (there is no hover there). Returns -1 on desktop. */
+function useScrollActive(listRef) {
+  const [idx, setIdx] = useState(-1)
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: none), (max-width: 860px)')
+    let raf = 0
+    const pick = () => {
+      raf = 0
+      const list = listRef.current
+      if (!list || !mq.matches) return setIdx(-1)
+      const mid = window.innerHeight * 0.5
+      let best = -1, bestD = Infinity
+      ;[...list.children].forEach((el, i) => {
+        const r = el.getBoundingClientRect()
+        if (r.bottom < 0 || r.top > window.innerHeight) return
+        const d = Math.abs((r.top + r.bottom) / 2 - mid)
+        if (d < bestD) { bestD = d; best = i }
+      })
+      setIdx(best)
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(pick) }
+    pick()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    mq.addEventListener?.('change', on)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', on)
+      window.removeEventListener('resize', on)
+      mq.removeEventListener?.('change', on)
+    }
+  }, [listRef])
+  return idx
+}
+
 /* ───────────────────────── 03 · What we build ─────────────────────────
    The four services in concrete terms, in the layout Tiago picked: tall columns, number and
    icon on top, air, then the name, one line, what you get and where AI helps. The method
@@ -231,7 +269,11 @@ function useCycle(ref, n, ms = 2400) {
 function How() {
   const { t } = useLang()
   const ref = useRef(null)
-  const [active, setHover] = useCycle(ref, services.length)
+  const listRef = useRef(null)
+  const [cycled, setHover] = useCycle(ref, services.length)
+  const scrolled = useScrollActive(listRef)
+  const touch = scrolled !== -1 || (typeof window !== 'undefined' && window.matchMedia?.('(hover: none), (max-width: 860px)').matches)
+  const active = touch ? scrolled : cycled
   return (
     <section className="section method" id="approach" aria-labelledby="method-title" ref={ref}>
       <div className="container">
@@ -249,8 +291,9 @@ function How() {
           </div>
         </div>
         {/* Services as one big list (after untile.pt): the name large, on hover or focus it moves in and
-            what it covers shows on the right. Walks through on its own while in view; always open on touch. */}
-        <ol className="svc-list">
+            what it covers shows on the right. Walks through on its own while in view. Touch: the row in the
+            middle of the screen lights up as you scroll. */}
+        <ol className="svc-list" ref={listRef}>
           {services.map((sv, i) => (
             <Reveal
               as="li"
@@ -266,7 +309,7 @@ function How() {
               <span className="label svc-n">0{i + 1}</span>
               <h3 className="svc-name">{t(sv.name)}</h3>
               <div className="svc-detail">
-                <ul>{sv.caps.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>
+                <ul>{sv.caps.slice(0, 4).map((c, k) => <li key={c} style={{ '--k': k }}>{c}</li>)}</ul>
               </div>
             </Reveal>
           ))}

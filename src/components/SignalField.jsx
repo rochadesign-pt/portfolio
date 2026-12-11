@@ -30,13 +30,13 @@ const bez = (a, c, b, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t 
 // Dot density relative to the original 190-column grid.
 const K = HANDS.cols / 190
 
-export default function SignalField({ layout = 'hero', art = 'hands', intro = 'fly', className = '' }) {
+export default function SignalField({ layout = 'hero', art = 'hands', intro = 'fly', dark = false, className = '' }) {
   const ref = useRef(null)
 
   useEffect(() => {
     const cv = ref.current
     const ctx = cv.getContext('2d')
-    let C = motifPalette()
+    let C = motifPalette(dark) // dark: always the dark palette (the home hero)
     // TEST: intro 'reveal' = no flying particles; each dot grows in place, from the face outwards.
     const calm = intro === 'reveal'
     // Contact: the reveal is driven by scroll instead of time. The hands build up dot by dot, from the
@@ -156,7 +156,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           // left empty, and the rim light (5+) stays as Signal dots.
           let k
           if (C.dark) { if (k0 < 2) continue; k = k0 }
-          else if (k0 <= 1) k = k0 === 0 ? 6 : 4
+          else if (k0 <= 1) k = k0 === 0 ? 6 : 5
           else if (k0 >= 5) k = k0
           else continue
           const x = ox + c * cell, y = oy + r * cell
@@ -169,7 +169,9 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           out.push({
             x, y,
             rad: Math.max(0.5, (k / 9) * cell * 0.48 * (0.5 + 0.5 * edge)),
-            glow: C.dark ? (k0 >= 7 ? Math.min(1, (k0 - 6) / 3) : 0) : k0 >= 5 ? Math.min(1, (k0 - 4) / 3) : 0,
+            glow: C.dark ? (k0 >= 7 ? Math.min(1, (k0 - 6) / 3) : 0) : k0 >= 5 ? Math.min(1, (k0 - 3) / 4) : 0,
+            // Light page: the half-tones (1) a lighter grey than the deep shadow (0); the rim goes to ink.
+            tone: C.dark ? null : k0 === 1 ? 'g2' : null,
             dist,
             // Reveal: the face first, then outwards. Fly: the far dots land first, the face last.
             order: calm ? Math.min(1, dist / 150) : 1 - Math.min(1, dist / 150),
@@ -200,7 +202,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
         const sx = 20 + rnd() * srcW
         const sy = 60 + rnd() * (H - 120)
         parts.push({
-          tx: tg.x, ty: tg.y, side: tg.side || 0, sx, sy, ph: rnd() * 6.283, rad: tg.rad, glow: tg.glow || 0, dist: tg.dist || 0, core: tg.core,
+          tx: tg.x, ty: tg.y, tone: tg.tone, side: tg.side || 0, sx, sy, ph: rnd() * 6.283, rad: tg.rad, glow: tg.glow || 0, dist: tg.dist || 0, core: tg.core,
           cx: (sx + tg.x) / 2 + (rnd() - 0.5) * 160,
           cy: sy + (tg.y - sy) * 0.25 + (rnd() - 0.5) * 300,
           d: tg.order != null ? tg.order * 0.75 + rnd() * 0.18 + (tg.core ? 0.25 : 0) : rnd() * 0.5 + 0.1 * ((tg.col || 0) / (tg.cols || 1)),
@@ -289,8 +291,11 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           const breathe = reduce ? 1 : 0.9 + 0.1 * Math.sin(el * 0.9 - (p.dist / K) * 0.25)
           const gl = Math.pow(p.glow, 1.6) * wave * breathe
           // Portrait: the rim light is the text colour (white in dark mode), not Signal blue.
-          const rim = art === 'portrait' && C.dark ? C.fg : C.signal // light page: the rim light is Signal, black would read as shadow
-          ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : gl > 0.01 ? mix(C.g3, rim, Math.min(1, gl * 1.15)) : C.g3
+          // Portrait: the rim light is the text colour (white on dark, ink on light: no blue on the face, Tiago).
+          // On light, the head's half-tones are a lighter grey, so the relief comes from shades of ink alone.
+          const rim = art === 'portrait' ? C.fg : C.signal
+          const base = p.tone ? C[p.tone] : C.g3
+          ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : gl > 0.01 ? mix(base, rim, Math.min(1, gl * 1.15)) : base
           // Mobile hero portrait: the grey dots are dimmed so the photo sits back behind the headline;
           // the rim light stays at full strength.
           const dim = layout === 'hero' && art === 'portrait' && W < 720 ? 0.45 : 1
@@ -370,7 +375,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerleave', onLeave)
 
-    const onTheme = () => { C = motifPalette(); size(); if (reduce || !visible) frame(performance.now()) } // rebuild: the portrait's tones depend on the theme
+    const onTheme = () => { C = motifPalette(dark); size(); if (reduce || !visible) frame(performance.now()) } // rebuild: the portrait's tones depend on the theme
     window.addEventListener('rocha:theme', onTheme)
 
     size()
@@ -384,7 +389,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       document.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('rocha:theme', onTheme)
     }
-  }, [layout, art, intro])
+  }, [layout, art, intro, dark])
 
   return <canvas ref={ref} className={`signal-field ${className}`} aria-hidden="true" />
 }
