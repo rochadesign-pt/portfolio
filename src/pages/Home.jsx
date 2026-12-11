@@ -23,17 +23,17 @@ const BOOKING = import.meta.env.VITE_BOOKING_URL
 
 export default function Home() {
   // Seven blocks, one thread (see `thread` in data/site.js): what we do → what we've built →
-  // how we build it → how to start → who you work with → let's talk.
+  // what we build → who you work with (speed) → how to start → let's talk → straight answers.
   return (
     <div id="top">
       <Hero />
       <Proof />
       <Work />
       <How />
-      <Start />
       <Studio />
-      <Faq />
+      <Start />
       <Contact />
+      <Faq />
     </div>
   )
 }
@@ -288,7 +288,7 @@ function Studio() {
       {/* Laid out like the reference: headline left, eyebrow bottom left; two photos right, the paragraph under them. */}
       <div className="container studio-layout">
         <Reveal className="studio-head">
-          <Eyebrow index="05">{t(thread.studio)}</Eyebrow>
+          <Eyebrow index="04">{t(thread.studio)}</Eyebrow>
           <h2 id="studio-title" className="h1 studio-title">
             <span className="muted">{t(about.lead)}</span> {t(about.title)}
           </h2>
@@ -319,7 +319,7 @@ function Start() {
     <section className="section start" id="sprint" aria-labelledby="start-title">
       <div className="container">
         <div className="section-head split">
-          <Eyebrow index="04">{t(thread.start)}</Eyebrow>
+          <Eyebrow index="05">{t(thread.start)}</Eyebrow>
           <Reveal>
             <h2 id="start-title" className="display section-title">
               {t(offers.title)} <span className="muted">{t(offers.sub)}</span>
@@ -373,7 +373,7 @@ function Start() {
   )
 }
 
-/* Straight answers: its own block after the studio, just before contact. */
+/* Straight answers: the last block on the page, after contact. */
 function Faq() {
   const { t } = useLang()
   return (
