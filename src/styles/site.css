@@ -336,7 +336,7 @@ ul, ol { list-style: none; }
 .contact { overflow: clip; border-top: 1px solid var(--border); }
 .contact-field { opacity: 0.9; }
 .contact-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 112px); align-items: start; padding-top: clamp(48px, 8vw, 120px); }
-.contact-copy { display: grid; gap: var(--space-8); align-content: start; position: sticky; top: 120px; }
+.contact-copy { display: grid; gap: var(--space-8); align-content: start; }
 .contact-copy .display { max-width: 14ch; }
 .contact-form-wrap { padding-top: var(--space-2); }
 .contact-form { display: grid; gap: var(--space-8); }
@@ -837,9 +837,12 @@ figure.shot { margin: 0; }
 .method .step.is-active .step-icon { color: var(--signal); }
 .method .step-gets { display: grid; gap: 6px; padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .method .step-gets ul { display: grid; gap: 2px; font-size: 14px; line-height: 1.45; color: var(--foreground); }
-/* Contact: room at the top for the hands (SignalField layout "contact"). */
-.contact-inner { padding-top: clamp(280px, 33vw, 500px); }
-@media (max-width: 860px) { .contact-inner { padding-top: clamp(200px, 62vw, 270px); } }
+/* Contact: the hands sit under the headline (SignalField layout "contact" reads .contact-hands);
+   the right hand runs behind the form, which lets it show through a little. */
+.contact-inner { padding-top: clamp(24px, 4vw, 56px); }
+.contact-hands { height: clamp(300px, 30vw, 440px); }
+.contact .form-card { background: color-mix(in srgb, var(--card) 74%, transparent); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+@media (max-width: 860px) { .contact-hands { height: clamp(160px, 44vw, 220px); } }
 
 /* Services: "You get" sits last and keeps its space, so nothing moves: on hover / focus the items
    just fade up one by one (as in the earlier V2). Touch screens show them all the time. */

@@ -12,7 +12,7 @@ import HANDS from './hands.json' // 290×74 halftone (was 190×48; K below keeps
 
   layout: 'hero'    grid on the right (desktop) / top (mobile), full height
           'compact' smaller grid on the right, starts when scrolled into view
-          'contact' the hands, horizontal, across the top of the contact section; starts in view
+          'contact' the hands, nearly horizontal, under the contact headline; fingertips in the column gap
 */
 
 const hexA = (hex, a) => {
@@ -76,19 +76,33 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
        God's rises from the bottom, and the fingertips meet beside the headline.
        Dots fly in from the edges towards the fingertips. The Signal colour spreads from the gap
        outwards through the fingers and fades with distance. Mobile: cropped closer. */
+    function anchor(narrow) {
+      const host = cv.parentElement, c = cv.getBoundingClientRect()
+      const box = host.querySelector('.contact-hands')?.getBoundingClientRect()
+      const left = host.querySelector('.contact-copy')?.getBoundingClientRect()
+      const form = host.querySelector('.contact-form-wrap')?.getBoundingClientRect()
+      if (!box) return { x: W * 0.5, y: H * 0.3 }
+      const y = box.top + box.height * (narrow ? 0.5 : 0.62) - c.top // desktop: lower in the box, well clear of the headline
+      const x = narrow || !left || !form ? W * 0.5 : (left.right + form.left) / 2 - c.left
+      return { x, y }
+    }
+
     function handsTargets(narrow) {
       const { cols, rows, q, spark } = HANDS
       // Contact: horizontal, as in the fresco, across the top band of the section ("get in touch").
       const band = layout === 'contact'
       const flat = narrow || band
-      const cell0 = band ? (W * (narrow ? 1.8 : 1.4)) / cols : 0 // close crop: the arms run off both edges
-      const gx = band ? W * 0.5 : narrow ? W * 0.5 : W * 0.66
-      const gy = band ? (rows * cell0) / 2 + (narrow ? 70 : 90) + W * (narrow ? 0.04 : 0.07) : narrow ? H * 0.24 : H * 0.5
+      const cell0 = band ? (W * (narrow ? 1.8 : 1.25)) / cols : 0 // close crop: the arms run off both edges
+      // Contact: the fingertips meet in the gap between the text column and the form, at the height of
+      // the empty .contact-hands box under the headline (mobile: centred in that box).
+      const at = band ? anchor(narrow) : null
+      const gx = band ? at.x : narrow ? W * 0.5 : W * 0.66
+      const gy = band ? at.y : narrow ? H * 0.24 : H * 0.5
       const topX = W * 0.4 // where the top arm (Adam's) crosses the top edge, between logo and nav links
       // Desktop: diagonal, turned 180° (Adam's arm comes down from the top, God's rises from below).
       // Mobile: horizontal, as in the fresco (Adam from the left, God from the right).
       // Contact: tilted down to the right, so the line of the arms leads the eye to the form.
-      const th = band ? (narrow ? 0.12 : 0.17) : flat ? 0 : Math.atan2(-gy, topX - gx) + Math.PI
+      const th = band ? (narrow ? 0.08 : 0.06) : flat ? 0 : Math.atan2(-gy, topX - gx) + Math.PI
       const reach = Math.hypot(topX - gx, gy)
       const cell = band ? cell0 : narrow ? Math.max(4 / K, (W * 2.2) / cols) : Math.max(6 / K, (reach * 3.3) / cols)
       const cos = Math.cos(th), sin = Math.sin(th)
@@ -206,8 +220,9 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       let P = Math.max(0, Math.min(2, (el - HOLD) / (layout === 'hero' ? 2.1 : 2.6)))
       if (scrub) {
         // 0 when the section's top enters at the bottom of the screen, 1 when it reaches ~12% from the top.
-        const vh = window.innerHeight, top = cv.getBoundingClientRect().top
-        const sp = reduce ? 1 : Math.max(0, Math.min(1, (vh - top) / (vh * 0.88)))
+        // Contact: counted from where the fingertips are: they meet when that point is a little above mid-screen.
+        const vh = window.innerHeight, top = cv.getBoundingClientRect().top + (sparkAt ? sparkAt.y : 0)
+        const sp = reduce ? 1 : Math.max(0, Math.min(1, (vh - top) / (vh * 0.55)))
         P = sp * 1.75 // 0–1.4: the dots build up over the whole scroll; 1.25–1.75: the glow spreads from the gap
       }
       ctx.fillStyle = C.bg

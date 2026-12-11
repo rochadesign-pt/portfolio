@@ -103,7 +103,8 @@ export default function Contact() {
 
   return (
     <section className="section contact" id="contact" aria-labelledby="contact-title">
-      {/* The hands from the Creation of Adam, reaching for each other: the "get in touch". */}
+      {/* The hands from the Creation of Adam, reaching for each other under the headline: the left one in the
+          text column, the right one behind the form, the fingertips in the gap between the two. */}
       <SignalField layout="contact" intro="reveal" className="contact-field" />
       <div className="container contact-inner">
         <div className="contact-copy">
@@ -113,28 +114,8 @@ export default function Contact() {
               <span className="muted">{t(contact.lead)}</span> <NoBreak>{t(contact.title)}</NoBreak>
             </h2>
           </Reveal>
-          <Reveal delay={0.08} className="next-steps-wrap">
-            <ol className="next-steps">
-              {T.steps.map((s, i) => (
-                <li key={i}>
-                  <span className="next-n">{i + 1}</span>
-                  <div>
-                    <p className="next-title">{t(s.title)}</p>
-                    {/* Step 3's line is only "Within <reply time>": without a confirmed time it is left out. */}
-                    {(i !== 2 || shown(studio.replyTime)) && <p className="muted">
-                      {t(s.line)}
-                      {i === 2 && (
-                        <>
-                          {' '}
-                          <Tbc v={studio.replyTime} />.
-                        </>
-                      )}
-                    </p>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
+          {/* Room for the hands (SignalField reads this box): the fingertips meet in the gap between the columns. */}
+          <div className="contact-hands" aria-hidden="true" />
           <Reveal delay={0.12} className="contact-person">
             <img src="/tiago.webp" alt="" width="44" height="44" />
             <div>
