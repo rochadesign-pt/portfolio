@@ -83,7 +83,8 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       const form = host.querySelector('.contact-form-wrap')?.getBoundingClientRect()
       if (!box) return { x: W * 0.5, y: H * 0.3 }
       const y = box.top + box.height * (narrow ? 0.5 : 0.62) - c.top // desktop: lower in the box, well clear of the headline
-      const x = narrow || !left || !form ? W * 0.5 : (left.right + form.left) / 2 - c.left
+      // Desktop: the fingertips sit inside the text column (about 60% across), so God's hand shows before it goes behind the form.
+      const x = narrow || !left || !form ? W * 0.5 : left.left + left.width * 0.6 - c.left
       return { x, y }
     }
 
@@ -92,7 +93,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       // Contact: horizontal, as in the fresco, across the top band of the section ("get in touch").
       const band = layout === 'contact'
       const flat = narrow || band
-      const cell0 = band ? (W * (narrow ? 1.8 : 1.25)) / cols : 0 // close crop: the arms run off both edges
+      const cell0 = band ? (W * (narrow ? 1.8 : 0.92)) / cols : 0 // close crop: the arms run off both edges
       // Contact: the fingertips meet in the gap between the text column and the form, at the height of
       // the empty .contact-hands box under the headline (mobile: centred in that box).
       const at = band ? anchor(narrow) : null
@@ -148,8 +149,16 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       const out = []
       for (let r = 0; r < rows; r++)
         for (let c = 0; c < cols; c++) {
-          const k = +q[r * cols + c]
-          if (k < 2) continue
+          const k0 = +q[r * cols + c]
+          // Dark page: dot size = light (the lit wall, the rim light on the face; the face itself stays dark).
+          // Light page: the dots are ink, so the same mapping printed a negative with a grey block behind
+          // (Tiago, light mode). There the head is drawn as a silhouette (its dark tones 0–1), the wall is
+          // left empty, and the rim light (5+) stays as Signal dots.
+          let k
+          if (C.dark) { if (k0 < 2) continue; k = k0 }
+          else if (k0 <= 1) k = k0 === 0 ? 6 : 4
+          else if (k0 >= 5) k = k0
+          else continue
           const x = ox + c * cell, y = oy + r * cell
           if (x < -cell || x > W + cell || y < -cell || y > H + cell) continue
           const dist = Math.hypot(c - fc, r - fr)
@@ -160,7 +169,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           out.push({
             x, y,
             rad: Math.max(0.5, (k / 9) * cell * 0.48 * (0.5 + 0.5 * edge)),
-            glow: k >= 7 ? Math.min(1, (k - 6) / 3) : 0,
+            glow: C.dark ? (k0 >= 7 ? Math.min(1, (k0 - 6) / 3) : 0) : k0 >= 5 ? Math.min(1, (k0 - 4) / 3) : 0,
             dist,
             // Reveal: the face first, then outwards. Fly: the far dots land first, the face last.
             order: calm ? Math.min(1, dist / 150) : 1 - Math.min(1, dist / 150),
@@ -280,7 +289,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
           const breathe = reduce ? 1 : 0.9 + 0.1 * Math.sin(el * 0.9 - (p.dist / K) * 0.25)
           const gl = Math.pow(p.glow, 1.6) * wave * breathe
           // Portrait: the rim light is the text colour (white in dark mode), not Signal blue.
-          const rim = art === 'portrait' ? C.fg : C.signal
+          const rim = art === 'portrait' && C.dark ? C.fg : C.signal // light page: the rim light is Signal, black would read as shadow
           ctx.fillStyle = lt < 1 ? (e > 0.7 ? C.g3 : C.g2) : gl > 0.01 ? mix(C.g3, rim, Math.min(1, gl * 1.15)) : C.g3
           // Mobile hero portrait: the grey dots are dimmed so the photo sits back behind the headline;
           // the rim light stays at full strength.
@@ -316,7 +325,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
       }
       if (scrub) {
         // The arms fade out at both edges instead of being cut.
-        const fw = Math.min(160, W * 0.14)
+        const fw = Math.min(90, W * 0.08) // short, so more of the arm shows
         ;[[0, fw], [W, W - fw]].forEach(([a, b]) => {
           const g = ctx.createLinearGradient(a, 0, b, 0)
           g.addColorStop(0, hexA(C.bg, 1)); g.addColorStop(1, hexA(C.bg, 0))
@@ -361,7 +370,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerleave', onLeave)
 
-    const onTheme = () => { C = motifPalette(); if (reduce || !visible) frame(performance.now()) }
+    const onTheme = () => { C = motifPalette(); size(); if (reduce || !visible) frame(performance.now()) } // rebuild: the portrait's tones depend on the theme
     window.addEventListener('rocha:theme', onTheme)
 
     size()
