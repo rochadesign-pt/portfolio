@@ -913,21 +913,19 @@ figure.shot { margin: 0; }
   .method .step-body { padding-top: var(--space-4); }
 }
 
-/* How we work: four promises as 12px cards on the site grid, closing the Studio section. */
+/* How we work: four promises as plain rows (no boxes): number, the promise, how we keep it. Closes the Studio section. */
 .promises { margin-top: clamp(64px, 8vw, 128px); }
-.sub-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-8); margin-bottom: var(--space-8); }
+.sub-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-8); margin-bottom: var(--space-6); }
 .sub-head .h3 { grid-column: 2; font-weight: 400; font-size: clamp(22px, 2vw, 28px); }
-.promises-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
-.promise-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-4); align-content: start; padding: clamp(20px, 2vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
-.promise-name { font-size: clamp(18px, 1.4vw, 21px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.25; }
-.promise-proof { display: grid; gap: 6px; align-content: start; padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
-.promise-proof .label { color: var(--foreground); }
-.promise-proof .label::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
-@media (max-width: 1100px) { .promises-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.promises-grid { border-bottom: 1px solid var(--border); }
+.promise-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: var(--space-8); align-items: baseline; padding: clamp(18px, 1.8vw, 26px) 0; border-top: 1px solid var(--border); }
+.promise-name { font-size: clamp(18px, 1.5vw, 22px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.25; }
+.promise-proof { font-size: 15px; line-height: 1.5; color: var(--muted-foreground); max-width: 52ch; }
 @media (max-width: 860px) {
   .sub-head { grid-template-columns: 1fr; }
   .sub-head .h3 { grid-column: 1; }
-  .promises-grid { grid-template-columns: 1fr; }
+  .promise-row { grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+  .promise-proof { grid-column: 2; }
 }
 
 /* Services, narrower desktops: some lines wrap to three, so every column reserves three lines and the titles stay level. */
@@ -966,8 +964,6 @@ figure.shot { margin: 0; }
 .svc.is-active .svc-detail { opacity: 1; transform: none; }
 .svc-line { color: var(--foreground); }
 .svc-detail ul { display: grid; gap: 2px; color: var(--muted-foreground); }
-.svc-ai { color: var(--muted-foreground); font-size: 14px; }
-.svc-ai .label { color: var(--signal); margin-right: 6px; }
 .svc:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
 @media (hover: none), (max-width: 860px) {
   .svc { grid-template-columns: 1fr; gap: var(--space-4); }
