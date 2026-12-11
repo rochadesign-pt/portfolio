@@ -301,8 +301,8 @@ function Studio() {
           </h2>
         </Reveal>
         <Reveal className="studio-photos">
-          <figure><img src="/studio-ai-1.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
-          <figure><img src="/studio-ai-2.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
+          <figure><img src="/studio-meeting.webp?v=2" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
+          <figure><img src="/studio-laptop-figma.webp?v=2" alt={t(about.photoFigma)} width="900" height="900" loading="lazy" decoding="async" /></figure>
         </Reveal>
         <div className="studio-eyebrow"><Eyebrow index="05">{t(thread.studio)}</Eyebrow></div>
         <Reveal delay={0.08} className="studio-text">

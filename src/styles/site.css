@@ -930,7 +930,8 @@ figure.shot { margin: 0; }
 .studio-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-8); row-gap: clamp(32px, 4vw, 56px); }
 .studio-head { grid-column: 1; grid-row: 1; align-self: center; }
 .studio-title { max-width: 15ch; margin: 0; }
-.studio-photos { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.studio-photos { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-3); align-items: start; }
+.studio-photos figure + figure { aspect-ratio: 1 / 1; } /* the second one smaller and shorter, as in the reference */
 .studio-photos figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--card); }
 .studio-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .studio-eyebrow { grid-column: 1; grid-row: 2; align-self: end; }

@@ -134,6 +134,7 @@ export const about = {
     en: 'AI takes the repetitive work, so our time goes into the details that make a product good. You talk to the person doing the work, from the first call to the launch.',
     pt: 'A IA fica com o trabalho repetitivo, e o nosso tempo vai para os detalhes que fazem um bom produto. Falas com quem faz o trabalho, da primeira chamada ao lançamento.',
   },
+  photoFigma: { en: 'The Nevo app design in Figma, on a laptop', pt: 'O design da app Nevo no Figma, num portátil' },
   photoWork: { en: 'Tiago Rocha at work on a laptop', pt: 'Tiago Rocha a trabalhar no portátil' },
   founder: { en: 'Tiago Rocha, founder and designer', pt: 'Tiago Rocha, fundador e designer' },
   aiTitle: { en: 'Where AI actually helps', pt: 'Onde a IA ajuda de facto' },
