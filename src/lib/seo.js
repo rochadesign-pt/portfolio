@@ -1,4 +1,5 @@
 import { localize } from './router-path'
+import { studio, faq } from '../data/site'
 
 /*
   Page resolution + per-page metadata. Shared by the client (App updates <head> on navigation)
@@ -59,4 +60,68 @@ export function pageMeta({ page, path, work, lang, origin }) {
       ['x-default', origin + localize(path, 'en')],
     ],
   }
+}
+
+/*
+  Structured data (JSON-LD) for search engines, baked into each prerendered page.
+  Only facts we can stand behind: no TBC values, no placeholder social links.
+*/
+const real = (v) => v != null && !(typeof v === 'object' && v.tbc)
+
+export function structuredData({ page, path, work, lang, origin }) {
+  const t = (v) => pick(v, lang)
+  const home = origin + localize('/', lang)
+  const org = {
+    '@type': 'ProfessionalService',
+    '@id': `${origin}/#studio`,
+    name: 'Rocha Design Studio',
+    alternateName: 'Rocha',
+    url: origin + '/',
+    logo: `${origin}/icon-512.png`,
+    image: `${origin}/og.png`,
+    email: studio.email,
+    founder: { '@type': 'Person', name: 'Tiago Rocha' },
+    address: { '@type': 'PostalAddress', addressLocality: 'Ílhavo', addressRegion: 'Aveiro', addressCountry: 'PT' },
+    areaServed: 'Worldwide',
+    knowsLanguage: ['pt-PT', 'en'],
+    description: t({
+      en: 'Design and product studio in Ílhavo, Aveiro. Brand, product, web and automation, with AI built into how we work.',
+      pt: 'Estúdio de design e produto em Ílhavo, Aveiro. Marca, produto, web e automação, com IA integrada na forma como trabalhamos.',
+    }),
+  }
+  const site = { '@type': 'WebSite', '@id': `${origin}/#website`, url: origin + '/', name: 'Rocha Design Studio', inLanguage: ['en', 'pt-PT'], publisher: { '@id': `${origin}/#studio` } }
+  const graph = [org, site]
+  if (page === 'home') {
+    const qa = faq.filter((f) => real(f.q) && real(f.a)).map((f) => ({
+      '@type': 'Question',
+      name: t(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: t(f.a) },
+    }))
+    if (qa.length) graph.push({ '@type': 'FAQPage', '@id': `${home}#faq`, mainEntity: qa })
+  }
+  if (page === 'case' && work) {
+    const url = origin + localize(path, lang)
+    const m = pageMeta({ page, path, work, lang, origin })
+    graph.push({
+      '@type': 'CreativeWork',
+      '@id': `${url}#work`,
+      name: work.name,
+      headline: t(work.result) || work.name,
+      description: m.description,
+      url,
+      image: m.ogImage,
+      inLanguage: lang === 'pt' ? 'pt-PT' : 'en',
+      ...(work.year && /^\d{4}$/.test(String(work.year)) ? { dateCreated: String(work.year) } : {}),
+      creator: { '@id': `${origin}/#studio` },
+    })
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Rocha', item: home },
+        { '@type': 'ListItem', position: 2, name: t({ en: 'Work', pt: 'Trabalho' }), item: `${home.replace(/\/$/, '')}/#work` },
+        { '@type': 'ListItem', position: 3, name: work.name, item: url },
+      ],
+    })
+  }
+  return { '@context': 'https://schema.org', '@graph': graph }
 }

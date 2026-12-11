@@ -117,7 +117,7 @@ export default function Contact() {
           {/* Room for the hands (SignalField reads this box): the fingertips meet in the gap between the columns. */}
           <div className="contact-hands" aria-hidden="true" />
           <Reveal delay={0.12} className="contact-person">
-            <img src="/tiago.webp" alt="" width="44" height="44" />
+            <img src="/tiago-sm.webp" alt="" width="44" height="44" loading="lazy" decoding="async" />
             <div>
               <p className="next-title">{t(T.founder)}</p>
               {shown(studio.email) && (

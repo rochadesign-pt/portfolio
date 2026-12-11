@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = (process.env.SITE_URL || 'https://rochadesign.pt').replace(/\/$/, '') // TODO confirm domain
 
 const ssr = await import(pathToFileURL(resolve(root, 'dist-ssr/entry-server.js')).href)
-const { render, resolvePage, pageMeta, localWorks, fetchCms, mergeWorks } = ssr
+const { render, resolvePage, pageMeta, structuredData, localWorks, fetchCms, mergeWorks } = ssr
 
 let cms = []
 try {
@@ -50,7 +50,7 @@ function page(url, path, lang, cmsWorks) {
     .replace(metaRe('property', 'og:title'), `<meta property="og:title" content="${esc(m.title)}" />`)
     .replace(metaRe('property', 'og:description'), `<meta property="og:description" content="${esc(m.description)}" />`)
     .replace(metaRe('property', 'og:image'), `<meta property="og:image" content="${m.ogImage}" />`)
-    .replace(metaRe('name', 'twitter:image'), `<meta name="twitter:image" content="${m.ogImage}" />`)
+    .replace(metaRe('name', 'twitter:image'), `<meta name="twitter:image" content="${m.ogImage}" />\n    <meta name="twitter:title" content="${esc(m.title)}" />\n    <meta name="twitter:description" content="${esc(m.description)}" />\n    <meta property="og:image:alt" content="${esc(m.title)}" />` + (kind === 'notfound' ? '' : `\n    <script type="application/ld+json">${json(structuredData({ page: kind, path, work, lang, origin: SITE }))}</script>`))
     .replace('<div id="root"></div>', `<div id="root">${body}</div>\n    <script>window.__CMS__=${json(cms)}</script>`)
 }
 
@@ -70,13 +70,14 @@ for (const lang of ['en', 'pt']) {
 }
 writeFileSync(resolve(root, 'dist/404.html'), page('/404', '/404', 'en', works))
 
+const today = new Date().toISOString().slice(0, 10)
 const loc = (p, l) => SITE + (l === 'pt' ? (p === '/' ? '/pt' : `/pt${p}`) : p)
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ...paths.flatMap((p) =>
     ['en', 'pt'].map(
-      (l) => `  <url><loc>${loc(p, l)}</loc><xhtml:link rel="alternate" hreflang="en" href="${loc(p, 'en')}"/><xhtml:link rel="alternate" hreflang="pt-PT" href="${loc(p, 'pt')}"/></url>`
+      (l) => `  <url><loc>${loc(p, l)}</loc><lastmod>${today}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${loc(p, 'en')}"/><xhtml:link rel="alternate" hreflang="pt-PT" href="${loc(p, 'pt')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${loc(p, 'en')}"/></url>`
     )
   ),
   '</urlset>',

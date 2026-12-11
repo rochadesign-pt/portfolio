@@ -193,7 +193,7 @@ export const services = [
     icon: 'product',
     caps: ['Research', 'UX/UI', 'Prototyping', 'Design systems', 'Usability tests'],
     tags: ['UX/UI', 'Prototyping', 'Research'],
-    image: '/works/nevo.png',
+    image: '/works/nevo.webp',
     caption: 'Nevo',
   },
   {
@@ -294,7 +294,7 @@ export const works = [
     sector: { en: 'Digital banking (concept)', pt: 'Banca digital (conceito)' },
     country: 'Portugal',
     result: { en: 'Personal finance in a single, calm interface.', pt: 'Finanças pessoais numa só interface, calma.' },
-    image: '/works/nevo.png',
+    image: '/works/nevo.webp',
     tags: ['Product', 'Fintech'],
     year: '2024',
   },
