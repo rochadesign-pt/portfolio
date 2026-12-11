@@ -926,14 +926,18 @@ figure.shot { margin: 0; }
   .method .step { min-height: 548px; }
 }
 
-/* Studio: two real photos on the right half, one plain paragraph under them. No proof list, no big claims. */
-.studio .studio-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8); }
-.studio-photos { grid-column: 7 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.studio-photos figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); }
-.studio-photos img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
-.studio-text { grid-column: 7 / -1; display: grid; gap: var(--space-4); }
-.studio-text .lead { max-width: 44ch; }
+/* Studio, as the reference: headline left (middle), eyebrow bottom left; two photos right, paragraph under them. */
+.studio-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-8); row-gap: clamp(32px, 4vw, 56px); }
+.studio-head { grid-column: 1; grid-row: 1; align-self: center; }
+.studio-title { max-width: 15ch; margin: 0; }
+.studio-photos { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.studio-photos figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--card); }
+.studio-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.studio-eyebrow { grid-column: 1; grid-row: 2; align-self: end; }
+.studio-text { grid-column: 2; grid-row: 2; }
+.studio-text p { max-width: 40ch; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.4; }
 @media (max-width: 860px) {
-  .studio .studio-grid { grid-template-columns: 1fr; gap: var(--space-6); }
-  .studio-photos, .studio-text { grid-column: 1 / -1; }
+  .studio-layout { grid-template-columns: 1fr; row-gap: var(--space-6); }
+  .studio-head, .studio-photos, .studio-eyebrow, .studio-text { grid-column: 1; grid-row: auto; }
+  .studio-eyebrow { order: -1; }
 }

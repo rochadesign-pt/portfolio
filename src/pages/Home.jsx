@@ -293,25 +293,21 @@ function Studio() {
   // No big claims here: two real photos and one plain line on speed and quality.
   return (
     <section className="section studio" id="studio" aria-labelledby="studio-title">
-      <div className="container">
-        <div className="section-head split">
-          <Eyebrow index="05">{t(thread.studio)}</Eyebrow>
-          <Reveal>
-            <h2 id="studio-title" className="display section-title">
-              <span className="muted">{t(about.lead)}</span> {t(about.title)}
-            </h2>
-          </Reveal>
-        </div>
-        <div className="studio-grid">
-          <Reveal className="studio-photos">
-            <figure><img src="/studio-work.webp" alt={t(about.photoWork)} width="800" height="1000" loading="lazy" decoding="async" /></figure>
-            <figure><img src="/studio-portrait.webp" alt={t(about.founder)} width="800" height="1000" loading="lazy" decoding="async" /></figure>
-          </Reveal>
-          <Reveal delay={0.08} className="studio-text">
-            <p className="lead">{t(about.studioBody)}</p>
-            <p className="label studio-founder">{t(about.founder)}</p>
-          </Reveal>
-        </div>
+      {/* Laid out like the reference: headline left, eyebrow bottom left; two photos right, the paragraph under them. */}
+      <div className="container studio-layout">
+        <Reveal className="studio-head">
+          <h2 id="studio-title" className="h1 studio-title">
+            <span className="muted">{t(about.lead)}</span> {t(about.title)}
+          </h2>
+        </Reveal>
+        <Reveal className="studio-photos">
+          <figure><img src="/studio-ai-1.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
+          <figure><img src="/studio-ai-2.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
+        </Reveal>
+        <div className="studio-eyebrow"><Eyebrow index="05">{t(thread.studio)}</Eyebrow></div>
+        <Reveal delay={0.08} className="studio-text">
+          <p>{t(about.studioBody)}</p>
+        </Reveal>
       </div>
     </section>
   )
