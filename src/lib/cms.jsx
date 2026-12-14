@@ -36,12 +36,26 @@ const paras = (v) => {
   return v ? { en: split(v.en || v.pt), pt: split(v.pt || v.en) } : null
 }
 
-// Until images are uploaded to the Ecoxperience gallery in Sanity, use our ecox.pt captures where they match.
+// Local stand-ins for gallery images not yet in Sanity, keyed by the English gallery heading.
+// 16:10 compositions (light or split plate, screens and components bleeding off the edges), never cropped.
 const LOCAL_SHOTS = {
   ecoxperience: {
-    'The new store': '/works/ecoxperience/store-campaign.webp',
-    'Collections without the noise': '/works/ecoxperience/mobile-collection.webp',
-    'Impact, in real time': '/works/ecoxperience/store-values.webp',
+    'The new store': '/works/ecoxperience/loja.webp',
+    'Collections without the noise': '/works/ecoxperience/telemoveis.webp',
+  },
+  // From the Zaplyze Figma file (v4 screens and components).
+  zaplyze: {
+    'The composer, the heart of the app': '/works/zaplyze/composer.webp',
+    'The week at a glance': '/works/zaplyze/semana.webp',
+    'Each client, its own world': '/works/zaplyze/clientes.webp',
+    'AI that suggests, not decides': '/works/zaplyze/ia.webp',
+    'Two themes, one system': '/works/zaplyze/temas.webp',
+  },
+  // From the Nevo boards (landing, bento, app screens).
+  nevo: {
+    'Everything one tap away': '/works/nevo/telemoveis.webp',
+    'One app, many capabilities': '/works/nevo/bento.webp',
+    'From small screen to large': '/works/nevo/landing.webp',
   },
 }
 
@@ -89,8 +103,8 @@ function mapProject(p) {
                   key: g._key,
                   src: sized(g.img, 2000) || LOCAL_SHOTS[p.slug]?.[g.heading?.en] || null,
                   srcSet: srcSet(g.img),
-                  width: g.width || 'full',
-                  aspect: g.aspect || 'wide',
+                  width: (!g.img && LOCAL_SHOTS[p.slug]?.[g.heading?.en] && 'full') || g.width || 'full',
+                  aspect: (!g.img && LOCAL_SHOTS[p.slug]?.[g.heading?.en] && 'wide') || g.aspect || 'wide',
                   heading: loc(g.heading),
                   caption: loc(g.caption),
                 }
