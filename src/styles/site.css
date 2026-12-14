@@ -1075,6 +1075,8 @@ figure.shot { margin: 0; }
 .case-summary-list li { display: grid; gap: 12px; align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .case-summary-text { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.35; letter-spacing: -0.01em; max-width: 32ch; }
 .sc-beat.is-cont { padding-top: clamp(56px, 7vw, 112px); }
+/* The last beat keeps air before the next section's rule, image or not. */
+.sc-beat:not(:has(~ .sc-beat)) { padding-bottom: clamp(96px, 12vw, 200px); }
 .sc-media-list.blocks { margin-top: clamp(40px, 5vw, 72px); }
 .case-cta { padding-top: clamp(96px, 12vw, 200px); }
 .case-cta-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6); padding: clamp(28px, 3.4vw, 48px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
