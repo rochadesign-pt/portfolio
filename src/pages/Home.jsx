@@ -9,7 +9,7 @@ import Contact from '../components/Contact'
 import MethodIcon from '../components/MethodIcon'
 import AreaIcon from '../components/AreaIcon'
 import Clock from '../components/Clock'
-import { Button, Eyebrow, Tag, Tbc, shown, allShown, Reveal, ArrowRight, EASE, EASE_OUT } from '../components/ui'
+import { Button, Eyebrow, Tag, Tbc, shown, allShown, Reveal, ArrowRight, ArrowUpRight, EASE, EASE_OUT } from '../components/ui'
 import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
@@ -223,10 +223,11 @@ function BrandsRow() {
 function Work() {
   const { t } = useLang()
   const { works } = useCms()
+  const { navigate, href } = useRouter()
   return (
     <section className="section work" id="work" aria-labelledby="work-title">
       <div className="container">
-        <div className="section-head">
+        <div className="section-head work-head">
           <Eyebrow index="02">{t(thread.work)}</Eyebrow>
           <Reveal>
             <h2 id="work-title" className="display section-title">
@@ -235,6 +236,9 @@ function Work() {
               <span className="muted">{t(sections.work.sub)}</span>
             </h2>
           </Reveal>
+          <a className="link work-all label" href={href('/work')} onClick={(e) => (e.preventDefault(), navigate('/work'))}>
+            {t({ en: 'All work', pt: 'Todo o trabalho' })} <ArrowUpRight size={14} />
+          </a>
         </div>
         <div className="work-grid">
           {works.map((w, i) => (

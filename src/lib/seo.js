@@ -9,7 +9,7 @@ import { studio, faq } from '../data/site'
 export function resolvePage(path, works, status = 'ready') {
   const slug = path.startsWith('/work/') ? path.split('/')[2] : null
   const work = slug ? works.find((w) => w.slug === slug) : null
-  const page = path === '/' ? 'home' : work ? 'case' : path === '/privacy' ? 'privacy' : path === '/archive' ? 'archive' : slug && status === 'loading' ? 'loading' : 'notfound'
+  const page = path === '/' ? 'home' : path === '/work' ? 'work' : work ? 'case' : path === '/privacy' ? 'privacy' : path === '/archive' ? 'archive' : slug && status === 'loading' ? 'loading' : 'notfound'
   return { page, slug, work }
 }
 
@@ -18,10 +18,11 @@ const pick = (v, lang) => (v && typeof v === 'object' && 'en' in v ? v[lang] : v
 export function pageMeta({ page, path, work, lang, origin }) {
   const t = (v) => pick(v, lang)
   const titles = {
-    home: t({ en: 'Rocha · An AI-native design and product studio', pt: 'Rocha · Estúdio de design e produto, AI-native' }),
+    home: t({ en: 'Rocha Design Studio · Design and product studio in Aveiro, Portugal', pt: 'Rocha Design Studio · Estúdio de design e produto em Aveiro' }),
     case: work && `${work.name}. ${t(work.result)} · Rocha`,
     privacy: t({ en: 'Privacy · Rocha', pt: 'Privacidade · Rocha' }),
     archive: t({ en: 'Archive · Rocha', pt: 'Arquivo · Rocha' }),
+    work: t({ en: 'Work · Rocha Design Studio', pt: 'Trabalho · Rocha Design Studio' }),
     notfound: t({ en: 'Page not found · Rocha', pt: 'Página não encontrada · Rocha' }),
     loading: 'Rocha',
   }
@@ -31,6 +32,11 @@ export function pageMeta({ page, path, work, lang, origin }) {
           .filter(Boolean)
           .map((x) => (/[.!?]$/.test(x) ? x : x + '.'))
           .join(' ')
+      : page === 'work'
+      ? t({
+          en: 'Every project by Rocha Design Studio: brand, product, web and automation for clients in Portugal and abroad.',
+          pt: 'Todos os projetos do Rocha Design Studio: marca, produto, web e automação para clientes em Portugal e lá fora.',
+        })
       : page === 'privacy'
       ? t({
           en: 'How Rocha Design Studio handles the data you send through this site.',
@@ -68,7 +74,7 @@ export function pageMeta({ page, path, work, lang, origin }) {
 */
 const real = (v) => v != null && !(typeof v === 'object' && v.tbc)
 
-export function structuredData({ page, path, work, lang, origin }) {
+export function structuredData({ page, path, work, works, lang, origin }) {
   const t = (v) => pick(v, lang)
   const home = origin + localize('/', lang)
   const org = {
@@ -80,7 +86,8 @@ export function structuredData({ page, path, work, lang, origin }) {
     logo: `${origin}/icon-512.png`,
     image: `${origin}/og.png`,
     email: studio.email,
-    founder: { '@type': 'Person', name: 'Tiago Rocha' },
+    founder: { '@type': 'Person', name: 'Tiago Rocha', jobTitle: 'Founder', sameAs: studio.social.filter((x) => x.label === 'LinkedIn').map((x) => x.href) },
+    sameAs: studio.social.filter((x) => x.label !== 'LinkedIn').map((x) => x.href),
     address: { '@type': 'PostalAddress', addressLocality: 'Ílhavo', addressRegion: 'Aveiro', addressCountry: 'PT' },
     areaServed: 'Worldwide',
     knowsLanguage: ['pt-PT', 'en'],
@@ -98,6 +105,20 @@ export function structuredData({ page, path, work, lang, origin }) {
       acceptedAnswer: { '@type': 'Answer', text: t(f.a) },
     }))
     if (qa.length) graph.push({ '@type': 'FAQPage', '@id': `${home}#faq`, mainEntity: qa })
+  }
+  if (page === 'work' && works?.length) {
+    const url = origin + localize(path, lang)
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': `${url}#page`,
+      url,
+      name: t({ en: 'Work', pt: 'Trabalho' }),
+      isPartOf: { '@id': `${origin}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: works.map((w, i) => ({ '@type': 'ListItem', position: i + 1, url: origin + localize(`/work/${w.slug}`, lang), name: w.name })),
+      },
+    })
   }
   if (page === 'case' && work) {
     const url = origin + localize(path, lang)
@@ -118,7 +139,7 @@ export function structuredData({ page, path, work, lang, origin }) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Rocha', item: home },
-        { '@type': 'ListItem', position: 2, name: t({ en: 'Work', pt: 'Trabalho' }), item: `${home.replace(/\/$/, '')}/#work` },
+        { '@type': 'ListItem', position: 2, name: t({ en: 'Work', pt: 'Trabalho' }), item: origin + localize('/work', lang) },
         { '@type': 'ListItem', position: 3, name: work.name, item: url },
       ],
     })

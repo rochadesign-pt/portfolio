@@ -1017,3 +1017,9 @@ figure.shot { margin: 0; }
   .pick { grid-template-columns: 1fr; }
   .pick-opt { padding: 16px; }
 }
+
+/* ───────── /work index ───────── */
+.work-head { position: relative; }
+.work-all { position: absolute; right: 0; bottom: 0.6em; display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 860px) { .work-all { position: static; justify-self: start; } }
+.section.work-index { padding-top: clamp(140px, 16vw, 220px); }

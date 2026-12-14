@@ -25,7 +25,7 @@ try {
 // Same merge as the CmsProvider: CMS projects first, then local-only works.
 const cmsSlugs = cms.map((p) => p.slug)
 const slugs = [...cmsSlugs, ...localWorks.map((w) => w.slug).filter((s) => !cmsSlugs.includes(s))]
-const paths = ['/', '/privacy', ...slugs.map((s) => `/work/${s}`)]
+const paths = ['/', '/work', '/privacy', ...slugs.map((s) => `/work/${s}`)]
 // Rendered but noindex and left out of the sitemap: the old site's text, kept word for word.
 const hidden = ['/archive']
 
@@ -50,7 +50,7 @@ function page(url, path, lang, cmsWorks) {
     .replace(metaRe('property', 'og:title'), `<meta property="og:title" content="${esc(m.title)}" />`)
     .replace(metaRe('property', 'og:description'), `<meta property="og:description" content="${esc(m.description)}" />`)
     .replace(metaRe('property', 'og:image'), `<meta property="og:image" content="${m.ogImage}" />`)
-    .replace(metaRe('name', 'twitter:image'), `<meta name="twitter:image" content="${m.ogImage}" />\n    <meta name="twitter:title" content="${esc(m.title)}" />\n    <meta name="twitter:description" content="${esc(m.description)}" />\n    <meta property="og:image:alt" content="${esc(m.title)}" />` + (kind === 'notfound' ? '' : `\n    <script type="application/ld+json">${json(structuredData({ page: kind, path, work, lang, origin: SITE }))}</script>`))
+    .replace(metaRe('name', 'twitter:image'), `<meta name="twitter:image" content="${m.ogImage}" />\n    <meta name="twitter:title" content="${esc(m.title)}" />\n    <meta name="twitter:description" content="${esc(m.description)}" />\n    <meta property="og:image:alt" content="${esc(m.title)}" />` + (kind === 'notfound' ? '' : `\n    <script type="application/ld+json">${json(structuredData({ page: kind, path, work, works: cmsWorks, lang, origin: SITE }))}</script>`))
     .replace('<div id="root"></div>', `<div id="root">${body}</div>\n    <script>window.__CMS__=${json(cms)}</script>`)
 }
 

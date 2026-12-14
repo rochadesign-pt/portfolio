@@ -20,11 +20,12 @@ export const studio = {
   replyTime: tbc({ en: '48 hours', pt: '48 horas' }, 'Reply time is a suggestion in the copy doc'),
   // TODO confirm: only show what is true. Update when the calendar changes.
   availability: tbc({ en: 'Booking projects from January', pt: 'A aceitar projetos a partir de janeiro' }, 'Set the real availability'),
+  // Confirmed by Tiago, 11 Dec 2026. LinkedIn is his personal profile.
   social: [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com' },
-    { label: 'Instagram', href: 'https://www.instagram.com' },
-    { label: 'Behance', href: 'https://www.behance.net' },
-    { label: 'Dribbble', href: 'https://dribbble.com' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/thrrocha' },
+    { label: 'Instagram', href: 'https://www.instagram.com/rochadesign.pt' },
+    { label: 'Behance', href: 'https://www.behance.net/thrrocha' },
+    { label: 'Dribbble', href: 'https://dribbble.com/thrrocha' },
   ],
 }
 

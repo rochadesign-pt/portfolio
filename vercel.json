@@ -9,12 +9,12 @@
     },
     {
       "source": "/works",
-      "destination": "/#work",
+      "destination": "/work",
       "statusCode": 301
     },
     {
       "source": "/case-studies",
-      "destination": "/#work",
+      "destination": "/work",
       "statusCode": 301
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "source": "/works/:slug",
-      "destination": "/#work",
+      "destination": "/work",
       "statusCode": 301
     },
     {
@@ -64,17 +64,17 @@
     },
     {
       "source": "/work/lumen",
-      "destination": "/#work",
+      "destination": "/work",
       "statusCode": 301
     },
     {
       "source": "/work/meridian",
-      "destination": "/#work",
+      "destination": "/work",
       "statusCode": 301
     },
     {
       "source": "/work/orbit",
-      "destination": "/#work",
+      "destination": "/work",
       "statusCode": 301
     },
     {
