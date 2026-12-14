@@ -25,7 +25,7 @@ try {
 // Same merge as the CmsProvider: CMS projects first, then local-only works.
 const cmsSlugs = cms.map((p) => p.slug)
 const slugs = [...cmsSlugs, ...localWorks.map((w) => w.slug).filter((s) => !cmsSlugs.includes(s))]
-const paths = ['/', '/work', '/privacy', ...slugs.map((s) => `/work/${s}`)]
+const paths = ['/', '/work', '/services/brand', '/services/product', '/services/websites', '/services/automation', '/privacy', ...slugs.map((s) => `/work/${s}`)]
 // Rendered but noindex and left out of the sitemap: the old site's text, kept word for word.
 const hidden = ['/archive']
 

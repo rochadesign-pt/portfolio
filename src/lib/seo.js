@@ -1,4 +1,5 @@
 import { localize } from './router-path'
+import { servicePage } from '../data/servicePages'
 import { studio, faq } from '../data/site'
 
 /*
@@ -7,6 +8,10 @@ import { studio, faq } from '../data/site'
 */
 
 export function resolvePage(path, works, status = 'ready') {
+  if (path.startsWith('/services/')) {
+    const s = path.split('/')[2]
+    return { page: servicePage(s) ? 'service' : 'notfound', slug: s, work: null }
+  }
   const slug = path.startsWith('/work/') ? path.split('/')[2] : null
   const work = slug ? works.find((w) => w.slug === slug) : null
   const page = path === '/' ? 'home' : path === '/work' ? 'work' : work ? 'case' : path === '/privacy' ? 'privacy' : path === '/archive' ? 'archive' : slug && status === 'loading' ? 'loading' : 'notfound'
@@ -22,6 +27,7 @@ export function pageMeta({ page, path, work, lang, origin }) {
     case: work && `${work.name}. ${t(work.result)} · Rocha`,
     privacy: t({ en: 'Privacy · Rocha', pt: 'Privacidade · Rocha' }),
     archive: t({ en: 'Archive · Rocha', pt: 'Arquivo · Rocha' }),
+    service: path.startsWith('/services/') && t(servicePage(path.split('/')[2])?.seo.title),
     work: t({ en: 'Work · Rocha Design Studio', pt: 'Trabalho · Rocha Design Studio' }),
     notfound: t({ en: 'Page not found · Rocha', pt: 'Página não encontrada · Rocha' }),
     loading: 'Rocha',
@@ -32,6 +38,8 @@ export function pageMeta({ page, path, work, lang, origin }) {
           .filter(Boolean)
           .map((x) => (/[.!?]$/.test(x) ? x : x + '.'))
           .join(' ')
+      : page === 'service'
+      ? t(servicePage(path.split('/')[2]).seo.description)
       : page === 'work'
       ? t({
           en: 'Every project by Rocha Design Studio: brand, product, web and automation for clients in Portugal and abroad.',
@@ -118,6 +126,28 @@ export function structuredData({ page, path, work, works, lang, origin }) {
         '@type': 'ItemList',
         itemListElement: works.map((w, i) => ({ '@type': 'ListItem', position: i + 1, url: origin + localize(`/work/${w.slug}`, lang), name: w.name })),
       },
+    })
+  }
+  if (page === 'service') {
+    const sp = servicePage(path.split('/')[2])
+    const url = origin + localize(path, lang)
+    graph.push({
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: t(sp.title).replace(/\.$/, ''),
+      description: t(sp.seo.description),
+      url,
+      serviceType: t(sp.sub),
+      provider: { '@id': `${origin}/#studio` },
+      areaServed: [{ '@type': 'City', name: 'Aveiro' }, { '@type': 'Country', name: 'Portugal' }],
+      inLanguage: lang === 'pt' ? 'pt-PT' : 'en',
+    })
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Rocha', item: home },
+        { '@type': 'ListItem', position: 2, name: t(sp.title).replace(/\.$/, ''), item: url },
+      ],
     })
   }
   if (page === 'case' && work) {

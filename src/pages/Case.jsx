@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -6,6 +6,7 @@ import { getLenis } from '../lib/smooth-scroll'
 import { useRouter, consumeZoomEntry, HeroMedia, ZOOM_LANDED } from '../lib/router'
 import { cases as localCases, ui } from '../data/site'
 import { useCms } from '../lib/cms'
+import { caseSummaries } from '../data/caseSummaries'
 import DotPlate from '../components/DotPlate'
 import { useLang } from '../lib/i18n'
 import { Eyebrow, Tag, Tbc, shown, Reveal, Button, ArrowRight } from '../components/ui'
@@ -26,6 +27,7 @@ export default function Case({ slug }) {
     <div className="case">
       <CaseHero work={work} />
       <CaseIntro work={work} data={cms || local} />
+      {caseSummaries[slug] && <CaseSummary s={caseSummaries[slug]} />}
       {cms ? <CmsBody data={cms} /> : local?.showcase ? <Showcase data={local} /> : local ? <CaseBody work={work} data={local} /> : <CaseSoon />}
       <section className="section next" aria-labelledby="next-title">
         <div className="container">
@@ -154,6 +156,51 @@ function CaseIntro({ work, data }) {
   )
 }
 
+/* Three lines for people who skim: problem, what we did, result. */
+const SUMMARY = [
+  ['problem', { en: 'The problem', pt: 'O problema' }],
+  ['did', { en: 'What we did', pt: 'O que fizemos' }],
+  ['result', { en: 'The result', pt: 'O resultado' }],
+]
+function CaseSummary({ s }) {
+  const { t } = useLang()
+  return (
+    <section className="section-tight case-summary" aria-label={t({ en: 'In short', pt: 'Em resumo' })}>
+      <div className="container">
+        <ol className="case-summary-list">
+          {SUMMARY.map(([k, label], i) => (
+            <Reveal as="li" key={k} delay={i * 0.06}>
+              <span className="label muted">0{i + 1} · {t(label)}</span>
+              <p className="case-summary-text">{t(s[k])}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+/* A quiet call to action halfway through a case, for the reader who is already convinced. */
+function MidCta() {
+  const { t } = useLang()
+  const { navigate, href } = useRouter()
+  return (
+    <section className="case-cta" aria-label={t({ en: 'Start a project', pt: 'Começar um projeto' })}>
+      <div className="container">
+        <Reveal className="case-cta-inner">
+          <p className="h2 case-cta-text">
+            {t({ en: 'Need something like this?', pt: 'Precisa de algo assim?' })}{' '}
+            <span className="muted">{t({ en: 'Tell us what you are building.', pt: 'Diga-nos o que está a construir.' })}</span>
+          </p>
+          <Button href={href('/#contact')} onClick={(e) => (e.preventDefault(), navigate('/#contact'))}>
+            {t({ en: 'Start a project', pt: 'Começar um projeto' })} <ArrowRight />
+          </Button>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
 const NUMBERS = { en: 'In numbers', pt: 'Em números' }
 // Stat cards are off for now (Tiago, 11 Dec 2026). Set to true to bring the numbers back.
 const SHOW_NUMBERS = false
@@ -240,7 +287,7 @@ function ChapterMedia({ items }) {
 }
 
 /* The weekly flow as numbered steps. The step marked `human` is where a person checks. */
-function Pipeline({ steps, note }) {
+export function Pipeline({ steps, note }) {
   const { t } = useLang()
   return (
     <Reveal className="gallery">
@@ -386,7 +433,9 @@ function Showcase({ data }) {
   return (
     <>
       {data.beats.map((b, i) => (
-        <section className="sc-beat" key={i} aria-labelledby={`beat-${i}`}>
+        <Fragment key={i}>
+        {i === Math.ceil(data.beats.length / 2) && <MidCta />}
+        <section className="sc-beat" aria-labelledby={`beat-${i}`}>
           <div className="container">
             <div className="sc-text">
               <Eyebrow index={`0${i + 1}`}>{t(b.eyebrow)}</Eyebrow>
@@ -406,6 +455,7 @@ function Showcase({ data }) {
             </div>
           </div>
         </section>
+        </Fragment>
       ))}
       {data.quote && (
         <section className="section quote">
@@ -426,7 +476,7 @@ function Showcase({ data }) {
    (image + note, half images pair up, colour palettes), then the client quote. */
 
 // "The platform. Shopify was…" → lead phrase in foreground, rest muted (emphasis by tone only).
-function Para({ text }) {
+export function Para({ text }) {
   const m = text.match(/^([^.?!]{2,48}[.?!])\s+(.*)$/s)
   return m ? (
     <p className="lead chapter-p">
@@ -469,60 +519,93 @@ function Block({ b }) {
   )
 }
 
+/* "The platform. Shopify was…" → ['The platform.', 'Shopify was…']; null when there is no short lead. */
+const leadOf = (text) => {
+  const m = text.match(/^([^.?!]{2,60}[.?!])\s+(.*)$/s)
+  return m ? [m[1], m[2]] : null
+}
+
+const STOP = new Set(['the', 'that', 'this', 'with', 'without', 'from', 'into', 'your', 'their', 'each', 'every', 'what', 'when', 'where', 'more', 'than', 'many', 'small', 'large', 'real', 'time', 'heart', 'glance', 'decides', 'world', 'noise', 'point', 'starting'])
+const words = (s) => new Set(((typeof s === 'string' ? s : '') .toLowerCase().match(/[a-z0-9]+/g) || []).map((w) => (w.length > 4 ? w.replace(/s$/, '') : w)).filter((w) => (w.length > 3 || w === 'ai') && !STOP.has(w)))
+
+/* The paragraph a gallery heading is about: shared words, three points in a lead ("The proof."), one in the
+   body of an Approach paragraph (body words elsewhere are too loose to place an image on). */
+function matchPara(heading, chapters) {
+  const want = words(heading)
+  if (!want.size) return null
+  let best = null
+  chapters.forEach((c, ci) =>
+    (c.paras.en || []).forEach((p, pi) => {
+      const lead = leadOf(p)
+      const lw = words(lead?.[0]), bw = words(lead ? lead[1] : p)
+      let score = 0
+      want.forEach((w) => (score += lw.has(w) ? 3 : bw.has(w) && c.key === 'approach' ? 1 : 0))
+      if (score > (best?.score || 0)) best = { ci, pi, score }
+    })
+  )
+  return best
+}
+
 function CmsBody({ data }) {
   const { t } = useLang()
-  const items = [
-    ...(SHOW_NUMBERS && data.results.length ? [{ id: 'ch-numbers', label: t(NUMBERS) }] : []),
-    ...data.chapters.map((c) => ({ id: `ch-${c.key}`, label: t(c.eyebrow) })),
-    ...(data.blocks.length ? [{ id: 'ch-gallery', label: t({ en: 'Work', pt: 'Trabalho' }) }] : []),
-  ]
-  let n = 0
+  // A new beat starts at each chapter and at each paragraph with a short lead ("The platform.");
+  // paragraphs without one join the beat before them.
+  const beats = []
+  data.chapters.forEach((c, ci) =>
+    t(c.paras).forEach((p, pi) => {
+      const lead = leadOf(p)
+      if (pi === 0 || lead) beats.push({ ch: c, ci, first: pi === 0, title: lead?.[0] || null, paras: [lead ? lead[1] : p], from: pi })
+      else beats[beats.length - 1].paras.push(p)
+    })
+  )
+  const beatOf = (ci, pi) => beats.findLastIndex((b) => b.ci === ci && b.from <= pi)
+  const media = data.blocks.filter((b) => b.kind === 'palette' || b.src)
+  // Each image goes to the paragraph its heading talks about (matched on the English text, so it holds in
+  // every language); images with no match are spread evenly from the second beat on.
+  const at = {}
+  media.forEach((b, i) => {
+    const hit = matchPara(b.heading?.en || b.heading, data.chapters)
+    const k = hit ? beatOf(hit.ci, hit.pi) : Math.min(beats.length - 1, Math.floor(((i + 1) * beats.length) / (media.length + 1)))
+    ;(at[k] = at[k] || []).push(b)
+  })
+  const ctaBefore = beats.findIndex((b) => b.first && b.ci === Math.min(data.chapters.length - 1, Math.ceil(data.chapters.length / 2)))
   return (
     <>
-      <div className="container case-layout">
-        <aside className="case-aside-toc">
-          <Toc items={items} />
-        </aside>
-        <div className="case-main">
-          {SHOW_NUMBERS && data.results.length > 0 && (
-            <section className="section-tight results" id="ch-numbers" aria-label={t(NUMBERS)}>
-              <Eyebrow index={`0${++n}`}>{t(NUMBERS)}</Eyebrow>
-              <ul className="results-grid">
-                {data.results.filter((r) => shown(r.value)).map((r, i) => (
-                  <Reveal as="li" key={i} delay={i * 0.08} className={`result ${r.signal ? 'is-signal' : ''}`}>
-                    <span className="display result-value">{r.value}</span>
-                    <span className="muted">{t(r.label)}</span>
-                  </Reveal>
-                ))}
-              </ul>
-            </section>
-          )}
-          {data.chapters.map((c) => (
-            <section className="section-tight chapter" key={c.key} id={`ch-${c.key}`}>
-              <Eyebrow index={`0${++n}`}>{t(c.eyebrow)}</Eyebrow>
-              <div className="chapter-paras">
-                {t(c.paras).map((p, i) => (
-                  <Reveal key={i} delay={Math.min(i, 3) * 0.05}>
-                    <Para text={p} />
-                  </Reveal>
-                ))}
+      {beats.map((b, i) => {
+        return (
+          <Fragment key={i}>
+            {i === ctaBefore && i > 0 && <MidCta />}
+            <section className={`sc-beat ${b.first ? '' : 'is-cont'}`} id={b.first ? `ch-${b.ch.key}` : undefined} aria-labelledby={`beat-${i}`}>
+              <div className="container">
+                <div className="sc-text">
+                  {b.first ? <Eyebrow index={`0${b.ci + 1}`}>{t(b.ch.eyebrow)}</Eyebrow> : <span aria-hidden="true" />}
+                  <div>
+                    {b.title && (
+                      <Reveal>
+                        <h2 id={`beat-${i}`} className="h1 sc-title">{b.title}</h2>
+                      </Reveal>
+                    )}
+                    {b.paras.map((p, k) => (
+                      <Reveal key={k} delay={0.08}>
+                        <p id={!b.title && k === 0 ? `beat-${i}` : undefined} className={`lead sc-body ${b.title || k > 0 ? 'muted' : 'sc-open'}`}>{p}</p>
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+                {at[i] && (
+                  <div className="sc-media-list blocks">
+                    {at[i].map((m, k) => (
+                      <Reveal key={m.key || k} className={`block-wrap block-wrap-${m.kind === 'palette' ? 'full' : m.width}`}>
+                        <Block b={m} />
+                      </Reveal>
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
-          ))}
-          {data.blocks.length > 0 && (
-            <section className="section-tight" id="ch-gallery" aria-label={t({ en: 'Work', pt: 'Trabalho' })}>
-              <Eyebrow index={`0${++n}`}>{t({ en: 'Work', pt: 'Trabalho' })}</Eyebrow>
-              <div className="blocks">
-                {data.blocks.map((b, i) => (
-                  <Reveal key={b.key || i} className={`block-wrap block-wrap-${b.kind === 'palette' ? 'full' : b.width}`}>
-                    <Block b={b} />
-                  </Reveal>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-      </div>
+          </Fragment>
+        )
+      })}
 
       {data.quote && (
         <section className="section quote">

@@ -306,8 +306,11 @@ function useScrollActive(listRef) {
    icon on top, air, then the name, one line, what you get and where AI helps. The method
    (Signal → Shape → Build → System) is named once in the intro. Walks through while in view. */
 
+const SVC_SLUG = { brand: 'brand', product: 'product', web: 'websites', automation: 'automation' }
+
 function How() {
   const { t } = useLang()
+  const { navigate, href } = useRouter()
   const ref = useRef(null)
   const listRef = useRef(null)
   const [cycled, setHover] = useCycle(ref, services.length)
@@ -347,7 +350,11 @@ function How() {
               onBlur={() => setHover(null)}
             >
               <span className="label svc-n">0{i + 1}</span>
-              <h3 className="svc-name">{t(sv.name)}</h3>
+              <h3 className="svc-name">
+                <a href={href(`/services/${SVC_SLUG[sv.icon]}`)} onClick={(e) => (e.preventDefault(), navigate(`/services/${SVC_SLUG[sv.icon]}`))}>
+                  {t(sv.name)}
+                </a>
+              </h3>
               <div className="svc-detail">
                 <ul>{sv.caps.slice(0, 4).map((c, k) => <li key={c} style={{ '--k': k }}>{c}</li>)}</ul>
               </div>

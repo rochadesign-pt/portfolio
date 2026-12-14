@@ -5,10 +5,11 @@ import { ArrowUpRight, EASE } from './ui'
 import DotPlate from './DotPlate'
 import { useLang } from '../lib/i18n'
 import { ui } from '../data/site'
+import { disciplinesOf, isConcept } from '../lib/disciplines'
 
 /**
  * Work thumbnail. On hover, "View case" appears in the top-left corner of the image. Below the
- * image only the name and a short line: no area tags, facts or quote. Clicking zooms the image
+ * image: disciplines and year on one quiet line, then the name and a short line. Clicking zooms the image
  * frame into the case page hero (fixed overlay + GSAP, see lib/router.jsx).
  */
 export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
@@ -56,6 +57,10 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
         </motion.div>
       </div>
       <div className="work-meta">
+        <p className="work-facts label">
+          <span>{disciplinesOf(work).map((d) => t(d.label)).join(' · ')}</span>
+          <span>{[isConcept(work) && t({ en: 'Concept', pt: 'Conceito' }), work.year].filter(Boolean).join(' · ')}</span>
+        </p>
         <H className="work-line">
           <span className="work-name">{work.name}.</span> <span className="muted">{t(work.teaser || work.result)}</span>
         </H>
