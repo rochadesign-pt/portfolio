@@ -59,6 +59,50 @@ const LOCAL_SHOTS = {
   },
 }
 
+// Extra local images (not in the Sanity gallery), each placed after a paragraph: `after: { ch, p }` is the chapter
+// key and the paragraph index (0-based). The text breaks into a new beat after that paragraph.
+const x = (src, heading, caption, after, width = 'full', aspect = 'wide') => ({ src, heading, caption, after, width, aspect })
+const LOCAL_EXTRA = {
+  zaplyze: [
+    x('/works/zaplyze/dashboard.webp',
+      { en: 'Density, made legible', pt: 'Densidade legível' },
+      { en: 'The dashboard: reach, posts published and engagement for the day, and what goes out next, on one screen.', pt: 'O dashboard: alcance, posts publicados e envolvimento do dia, e o que sai a seguir, num só ecrã.' },
+      { ch: 'challenge', p: 0 }),
+    x('/works/zaplyze/detalhe-post.webp',
+      { en: 'The real post', pt: 'O post real' },
+      { en: 'The preview shows the post as Instagram will, image and caption included.', pt: 'A pré-visualização mostra o post como o Instagram o vai mostrar, com imagem e legenda.' },
+      { ch: 'approach', p: 1 }, 'half', 'square'),
+    x('/works/zaplyze/detalhe-agenda.webp',
+      { en: 'When it goes out', pt: 'Quando sai' },
+      { en: 'Scheduling sits beside the text: date, time, the best time for the audience and client approval.', pt: 'O agendamento fica ao lado do texto: data, hora, a melhor hora para o público e a aprovação do cliente.' },
+      { ch: 'approach', p: 1 }, 'half', 'square'),
+    x('/works/zaplyze/brand-kit.webp',
+      { en: 'The brand kit', pt: 'O brand kit' },
+      { en: 'Tone of voice, vocabulary, content pillars and visual identity for each client, in one place.', pt: 'Tom de voz, vocabulário, pilares de conteúdo e identidade visual de cada cliente, num só sítio.' },
+      { ch: 'approach', p: 2 }),
+    x('/works/zaplyze/detalhe-voz.webp',
+      { en: 'Voice preview', pt: 'Pré-visualização da voz' },
+      { en: 'The same topic written in the brand’s voice, adapted to each network.', pt: 'O mesmo tema escrito na voz da marca, adaptado a cada rede.' },
+      { ch: 'approach', p: 2 }, 'half', 'square'),
+    x('/works/zaplyze/detalhe-identidade.webp',
+      { en: 'Words and colours', pt: 'Palavras e cores' },
+      { en: 'Words to use and to avoid, logo versions, colours and hashtags for each client.', pt: 'Palavras a usar e a evitar, versões do logótipo, cores e hashtags de cada cliente.' },
+      { ch: 'approach', p: 2 }, 'half', 'square'),
+    x('/works/zaplyze/ai-studio.webp',
+      { en: 'AI Studio', pt: 'AI Studio' },
+      { en: 'Images generated from the brand kit and the chosen references; the person picks what goes into the post.', pt: 'Imagens geradas a partir do brand kit e das referências escolhidas; é a pessoa que escolhe o que entra no post.' },
+      { ch: 'approach', p: 4 }),
+    x('/works/zaplyze/sistema.webp',
+      { en: 'Every screen, one system', pt: 'Todos os ecrãs, um sistema' },
+      { en: 'Dashboard, composer, calendar, AI Studio, brand kit and client portfolio, in dark and light.', pt: 'Dashboard, composer, calendário, AI Studio, brand kit e portfólio de clientes, em escuro e em claro.' },
+      { ch: 'outcome', p: 0 }),
+    x('/works/zaplyze/mobile.webp',
+      { en: 'On mobile too', pt: 'Também no telemóvel' },
+      { en: 'The day’s posts, approving on the go and notifications that say what needs attention.', pt: 'Os posts do dia, aprovar em movimento e notificações que dizem o que precisa de atenção.' },
+      { ch: 'outcome', p: 1 }),
+  ],
+}
+
 function mapProject(p) {
   const concept = p.concept === true || /concept|study/i.test(p.category || '')
   const local = localWorks.find((w) => w.slug === p.slug)
@@ -108,7 +152,7 @@ function mapProject(p) {
                   heading: loc(g.heading),
                   caption: loc(g.caption),
                 }
-          ),
+          ).concat((LOCAL_EXTRA[p.slug] || []).map((e, i) => ({ kind: 'image', key: `local-${i}`, srcSet: undefined, ...e }))),
           quote: p.quote?.text ? { text: loc(p.quote.text), author: p.quote.author, role: loc(p.quote.role) } : null,
         },
   }

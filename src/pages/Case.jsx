@@ -550,22 +550,29 @@ function CmsBody({ data }) {
   const { t } = useLang()
   // A new beat starts at each chapter and at each paragraph with a short lead ("The platform.");
   // paragraphs without one join the beat before them.
+  // Images placed after a given paragraph (`after: { ch, p }`) also start a new beat right after it,
+  // so the text breaks around them.
+  const chIndex = (key) => data.chapters.findIndex((c) => c.key === key)
+  const breaks = new Set(data.blocks.filter((b) => b.after).map((b) => `${chIndex(b.after.ch)}:${b.after.p + 1}`))
+  // A new beat starts at each chapter, at each paragraph with a short lead ("The platform.") and after a
+  // placed image; other paragraphs join the beat before them.
   const beats = []
   data.chapters.forEach((c, ci) =>
     t(c.paras).forEach((p, pi) => {
       const lead = leadOf(p)
-      if (pi === 0 || lead) beats.push({ ch: c, ci, first: pi === 0, title: lead?.[0] || null, paras: [lead ? lead[1] : p], from: pi })
+      if (pi === 0 || lead || breaks.has(`${ci}:${pi}`)) beats.push({ ch: c, ci, first: pi === 0, title: lead?.[0] || null, paras: [lead ? lead[1] : p], from: pi })
       else beats[beats.length - 1].paras.push(p)
     })
   )
   const beatOf = (ci, pi) => beats.findLastIndex((b) => b.ci === ci && b.from <= pi)
   const media = data.blocks.filter((b) => b.kind === 'palette' || b.src)
-  // Each image goes to the paragraph its heading talks about (matched on the English text, so it holds in
-  // every language); images with no match are spread evenly from the second beat on.
+  const loose = media.filter((b) => !b.after)
+  // Placed images go after their paragraph. The rest go to the paragraph their heading talks about (matched on
+  // the English text, so it holds in every language); images with no match are spread evenly from the second beat on.
   const at = {}
-  media.forEach((b, i) => {
-    const hit = matchPara(b.heading?.en || b.heading, data.chapters)
-    const k = hit ? beatOf(hit.ci, hit.pi) : Math.min(beats.length - 1, Math.floor(((i + 1) * beats.length) / (media.length + 1)))
+  media.forEach((b) => {
+    const hit = b.after ? { ci: chIndex(b.after.ch), pi: b.after.p } : matchPara(b.heading?.en || b.heading, data.chapters)
+    const k = hit && hit.ci >= 0 ? beatOf(hit.ci, hit.pi) : Math.min(beats.length - 1, Math.floor(((loose.indexOf(b) + 1) * beats.length) / (loose.length + 1)))
     ;(at[k] = at[k] || []).push(b)
   })
   const ctaBefore = beats.findIndex((b) => b.first && b.ci === Math.min(data.chapters.length - 1, Math.ceil(data.chapters.length / 2)))
