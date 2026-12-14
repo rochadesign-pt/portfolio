@@ -97,7 +97,7 @@ const LOCAL_EXTRA = {
       { en: 'Every screen, one system', pt: 'Todos os ecrãs, um sistema' },
       { en: 'Dashboard, composer, calendar, AI Studio, brand kit and client portfolio, in dark and light.', pt: 'Dashboard, composer, calendário, AI Studio, brand kit e portfólio de clientes, em escuro e em claro.' },
       { ch: 'outcome', p: 0 }),
-    x('/works/zaplyze/ecras-mobile.webp',
+    x('/works/zaplyze/ecras-mobile-2.webp',
       { en: 'On mobile too', pt: 'Também no telemóvel' },
       { en: 'The day’s posts, approving on the go and notifications that say what needs attention.', pt: 'Os posts do dia, aprovar em movimento e notificações que dizem o que precisa de atenção.' },
       { ch: 'outcome', p: 1 }),
