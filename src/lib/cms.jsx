@@ -36,16 +36,17 @@ const paras = (v) => {
   return v ? { en: split(v.en || v.pt), pt: split(v.pt || v.en) } : null
 }
 
+// When an image changes, give it a new file name: /works is cached for a week in the browser.
 // Local stand-ins for gallery images not yet in Sanity, keyed by the English gallery heading.
 // 16:10 compositions (light or split plate, screens and components bleeding off the edges), never cropped.
 const LOCAL_SHOTS = {
   ecoxperience: {
     'The new store': '/works/ecoxperience/loja.webp',
-    'Collections without the noise': '/works/ecoxperience/telemoveis.webp',
+    'Collections without the noise': '/works/ecoxperience/ecras-loja.webp',
   },
   // From the Zaplyze Figma file (v4 screens and components).
   zaplyze: {
-    'The composer, the heart of the app': '/works/zaplyze/composer.webp',
+    'The composer, the heart of the app': '/works/zaplyze/composer-grelha.webp',
     'The week at a glance': '/works/zaplyze/semana.webp',
     'Each client, its own world': '/works/zaplyze/clientes.webp',
     'AI that suggests, not decides': '/works/zaplyze/ia.webp',
@@ -53,9 +54,9 @@ const LOCAL_SHOTS = {
   },
   // From the Nevo boards (landing, bento, app screens).
   nevo: {
-    'Everything one tap away': '/works/nevo/telemoveis.webp',
+    'Everything one tap away': '/works/nevo/ecras-app.webp',
     'One app, many capabilities': '/works/nevo/bento.webp',
-    'From small screen to large': '/works/nevo/landing.webp',
+    'From small screen to large': '/works/nevo/landing-ecra.webp',
   },
 }
 
@@ -96,7 +97,7 @@ const LOCAL_EXTRA = {
       { en: 'Every screen, one system', pt: 'Todos os ecrãs, um sistema' },
       { en: 'Dashboard, composer, calendar, AI Studio, brand kit and client portfolio, in dark and light.', pt: 'Dashboard, composer, calendário, AI Studio, brand kit e portfólio de clientes, em escuro e em claro.' },
       { ch: 'outcome', p: 0 }),
-    x('/works/zaplyze/mobile.webp',
+    x('/works/zaplyze/ecras-mobile.webp',
       { en: 'On mobile too', pt: 'Também no telemóvel' },
       { en: 'The day’s posts, approving on the go and notifications that say what needs attention.', pt: 'Os posts do dia, aprovar em movimento e notificações que dizem o que precisa de atenção.' },
       { ch: 'outcome', p: 1 }),
