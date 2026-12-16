@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import SignalField from './SignalField'
 import { Button, Eyebrow, Reveal, Tbc, raw, shown, ArrowRight, EASE, NoBreak } from './ui'
@@ -54,6 +54,7 @@ const T = {
   sending: { en: 'Sending…', pt: 'A enviar…' },
   tooBig: { en: 'That file is over 4 MB. Try a smaller one.', pt: 'Esse ficheiro tem mais de 4 MB. Experimente um mais pequeno.' },
   error: { en: 'The message was not sent. Try again, or write to', pt: 'A mensagem não foi enviada. Tente outra vez ou escreva para' },
+  captcha: { en: 'We could not confirm you are not a bot. Wait a moment and try again, or write to', pt: 'Não conseguimos confirmar que não é um robô. Espere um momento e tente outra vez, ou escreva para' },
   invalid: { en: 'Check the fields marked with * and try again.', pt: 'Confirme os campos marcados com * e tente outra vez.' },
   sentReal: { en: 'Thanks. Your message is with us and Tiago will reply soon.', pt: 'Obrigado. A mensagem chegou e o Tiago responde em breve.' },
   remove: { en: 'Remove file', pt: 'Remover ficheiro' },
@@ -65,6 +66,47 @@ const BUDGETS = ['< €5k', '€5–15k', '€15–40k', '€40k+'] // TODO conf
 // VITE_FORM_ENDPOINT can point it elsewhere. If sending fails, the form says so and shows the email.
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '/api/contact'
 const MAX_FILE = 4 * 1024 * 1024
+
+// Anti-spam captcha: Cloudflare Turnstile, invisible unless Cloudflare has doubts about the visitor.
+// The site key is public. In dev, Cloudflare's test key (always passes) is used when none is set.
+const TURNSTILE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '')
+let turnstileLoad
+const loadTurnstile = () =>
+  (turnstileLoad ||= new Promise((resolve, reject) => {
+    if (window.turnstile) return resolve(window.turnstile)
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    s.async = true
+    s.onload = () => resolve(window.turnstile)
+    s.onerror = (e) => ((turnstileLoad = null), reject(e))
+    document.head.appendChild(s)
+  }))
+
+function Captcha({ widgetRef, lang }) {
+  const box = useRef(null)
+  useEffect(() => {
+    if (!TURNSTILE_KEY) return
+    let id, gone = false
+    loadTurnstile()
+      .then((ts) => {
+        if (gone || !box.current) return
+        id = ts.render(box.current, {
+          sitekey: TURNSTILE_KEY,
+          appearance: 'interaction-only',
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+          language: lang === 'pt' ? 'pt-PT' : 'en',
+        })
+        widgetRef.current = id
+      })
+      .catch(() => {})
+    return () => {
+      gone = true
+      if (id !== undefined) window.turnstile?.remove(id)
+      widgetRef.current = null
+    }
+  }, [lang, widgetRef])
+  return TURNSTILE_KEY ? <div ref={box} className="form-captcha" /> : null
+}
 
 const Req = () => <span className="req" aria-hidden="true">*</span>
 
@@ -99,6 +141,7 @@ export default function Contact() {
   const [fileTooBig, setFileTooBig] = useState(false)
   const [file, setFile] = useState(null)
   const fileRef = useRef(null)
+  const captchaRef = useRef(null)
   const needs = [...services.map((s) => t(s.name)), 'Product sprint', t({ en: 'Not sure yet', pt: 'Ainda não sei' })]
 
   return (
@@ -167,7 +210,11 @@ export default function Contact() {
                     const res = await fetch(ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
                     const out = await res.json().catch(() => null)
                     // Only a clear yes from the server counts as sent; anything else shows the error.
-                    if (!res.ok || !out?.ok) return setStatus(res.status === 422 ? 'invalid' : 'error')
+                    if (!res.ok || !out?.ok) {
+                      // A captcha token works once: get a fresh one for the next try.
+                      if (captchaRef.current != null) window.turnstile?.reset(captchaRef.current)
+                      return setStatus(res.status === 422 ? 'invalid' : out?.error === 'captcha' ? 'captcha' : 'error')
+                    }
                     setStatus('idle')
                     setSent(true)
                   } catch {
@@ -279,6 +326,7 @@ export default function Contact() {
                   </fieldset>
                 </div>
 
+                <Captcha widgetRef={captchaRef} lang={lang} />
                 <div className="form-foot">
                   <label className="check">
                     <input type="checkbox" name="news" />
@@ -294,6 +342,12 @@ export default function Contact() {
                 {status === 'error' && (
                   <p className="form-error" role="alert">
                     {t(T.error)}{' '}
+                    <a className="link" href={`mailto:${raw(studio.email)}`}>{raw(studio.email)}</a>.
+                  </p>
+                )}
+                {status === 'captcha' && (
+                  <p className="form-error" role="alert">
+                    {t(T.captcha)}{' '}
                     <a className="link" href={`mailto:${raw(studio.email)}`}>{raw(studio.email)}</a>.
                   </p>
                 )}

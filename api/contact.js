@@ -5,6 +5,7 @@
 //   RESEND_API_KEY  required. Never in the code.
 //   CONTACT_FROM    optional. Defaults to "Rocha site <site@rochadesign.pt>"; the domain must be verified in Resend.
 //   CONTACT_TO      optional. Defaults to tiago@rochadesign.pt.
+//   TURNSTILE_SECRET_KEY  Cloudflare Turnstile secret. When set, every message needs a valid captcha token.
 //
 // Answers JSON: { ok: true } or { ok: false, error: "<code>" } with a 4xx/5xx status.
 
@@ -30,6 +31,24 @@ export async function POST(request) {
 
   // Honeypot: people never see this field, bots fill it. Answer as if sent and drop it.
   if (clean(form.get('website'), 200)) return json({ ok: true })
+
+  // Captcha (Cloudflare Turnstile): checked with Cloudflare before anything else is read.
+  const secret = process.env.TURNSTILE_SECRET_KEY
+  if (secret) {
+    const token = clean(form.get('cf-turnstile-response'), 2048)
+    if (!token) return json({ ok: false, error: 'captcha' }, 403)
+    try {
+      const body = new URLSearchParams({ secret, response: token })
+      const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      if (ip) body.set('remoteip', ip)
+      const v = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body })
+      const out = await v.json().catch(() => null)
+      if (!out?.success) return json({ ok: false, error: 'captcha' }, 403)
+    } catch (e) {
+      console.error('[contact] Turnstile unreachable', e)
+      return json({ ok: false, error: 'captcha' }, 503)
+    }
+  }
 
   const f = {
     name: clean(form.get('name'), 120),

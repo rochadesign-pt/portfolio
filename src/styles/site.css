@@ -415,6 +415,8 @@ ul, ol { list-style: none; }
 .attach-pill button { border: 0; background: none; color: var(--muted-foreground); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 0 0 4px; }
 .attach-hint { font-size: 11px; color: var(--muted-foreground); }
 .form-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-4) clamp(20px, 2.6vw, 36px); border-top: 1px solid var(--border); }
+.form-captcha { padding-inline: clamp(20px, 2.6vw, 36px); }
+.form-captcha:has(iframe) { padding-block: var(--space-3); } /* only when Cloudflare asks the visitor to click */
 .check { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
 .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .check-box { width: 16px; height: 16px; flex: none; border: 1px solid var(--input); border-radius: 4px; display: grid; place-items: center; transition: background-color 150ms, border-color 150ms; }

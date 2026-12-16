@@ -27,7 +27,7 @@ const PRIVACY = {
     },
     {
       h: { en: 'Who else sees it', pt: 'Quem mais tem acesso' },
-      p: { en: 'Nobody, except the services that run the site and deliver the form to our inbox: Vercel (hosting) and Resend (email delivery). We never sell or share your details.', pt: 'Ninguém, além dos serviços que alojam o site e entregam o formulário na nossa caixa de correio: Vercel (alojamento) e Resend (envio de email). Nunca vendemos nem partilhamos os seus dados.' },
+      p: { en: 'Nobody, except the services that run the site and deliver the form to our inbox: Vercel (hosting), Resend (email delivery) and Cloudflare Turnstile (the anti-spam check on the form). We never sell or share your details.', pt: 'Ninguém, além dos serviços que alojam o site e entregam o formulário na nossa caixa de correio: Vercel (alojamento), Resend (envio de email) e Cloudflare Turnstile (a verificação anti-spam do formulário). Nunca vendemos nem partilhamos os seus dados.' },
     },
     {
       h: { en: 'Your rights', pt: 'Os seus direitos' },
