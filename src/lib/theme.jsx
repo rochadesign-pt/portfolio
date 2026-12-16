@@ -16,7 +16,7 @@ export function ThemeProvider({ children }) {
     const html = document.documentElement
     html.classList.toggle('dark', theme === 'dark')
     html.style.colorScheme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0B0A08' : '#F7F6F3')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#171717' : '#F7F6F3')
     localStorage.setItem(KEY, theme)
     window.dispatchEvent(new Event('rocha:theme'))
   }, [theme])
@@ -37,14 +37,14 @@ export function ThemeProvider({ children }) {
       // element at once stuttered (Tiago).
       const veil = document.createElement('div')
       veil.className = 'theme-veil'
-      veil.style.background = dark ? '#F7F6F3' : '#0B0A08'
+      veil.style.background = dark ? '#F7F6F3' : '#171717'
       document.body.appendChild(veil)
       requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('is-out')))
       clearTimeout(fadeT)
       fadeT = setTimeout(() => document.querySelectorAll('.theme-veil').forEach((v) => v.remove()), 900)
       html.classList.toggle('dark', dark)
       html.style.colorScheme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B0A08' : '#F7F6F3')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#171717' : '#F7F6F3')
       window.dispatchEvent(new Event('rocha:theme'))
     }
     check()
@@ -69,6 +69,6 @@ export const useTheme = () => useContext(ThemeCtx)
 export function motifPalette(forceDark = false) {
   const dark = forceDark || typeof document === 'undefined' || document.documentElement.classList.contains('dark')
   return dark
-    ? { dark: true, bg: '#0B0A08', signal: '#36D2FF', g1: '#3A3733', g2: '#6E6A63', g3: '#BEB8AD', plate: '#151412', fg: '#F7F6F3' }
-    : { dark: false, bg: '#F7F6F3', signal: '#1895C4', g1: '#DDD8CE', g2: '#A9A49B', g3: '#66625B', plate: '#EFEADF', fg: '#0B0A08' }
+    ? { dark: true, bg: '#171717', signal: '#36D2FF', g1: '#3A3733', g2: '#6E6A63', g3: '#BEB8AD', plate: '#1F1F1F', fg: '#F7F6F3' }
+    : { dark: false, bg: '#F7F6F3', signal: '#1895C4', g1: '#DDD8CE', g2: '#A9A49B', g3: '#66625B', plate: '#EFEADF', fg: '#171717' }
 }

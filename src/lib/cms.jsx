@@ -127,9 +127,9 @@ const LOCAL_EXTRA = {
 // Case covers built in Figma (Rocha Design Studio | Mockups, page "Capas v3 · Claude", Dec 2026).
 // They win over the Sanity cover until Tiago uploads them there.
 const LOCAL_COVERS = {
-  ecoxperience: '/works/ecoxperience/capa',
-  nevo: '/works/nevo/capa',
-  zaplyze: '/works/zaplyze/capa',
+  ecoxperience: '/works/ecoxperience/capa3',
+  nevo: '/works/nevo/capa2',
+  zaplyze: '/works/zaplyze/capa2',
 }
 
 function mapProject(p) {

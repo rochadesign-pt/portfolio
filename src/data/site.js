@@ -254,9 +254,9 @@ export const works = [
     country: 'Portugal',
     result: { en: 'An 83-year-old club, live every week.', pt: 'Um clube com 83 anos, em jogo todas as semanas.' },
     // Cover built in Figma from illiabumclube.pt in dark mode (Dec 2026)
-    image: '/works/illiabum/capa.webp',
-    thumb: '/works/illiabum/capa-1200.webp',
-    srcSet: '/works/illiabum/capa-1200.webp 1200w, /works/illiabum/capa.webp 2400w',
+    image: '/works/illiabum/capa2.webp',
+    thumb: '/works/illiabum/capa2-1200.webp',
+    srcSet: '/works/illiabum/capa2-1200.webp 1200w, /works/illiabum/capa2.webp 2400w',
     tags: ['Brand', 'Web', 'Automation'],
     year: '2026',
   },
