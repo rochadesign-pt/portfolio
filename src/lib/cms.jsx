@@ -124,6 +124,14 @@ const LOCAL_EXTRA = {
   ],
 }
 
+// Case covers built in Figma (Rocha Design Studio | Mockups, page "Capas v3 · Claude", Dec 2026).
+// They win over the Sanity cover until Tiago uploads them there.
+const LOCAL_COVERS = {
+  ecoxperience: '/works/ecoxperience/capa',
+  nevo: '/works/nevo/capa',
+  zaplyze: '/works/zaplyze/capa',
+}
+
 function mapProject(p) {
   const concept = p.concept === true || /concept|study/i.test(p.category || '')
   const local = localWorks.find((w) => w.slug === p.slug)
@@ -133,9 +141,9 @@ function mapProject(p) {
       name: p.title,
       result: loc(p.tagline) || local?.result || '',
       teaser: teasers[p.slug] || loc(p.tagline) || local?.result || '',
-      image: sized(p.cover, 2400) || local?.image || null,
-      thumb: sized(p.cover, 1400) || local?.image || null,
-      srcSet: srcSet(p.cover),
+      image: LOCAL_COVERS[p.slug] ? `${LOCAL_COVERS[p.slug]}.webp` : sized(p.cover, 2400) || local?.image || null,
+      thumb: LOCAL_COVERS[p.slug] ? `${LOCAL_COVERS[p.slug]}-1200.webp` : sized(p.cover, 1400) || local?.image || null,
+      srcSet: LOCAL_COVERS[p.slug] ? `${LOCAL_COVERS[p.slug]}-1200.webp 1200w, ${LOCAL_COVERS[p.slug]}.webp 2400w` : srcSet(p.cover),
       tags: [...(p.disciplines?.length ? p.disciplines : local?.tags || []), ...(concept ? ['Concept'] : [])],
       year: p.year || local?.year || '',
       sector: loc(p.industry) || local?.sector || null,

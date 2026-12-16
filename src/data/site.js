@@ -253,8 +253,10 @@ export const works = [
     sector: { en: 'Sport · Basketball club', pt: 'Desporto · Clube de basquetebol' },
     country: 'Portugal',
     result: { en: 'An 83-year-old club, live every week.', pt: 'Um clube com 83 anos, em jogo todas as semanas.' },
-    // Capture of illiabumclube.pt (Dec 2026)
-    image: '/works/illiabum/cover.webp',
+    // Cover built in Figma from illiabumclube.pt in dark mode (Dec 2026)
+    image: '/works/illiabum/capa.webp',
+    thumb: '/works/illiabum/capa-1200.webp',
+    srcSet: '/works/illiabum/capa-1200.webp 1200w, /works/illiabum/capa.webp 2400w',
     tags: ['Brand', 'Web', 'Automation'],
     year: '2026',
   },
