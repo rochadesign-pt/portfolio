@@ -43,6 +43,7 @@ const LOCAL_SHOTS = {
   ecoxperience: {
     'The new store': '/works/ecoxperience/loja.webp',
     'Collections without the noise': '/works/ecoxperience/ecras-loja.webp',
+    'Impact, in real time': '/works/ecoxperience/impacto.webp',
   },
   // From the Zaplyze Figma file (v4 screens and components).
   zaplyze: {
@@ -64,6 +65,25 @@ const LOCAL_SHOTS = {
 // key and the paragraph index (0-based). The text breaks into a new beat after that paragraph.
 const x = (src, heading, caption, after, width = 'full', aspect = 'wide') => ({ src, heading, caption, after, width, aspect })
 const LOCAL_EXTRA = {
+  // Captured from the live store (ecox.pt), December 2026.
+  ecoxperience: [
+    x('/works/ecoxperience/categorias.webp',
+      { en: 'Shopping by need', pt: 'Comprar pela necessidade' },
+      { en: 'The home page opens on four needs: laundry, home, dishes and accessories, each with its own way in.', pt: 'A página inicial abre com quatro necessidades: roupa, casa, loiça e acessórios, cada uma com a sua entrada.' },
+      { ch: 'approach', p: 1 }),
+    x('/works/ecoxperience/detalhe-formatos.webp',
+      { en: 'Pick a format', pt: 'Escolher o formato' },
+      { en: 'Formats side by side, with the price per litre, right above the add to cart button.', pt: 'Os formatos lado a lado, com o preço por litro, logo acima do botão de compra.' },
+      { ch: 'approach', p: 2 }, 'half', 'square'),
+    x('/works/ecoxperience/detalhe-rendimento.webp',
+      { en: 'What each format yields', pt: 'Quanto rende cada formato' },
+      { en: 'How many buckets each format makes and what each costs; then returns, shipping, points and refills in four lines.', pt: 'Quantos baldes rende cada formato e quanto custa cada um; a seguir, devoluções, envio, pontos e reutilização em quatro linhas.' },
+      { ch: 'approach', p: 2 }, 'half', 'square'),
+    x('/works/ecoxperience/impacto-produto.webp',
+      { en: 'Impact on every product', pt: 'O impacto em cada produto' },
+      { en: 'The counters also appear on each product page, next to the product itself.', pt: 'Os contadores aparecem também em cada página de produto, junto ao próprio produto.' },
+      { ch: 'outcome', p: 1 }),
+  ],
   zaplyze: [
     x('/works/zaplyze/dashboard.webp',
       { en: 'Density, made legible', pt: 'Densidade legível' },
