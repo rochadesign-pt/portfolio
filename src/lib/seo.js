@@ -18,13 +18,60 @@ export function resolvePage(path, works, status = 'ready') {
   return { page, slug, work }
 }
 
+/*
+  Search titles and descriptions for the case studies: what the client needed and what we built,
+  in the words people search with (Shopify store, banking app, SaaS redesign…). Only facts already
+  told on the case page. Titles stay under ~60 characters, descriptions under ~160.
+*/
+const CASE_SEO = {
+  ecoxperience: {
+    title: { en: 'Ecoxperience: Shopify store for sustainable goods · Rocha', pt: 'Ecoxperience: loja Shopify de produtos sustentáveis · Rocha' },
+    description: {
+      en: 'Ecoxperience had a slow, fragile WooCommerce store. We moved it to Shopify, rebuilt navigation and checkout, and built an impact system fed by real orders.',
+      pt: 'Uma loja WooCommerce lenta passou para Shopify: navegação e checkout refeitos e um sistema de impacto alimentado por encomendas reais.',
+    },
+  },
+  nevo: {
+    title: { en: 'Nevo: digital banking app concept, UX/UI · Rocha', pt: 'Nevo: conceito de app de banca digital, UX/UI · Rocha' },
+    description: {
+      en: 'A banking app concept for young people: account, payments and investing in one app, built around three gestures, each one tap from the balance.',
+      pt: 'Conceito de app bancária para jovens: conta, pagamentos e investimento numa só app, com três gestos, cada um a um toque do saldo.',
+    },
+  },
+  zaplyze: {
+    title: { en: 'Zaplyze: SaaS redesign, brand and product UX/UI · Rocha', pt: 'Zaplyze: redesign de SaaS, marca e UX/UI · Rocha' },
+    description: {
+      en: 'A full V2.0 of a social media management SaaS: a new identity, then every screen, from a composer with live preview to a weekly calendar and AI suggestions.',
+      pt: 'Uma V2.0 completa de um SaaS de gestão de redes sociais: identidade nova e todos os ecrãs, do composer com pré-visualização ao calendário e sugestões com IA.',
+    },
+  },
+  'piri-piri-co': {
+    title: { en: 'Piri-Piri & Co: online store concept · Rocha', pt: 'Piri-Piri & Co: conceito de loja online · Rocha' },
+    description: {
+      en: 'An online store concept for an artisanal hot sauce brand: twenty-odd categories turned into a few clear paths and a buying flow built to convert.',
+      pt: 'Conceito de loja online para uma marca de piri-piri artesanal: vinte e tal categorias reduzidas a poucos caminhos claros e um fluxo de compra feito para converter.',
+    },
+  },
+  illiabum: {
+    title: { en: 'Illiabum Clube: brand, website and AI automation · Rocha', pt: 'Illiabum Clube: marca, website e automação com IA · Rocha' },
+    description: {
+      en: 'Brand, design system, website and an AI flow that turns fixture lists into match posters, for an 83-year-old basketball club in Ílhavo.',
+      pt: 'Marca, design system, website e um fluxo com IA que transforma calendários de jogos em cartazes, para um clube de basquetebol de Ílhavo com 83 anos.',
+    },
+  },
+}
+
+// Cases whose full write-up is not published yet ("being written"): kept out of search until it is,
+// so thin pages don't count against the site. Remove a slug here when its case study goes live.
+export const CASE_DRAFTS = ['bombeiros-ilhavo', 'materia', 'tablo', 'tenure']
+
 const pick = (v, lang) => (v && typeof v === 'object' && 'en' in v ? v[lang] : v)
 
 export function pageMeta({ page, path, work, lang, origin }) {
   const t = (v) => pick(v, lang)
   const titles = {
     home: t({ en: 'Rocha Design Studio · Design and product studio in Aveiro, Portugal', pt: 'Rocha Design Studio · Estúdio de design e produto em Aveiro' }),
-    case: work && `${work.name}. ${t(work.result)} · Rocha`,
+    case: work && (t(CASE_SEO[work.slug]?.title) || `${work.name}: ${t(work.result)}`.replace(/\.$/, '') + ' · Rocha'),
     privacy: t({ en: 'Privacy · Rocha', pt: 'Privacidade · Rocha' }),
     archive: t({ en: 'Archive · Rocha', pt: 'Arquivo · Rocha' }),
     service: path.startsWith('/services/') && t(servicePage(path.split('/')[2])?.seo.title),
@@ -33,7 +80,9 @@ export function pageMeta({ page, path, work, lang, origin }) {
     loading: 'Rocha',
   }
   const description =
-    page === 'case'
+    page === 'case' && CASE_SEO[work.slug]
+      ? t(CASE_SEO[work.slug].description)
+      : page === 'case'
       ? [`${work.name}: ${t(work.result)}`, t(work.teaser) !== t(work.result) && t(work.teaser)]
           .filter(Boolean)
           .map((x) => (/[.!?]$/.test(x) ? x : x + '.'))
@@ -61,12 +110,14 @@ export function pageMeta({ page, path, work, lang, origin }) {
     ogLocale: lang === 'pt' ? 'pt_PT' : 'en_GB',
     ogImage:
       page === 'case' && work?.image?.startsWith('http')
-        ? work.image.replace(/\?.*$/, '?w=1200&h=630&fit=crop&auto=format')
+        ? work.image.replace(/\?.*$/, '?w=1200&h=630&fit=crop&fm=jpg&q=82')
+        : page === 'case' && /^\/works\/.+\.webp$/.test(work?.image || '')
+        ? origin + work.image.replace(/\.webp$/, '-og.jpg') // 1200×630 JPEG made from the cover, for LinkedIn/WhatsApp
         : page === 'case' && work?.image?.startsWith('/')
         ? origin + work.image
         : `${origin}/og.png`,
     // The archive keeps the old site's text for people, not for search.
-    robots: page === 'notfound' ? 'noindex' : page === 'archive' ? 'noindex, follow' : 'index, follow',
+    robots: page === 'notfound' ? 'noindex' : page === 'archive' || (page === 'case' && CASE_DRAFTS.includes(work?.slug)) ? 'noindex, follow' : 'index, follow',
     // A 404 has no language twin: no hreflang pointing at /pt/404.
     alternates: page === 'notfound' ? [] : [
       ['en', origin + localize(path, 'en')],

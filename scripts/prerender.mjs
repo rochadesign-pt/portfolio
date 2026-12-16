@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = (process.env.SITE_URL || 'https://rochadesign.pt').replace(/\/$/, '') // TODO confirm domain
 
 const ssr = await import(pathToFileURL(resolve(root, 'dist-ssr/entry-server.js')).href)
-const { render, resolvePage, pageMeta, structuredData, localWorks, fetchCms, mergeWorks } = ssr
+const { render, resolvePage, pageMeta, structuredData, localWorks, fetchCms, mergeWorks, CASE_DRAFTS = [] } = ssr
 
 let cms = []
 try {
@@ -72,10 +72,12 @@ writeFileSync(resolve(root, 'dist/404.html'), page('/404', '/404', 'en', works))
 
 const today = new Date().toISOString().slice(0, 10)
 const loc = (p, l) => SITE + (l === 'pt' ? (p === '/' ? '/pt' : `/pt${p}`) : p)
+// Noindexed case drafts stay out of the sitemap too.
+const listed = paths.filter((p) => !CASE_DRAFTS.some((s) => p === `/work/${s}`))
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-  ...paths.flatMap((p) =>
+  ...listed.flatMap((p) =>
     ['en', 'pt'].map(
       (l) => `  <url><loc>${loc(p, l)}</loc><lastmod>${today}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${loc(p, 'en')}"/><xhtml:link rel="alternate" hreflang="pt-PT" href="${loc(p, 'pt')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${loc(p, 'en')}"/></url>`
     )

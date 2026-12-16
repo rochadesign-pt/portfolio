@@ -8,6 +8,6 @@ export function render(url, cms) {
   return renderToString(<App ssr={{ path, lang, cms }} />)
 }
 
-export { resolvePage, pageMeta, structuredData } from './lib/seo'
+export { resolvePage, pageMeta, structuredData, CASE_DRAFTS } from './lib/seo'
 export { works as localWorks } from './data/site'
 export { fetchCms, mergeWorks } from './lib/cms'
