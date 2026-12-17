@@ -318,8 +318,9 @@ export const works = [
     sector: { en: 'Circular economy · Materials', pt: 'Economia circular · Materiais' },
     country: tbc('Portugal', 'Confirm the client country'),
     result: { en: 'Turning organic waste into engineered materials.', pt: 'Resíduos orgânicos transformados em materiais de engenharia.' },
-    // TODO: no Materia image in public/works yet. Shows a generated dot field until one is added.
-    image: null,
+    // Cover from the packaging shot on the previous site (Dec 2026).
+    image: '/works/materia/capa.webp',
+    thumb: '/works/materia/capa-1200.webp',
     tags: ['Brand', 'Web'],
     year: '2025',
   },
@@ -549,6 +550,182 @@ export const cases = {
       lead: { en: 'An 83-year-old club does not need a new story.', pt: 'Um clube com 83 anos não precisa de uma história nova.' },
       text: { en: 'It needs to show up every week.', pt: 'Precisa de aparecer todas as semanas.' },
     },
+  },
+  // Tablō, Tenure and Materia: text and images moved from the previous site (rochadesign.pt on Framer, Dec 2026).
+  // Tablō and Tenure keep the old site's words; Materia had images only, so its lines just describe what they show.
+  tablo: {
+    client: 'Tablō',
+    sector: { en: 'Hospitality', pt: 'Restauração e hotelaria' },
+    services: ['Product', 'UX/UI', 'AI'],
+    showcase: true,
+    intro: {
+      en: 'Every busy service has a breaking point: a reservation lost in the shuffle, a table left empty too long, a regular treated like a stranger. Tablō is a reservation and guest management platform built for that moment.',
+      pt: 'Todo o serviço cheio tem um ponto de rutura: uma reserva que se perde, uma mesa vazia tempo demais, um cliente habitual tratado como um estranho. O Tablō é uma plataforma de reservas e gestão de clientes feita para esse momento.',
+    },
+    beats: [
+      {
+        eyebrow: { en: 'Problem', pt: 'Problema' },
+        title: { en: 'Restaurants run on instinct. Until they can’t.', pt: 'Os restaurantes vivem do instinto. Até deixar de chegar.' },
+        body: {
+          en: 'Tablō doesn’t replace the team’s judgment. It gives it something to work with.',
+          pt: 'O Tablō não substitui o critério da equipa. Dá-lhe com que trabalhar.',
+        },
+        media: [{ kind: 'full', src: '/works/tablo/overview.webp', ratio: '4/3', cap: { en: 'Today’s overview', pt: 'Resumo do dia' } }],
+      },
+      {
+        eyebrow: { en: 'Platform', pt: 'Plataforma' },
+        title: { en: 'Every surface earns its place.', pt: 'Cada ecrã justifica o seu lugar.' },
+        body: {
+          en: 'An embeddable AI chat takes bookings in natural language, with no forms, and suggests where to seat each party before they arrive. The floor plan gives hosts a live read of the room.',
+          pt: 'Um chat com IA, embutido no site, recebe reservas em linguagem natural, sem formulários, e sugere onde sentar cada grupo antes de chegar. A planta dá ao anfitrião uma leitura da sala em tempo real.',
+        },
+        media: [
+          { kind: 'pair', items: [
+            { src: '/works/tablo/ai-chat.webp', ratio: '4/3', cap: { en: 'AI booking chat', pt: 'Chat de reservas com IA' } },
+            { src: '/works/tablo/floor-plan.webp', ratio: '4/3', cap: { en: 'Live floor plan', pt: 'Planta da sala em tempo real' } },
+          ] },
+          { kind: 'full', src: '/works/tablo/rush-mode.webp', ratio: '4/3', cap: { en: 'Rush Mode: what the AI is allowed to do', pt: 'Rush Mode: o que a IA pode fazer' } },
+        ],
+      },
+      {
+        eyebrow: { en: 'Guests', pt: 'Clientes' },
+        title: { en: 'Every guest, a story worth remembering.', pt: 'Cada cliente, uma história que vale a pena lembrar.' },
+        body: {
+          en: 'The guest layer remembers what the team can’t always afford to: dietary notes, visit history, the anniversary cake booked for 20:30. The dashboard shows reservations, conversion and seats filled without anyone having to dig.',
+          pt: 'A camada de clientes lembra o que a equipa nem sempre consegue: alergias, histórico de visitas, o bolo de aniversário marcado para as 20:30. O painel mostra reservas, conversão e lugares ocupados sem ninguém ter de procurar.',
+        },
+        media: [{ kind: 'full', src: '/works/tablo/features.webp', ratio: '4/3', cap: { en: 'Features for the dinner rush', pt: 'Funcionalidades para a hora de ponta' } }],
+      },
+      {
+        eyebrow: { en: 'Launch', pt: 'Lançamento' },
+        title: { en: 'Stop answering the phone. Start filling the room.', pt: 'Menos telefone. Mais sala cheia.' },
+        body: {
+          en: 'A product site and plans for every size of venue, from a single bistro to a group.',
+          pt: 'Um site de produto e planos para cada dimensão de casa, do pequeno bistrô ao grupo.',
+        },
+        media: [
+          { kind: 'pair', items: [
+            { src: '/works/tablo/pricing.webp', ratio: '4/3', cap: { en: 'Plans', pt: 'Planos' } },
+            { src: '/works/tablo/site-cta.webp', ratio: '4/3', cap: { en: 'Product site', pt: 'Site de produto' } },
+          ] },
+        ],
+      },
+    ],
+    quote: {
+      lead: { en: 'Good hospitality has always been about anticipating needs.', pt: 'Uma boa hospitalidade sempre foi antecipar necessidades.' },
+      text: { en: 'Tablō just gives the team a head start.', pt: 'O Tablō só dá avanço à equipa.' },
+    },
+  },
+  tenure: {
+    client: 'Tenure',
+    sector: { en: 'Travel', pt: 'Viagens' },
+    services: ['Naming', 'Copywriting', 'Web'],
+    showcase: true,
+    intro: {
+      en: 'Tenure plans slow travel: one email in, a boarding pass out. The hardest part wasn’t designing a travel website. It was designing one that didn’t look like a travel website.',
+      pt: 'A Tenure planeia viagens sem pressa: entra um email, sai um cartão de embarque. O mais difícil não foi desenhar um site de viagens. Foi desenhar um que não parecesse um site de viagens.',
+    },
+    beats: [
+      {
+        eyebrow: { en: 'Problem', pt: 'Problema' },
+        title: { en: 'A category that all looks the same.', pt: 'Uma categoria onde tudo é igual.' },
+        body: {
+          en: 'Full-bleed photography, generic calls to action, “curated experiences” in every headline. To position Tenure as a slow living alternative, every word and every layout decision had to resist those defaults.',
+          pt: 'Fotografia de ponta a ponta, botões genéricos, “experiências selecionadas” em cada título. Para posicionar a Tenure como alternativa slow living, cada palavra e cada decisão de layout tinham de fugir a isso.',
+        },
+        media: [{ kind: 'full', src: '/works/tenure/hero.webp', ratio: '4/3', cap: { en: 'Less planning. More being there.', pt: 'Menos planear. Mais estar lá.' } }],
+      },
+      {
+        eyebrow: { en: 'Naming', pt: 'Naming' },
+        title: { en: 'The anti-itinerary, in one word.', pt: 'O anti-itinerário numa só palavra.' },
+        body: {
+          en: 'The brief pointed to slow living and simplicity. After Drift, Elsewhere and Tempo, we landed on Tenure: time spent in a place, quietly and deliberately.',
+          pt: 'O briefing apontava para slow living e simplicidade. Depois de Drift, Elsewhere e Tempo, ficámos com Tenure: o tempo passado num lugar, com calma e de propósito.',
+        },
+        media: [{ kind: 'full', src: '/works/tenure/footer.webp', ratio: '4/3', cap: { en: 'The Tenure wordmark', pt: 'O logótipo da Tenure' } }],
+      },
+      {
+        eyebrow: { en: 'Copy', pt: 'Texto' },
+        title: { en: 'Travel shouldn’t feel like homework.', pt: 'Viajar não devia parecer trabalho de casa.' },
+        body: {
+          en: 'The manifesto came first, and every other line had to earn its place next to it. Each section faced one question: does this sound like a friend who knows the right innkeeper, or like every other travel site? Anything that failed was rewritten.',
+          pt: 'O manifesto veio primeiro, e todas as outras linhas tinham de merecer estar ao lado dele. Cada secção passou por uma pergunta: isto soa a um amigo que conhece o estalajadeiro certo, ou a qualquer outro site de viagens? O que falhava era reescrito.',
+        },
+        media: [
+          { kind: 'pair', items: [
+            { src: '/works/tenure/menu.webp', ratio: '4/3', cap: { en: 'Menu', pt: 'Menu' } },
+            { src: '/works/tenure/trip-page.webp', ratio: '4/3', cap: { en: 'Trip page', pt: 'Página de viagem' } },
+          ] },
+          { kind: 'full', src: '/works/tenure/highlights.webp', ratio: '4/3', cap: { en: 'Trip highlights', pt: 'Destaques da viagem' } },
+        ],
+      },
+      {
+        eyebrow: { en: 'Layout', pt: 'Layout' },
+        title: { en: 'What we do. Then why it matters.', pt: 'O que fazemos. Depois, porque importa.' },
+        body: {
+          en: 'The wireframe went through three full rounds of copy revision alongside the layout. A bento grid carries the functional side; a full-width editorial break carries the emotional one, so the page breathes without repeating itself.',
+          pt: 'O wireframe passou por três rondas completas de revisão de texto, em paralelo com o layout. Uma grelha bento leva o lado funcional; uma pausa editorial a toda a largura leva o lado emocional, e a página respira sem se repetir.',
+        },
+        media: [
+          { kind: 'pair', items: [
+            { src: '/works/tenure/stories-mobile.webp', ratio: '4/3', cap: { en: 'Stories on mobile', pt: 'Histórias no telemóvel' } },
+            { src: '/works/tenure/stories.webp', ratio: '4/3', cap: { en: 'Traveller stories', pt: 'Histórias de viajantes' } },
+          ] },
+          { kind: 'full', src: '/works/tenure/itinerary.webp', ratio: '4/3', cap: { en: 'Detailed itinerary', pt: 'Itinerário detalhado' } },
+        ],
+      },
+    ],
+    quote: {
+      lead: { en: 'Sometimes the best brief is a feeling.', pt: 'Às vezes o melhor briefing é uma sensação.' },
+      text: { en: 'The job is to make everyone else feel it too.', pt: 'O trabalho é fazer com que todos a sintam também.' },
+    },
+  },
+  materia: {
+    client: 'Materia',
+    sector: { en: 'Circular economy · Materials', pt: 'Economia circular · Materiais' },
+    services: ['Brand', 'Web'],
+    showcase: true,
+    intro: {
+      en: 'Materia turns organic waste into engineered materials. It needed a brand and a website that feel as natural as what it makes.',
+      pt: 'A Materia transforma resíduos orgânicos em materiais de engenharia. Precisava de uma marca e de um website tão naturais como aquilo que faz.',
+    },
+    beats: [
+      {
+        eyebrow: { en: 'Brand', pt: 'Marca' },
+        title: { en: 'Waste, turned into material.', pt: 'Resíduos feitos matéria.' },
+        body: {
+          en: 'A wordmark and symbol in the greens and naturals of the product itself.',
+          pt: 'Um logótipo e um símbolo nos verdes e tons naturais do próprio produto.',
+        },
+        media: [
+          { kind: 'full', src: '/works/materia/packaging.webp', ratio: '16/10', cap: { en: 'Packaging', pt: 'Embalagem' } },
+          { kind: 'full', src: '/works/materia/wordmark.webp', ratio: '16/10', cap: { en: 'Wordmark', pt: 'Logótipo' } },
+        ],
+      },
+      {
+        eyebrow: { en: 'Applications', pt: 'Aplicações' },
+        title: { en: 'Most waste ends here. Ours begins here.', pt: 'A maioria dos resíduos acaba aqui. Os nossos começam aqui.' },
+        body: {
+          en: 'Stationery and social posts built from the same few elements.',
+          pt: 'Estacionário e posts para redes sociais feitos com os mesmos poucos elementos.',
+        },
+        media: [
+          { kind: 'pair', items: [
+            { src: '/works/materia/stationery.webp', ratio: '4/5', cap: { en: 'Stationery', pt: 'Estacionário' } },
+            { src: '/works/materia/social.webp', ratio: '4/5', cap: { en: 'Social media', pt: 'Redes sociais' } },
+          ] },
+        ],
+      },
+      {
+        eyebrow: { en: 'Website', pt: 'Website' },
+        title: { en: 'Designed by nature. Built to return to it.', pt: 'Desenhado pela natureza. Feito para voltar a ela.' },
+        body: {
+          en: 'A website that explains the process and lets each product tell its own story.',
+          pt: 'Um website que explica o processo e deixa cada produto contar a sua história.',
+        },
+        media: [{ kind: 'full', src: '/works/materia/website.webp', ratio: '16/10', cap: { en: 'Website', pt: 'Website' } }],
+      },
+    ],
   },
 }
 

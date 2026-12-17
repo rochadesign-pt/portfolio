@@ -52,6 +52,27 @@ const CASE_SEO = {
       pt: 'Conceito de loja online para uma marca de piri-piri artesanal: vinte e tal categorias reduzidas a poucos caminhos claros e um fluxo de compra feito para converter.',
     },
   },
+  tablo: {
+    title: { en: 'Tablō: AI reservation platform for restaurants · Rocha', pt: 'Tablō: plataforma de reservas com IA para restaurantes · Rocha' },
+    description: {
+      en: 'A reservation and guest platform for busy restaurants: an AI chat that takes bookings, a live floor plan and guest notes the whole team can act on.',
+      pt: 'Plataforma de reservas e clientes para restaurantes cheios: um chat com IA que recebe reservas, a planta da sala em tempo real e notas de cada cliente.',
+    },
+  },
+  tenure: {
+    title: { en: 'Tenure: naming and website for slow travel · Rocha', pt: 'Tenure: naming e website para viagens slow travel · Rocha' },
+    description: {
+      en: 'Naming, copy and website for a slow travel brand that had to stand apart from every other travel site, from the manifesto to the itinerary page.',
+      pt: 'Naming, texto e website para uma marca de viagens slow travel que tinha de se distinguir de todos os sites de viagens, do manifesto ao itinerário.',
+    },
+  },
+  materia: {
+    title: { en: 'Materia: brand and website, circular materials · Rocha', pt: 'Materia: marca e website, materiais circulares · Rocha' },
+    description: {
+      en: 'Brand identity, packaging, social media and website for Materia, a company that turns organic waste into engineered materials.',
+      pt: 'Identidade, embalagem, redes sociais e website para a Materia, uma empresa que transforma resíduos orgânicos em materiais de engenharia.',
+    },
+  },
   illiabum: {
     title: { en: 'Illiabum Clube: brand, website and AI automation · Rocha', pt: 'Illiabum Clube: marca, website e automação com IA · Rocha' },
     description: {
@@ -63,14 +84,15 @@ const CASE_SEO = {
 
 // Cases whose full write-up is not published yet ("being written"): kept out of search until it is,
 // so thin pages don't count against the site. Remove a slug here when its case study goes live.
-export const CASE_DRAFTS = ['bombeiros-ilhavo', 'materia', 'tablo', 'tenure']
+export const CASE_DRAFTS = ['bombeiros-ilhavo']
 
 const pick = (v, lang) => (v && typeof v === 'object' && 'en' in v ? v[lang] : v)
 
 export function pageMeta({ page, path, work, lang, origin }) {
   const t = (v) => pick(v, lang)
   const titles = {
-    home: t({ en: 'Rocha Design Studio · Design and product studio in Aveiro, Portugal', pt: 'Rocha Design Studio · Estúdio de design e produto em Aveiro' }),
+    // Tiago's name in the title: the previous site ranked for "Tiago Rocha" and people still search for him.
+    home: t({ en: 'Tiago Rocha · Rocha Design Studio, design and product in Aveiro', pt: 'Tiago Rocha · Rocha Design Studio, design e produto em Aveiro' }),
     case: work && (t(CASE_SEO[work.slug]?.title) || `${work.name}: ${t(work.result)}`.replace(/\.$/, '') + ' · Rocha'),
     privacy: t({ en: 'Privacy · Rocha', pt: 'Privacidade · Rocha' }),
     archive: t({ en: 'Archive · Rocha', pt: 'Arquivo · Rocha' }),
@@ -100,8 +122,8 @@ export function pageMeta({ page, path, work, lang, origin }) {
           pt: 'Como o Rocha Design Studio trata os dados que envia através deste site.',
         })
       : t({
-          en: 'Design and product studio in Ílhavo, Aveiro. Brand, product, web and automation, with AI built into how we work.',
-          pt: 'Estúdio de design e produto em Ílhavo, Aveiro. Marca, produto, web e automação, com IA integrada na forma como trabalhamos.',
+          en: 'Design and product studio in Ílhavo, Aveiro, founded by Tiago Rocha. Brand, product, web and automation, with AI built into how we work.',
+          pt: 'Estúdio de design e produto em Ílhavo, Aveiro, fundado por Tiago Rocha. Marca, produto, web e automação, com IA integrada na forma como trabalhamos.',
         })
   return {
     title: titles[page],
