@@ -416,7 +416,7 @@ function Start() {
             </h2>
           </Reveal>
         </div>
-        {/* Three cards: what it is and how long, who it is for, what you get, the button. Build, the main
+        {/* Three cards, kept short: name and length, one line, three things you get, the button. Build, the main
             offer, sits in the middle filled in Signal blue with a soft glow. No prices on the page: the quote comes after a call. */}
         <ol className="offers">
           {offers.items.map((o, i) => {
@@ -431,11 +431,6 @@ function Start() {
                   <p className="offer-line">{t(o.line)}</p>
                 </div>
                 <div className="offer-block">
-                  <p className="label">{t(offers.labels.for)}</p>
-                  <p>{t(o.for)}</p>
-                </div>
-                <div className="offer-block">
-                  <p className="label">{t(offers.labels.gets)}</p>
                   <ul className="offer-gets">
                     {o.gets.map((g, k) => (
                       <li key={k}>

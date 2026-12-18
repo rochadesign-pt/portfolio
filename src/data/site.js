@@ -336,7 +336,7 @@ export const proof = [
 export const sprint = {
   name: 'Product sprint',
   duration: { en: '2 weeks', pt: '2 semanas' },
-  line: { en: 'From problem to tested prototype in two weeks.', pt: 'Do problema ao protótipo testado em duas semanas.' },
+  line: { en: 'Problem to tested prototype.', pt: 'Do problema ao protótipo testado.' },
   labels: { duration: { en: 'Duration', pt: 'Duração' }, price: { en: 'Price', pt: 'Preço' }, includes: { en: 'You get', pt: 'Inclui' } },
   // Draft list, not in copy doc v0
   includes: [
@@ -791,13 +791,12 @@ export const offers = {
       name: 'Sprint',
       tag: { en: 'Start here', pt: 'Comece aqui' },
       time: { en: '2 weeks', pt: '2 semanas' },
-      line: { en: 'From problem to tested prototype in two weeks.', pt: 'Do problema ao protótipo testado em duas semanas.' },
+      line: { en: 'Problem to tested prototype.', pt: 'Do problema ao protótipo testado.' },
       for: { en: 'Teams with an idea or a problem not yet clear enough to build.', pt: 'Equipas com uma ideia ou um problema ainda pouco claro para construir.' },
       gets: [
-        { en: 'Problem framing workshop', pt: 'Workshop para definir o problema' },
+        { en: 'Problem workshop', pt: 'Workshop do problema' },
         { en: 'Clickable prototype', pt: 'Protótipo clicável' },
-        { en: 'Tests with real users', pt: 'Testes com utilizadores reais' },
-        { en: 'Build plan and estimate', pt: 'Plano de construção e estimativa' },
+        { en: 'Tests with real users', pt: 'Testes com utilizadores' },
       ],
       price: tbc({ en: 'From €X,XXX', pt: 'Desde X.XXX €' }, 'Sprint base price not set'),
       cta: { en: 'Book a sprint', pt: 'Marcar um sprint' },
@@ -806,12 +805,11 @@ export const offers = {
       name: 'Build',
       // No number until Tiago sets a typical range (was tbc 'X–Y weeks'): say plainly that scope sets it.
       time: { en: 'Length set by scope', pt: 'Duração conforme o âmbito' },
-      line: { en: 'The product, site or brand, designed and built to ship.', pt: 'O produto, site ou marca, desenhado e construído para lançar.' },
+      line: { en: 'Designed and built to launch.', pt: 'Desenhado e construído para lançar.' },
       for: { en: 'Teams who know what to build and need it done well, fast.', pt: 'Equipas que sabem o que construir e precisam disso bem feito, depressa.' },
       gets: [
         { en: 'Product, website or brand', pt: 'Produto, website ou marca' },
         { en: 'Design system', pt: 'Design system' },
-        { en: 'Automation where it saves time', pt: 'Automação onde poupa tempo' },
         { en: 'Launch', pt: 'Lançamento' },
       ],
       price: tbc({ en: 'Fixed quote', pt: 'Orçamento fechado' }, 'Typical project range not set'),
@@ -820,12 +818,11 @@ export const offers = {
     {
       name: 'Partner',
       time: { en: 'Monthly', pt: 'Mensal' },
-      line: { en: 'Design and product on call, after launch.', pt: 'Design e produto à mão, depois do lançamento.' },
+      line: { en: 'Design on call after launch.', pt: 'Design à mão depois do lançamento.' },
       for: { en: 'Teams with a live product that keeps moving.', pt: 'Equipas com um produto no ar que não para.' },
       gets: [
-        { en: 'Improvements every month', pt: 'Melhorias todos os meses' },
-        { en: 'New features and pages', pt: 'Novas funcionalidades e páginas' },
-        { en: 'Automations kept running', pt: 'Automações sempre a funcionar' },
+        { en: 'Monthly improvements', pt: 'Melhorias mensais' },
+        { en: 'New features', pt: 'Novas funcionalidades' },
         { en: 'Direct line to Tiago', pt: 'Linha direta com o Tiago' },
       ],
       price: tbc({ en: 'Monthly fee', pt: 'Mensalidade' }, 'Retainer not defined'),

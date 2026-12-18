@@ -134,12 +134,11 @@ ul, ol { list-style: none; }
 .btn:hover svg { transform: translateX(2px); }
 
 /* ── Placeholder marker (data/site.js → tbc()) ──── */
-.tbc { position: relative; outline: 1px dashed color-mix(in srgb, var(--signal) 70%, transparent); outline-offset: 3px; cursor: help; }
+.tbc { position: relative; cursor: help; }
 .tbc-mark {
-  font-family: var(--font-mono); font-size: 9px; line-height: 1; letter-spacing: 0.08em; font-weight: 600;
-  margin-left: 4px; padding: 2px 3px; vertical-align: super;
-  background: var(--signal); color: var(--signal-foreground);
-  border-radius: var(--radius-none);
+  font-family: var(--font-sans); font-size: 9px; line-height: 1; letter-spacing: 0.04em; font-weight: 500;
+  margin-left: 4px; vertical-align: super;
+  color: var(--muted-foreground); opacity: 0.7;
 }
 .display .tbc-mark, .display-xl .tbc-mark { font-size: 11px; vertical-align: top; position: relative; top: 0.4em; }
 
@@ -790,7 +789,7 @@ figure.shot { margin: 0; }
 /* 04 · How to start: Sprint → Build → Partner. The Sprint card is the one Signal block. */
 /* Offers: three cards on one grid row. Build (the middle one) is the main offer: Signal border, a very soft glow, Signal button. */
 .offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); align-items: stretch; }
-.offer { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: var(--space-6); padding: clamp(24px, 2.2vw, 36px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.offer { position: relative; display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: var(--space-6); padding: clamp(24px, 2.2vw, 36px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
 .offer.is-main { border-color: var(--signal); background: var(--signal); color: var(--signal-foreground); box-shadow: 0 24px 90px -20px color-mix(in srgb, var(--signal) 45%, transparent); }
 .offer.is-main .label, .offer.is-main .offer-line, .offer.is-main .offer-gets svg { color: color-mix(in srgb, var(--signal-foreground) 72%, transparent); }
 .offer.is-main .offer-block { border-top-color: color-mix(in srgb, var(--signal-foreground) 20%, transparent); }
