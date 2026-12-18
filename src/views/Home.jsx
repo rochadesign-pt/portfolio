@@ -19,7 +19,7 @@ import { hero, sections, method, sprint, ui, clients, about, studio, faq, thread
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 // Booking link for the sprint (Cal.com or similar). Without it, "Book a sprint" goes to the contact form.
-const BOOKING = import.meta.env.VITE_BOOKING_URL
+const BOOKING = process.env.NEXT_PUBLIC_BOOKING_URL
 
 export default function Home() {
   // Seven blocks, one thread (see `thread` in data/site.js): what we do → what we've built →

@@ -64,12 +64,12 @@ const BUDGETS = ['< €5k', '€5–15k', '€15–40k', '€40k+'] // TODO conf
 
 // The form posts (multipart) to the Vercel function api/contact.js, which sends it through Resend.
 // VITE_FORM_ENDPOINT can point it elsewhere. If sending fails, the form says so and shows the email.
-const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '/api/contact'
+const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT || '/api/contact'
 const MAX_FILE = 4 * 1024 * 1024
 
 // Anti-spam captcha: Cloudflare Turnstile, invisible unless Cloudflare has doubts about the visitor.
 // The site key is public. In dev, Cloudflare's test key (always passes) is used when none is set.
-const TURNSTILE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '')
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ((process.env.NODE_ENV !== 'production') ? '1x00000000000000000000AA' : '')
 let turnstileLoad
 const loadTurnstile = () =>
   (turnstileLoad ||= new Promise((resolve, reject) => {

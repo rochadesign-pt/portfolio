@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect } from 'react'
 import { boot } from './lib/boot'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -7,12 +9,12 @@ import { LangProvider, LangFade, useLang } from './lib/i18n'
 import { ThemeProvider } from './lib/theme'
 import Header, { MenuProvider, MenuPanel, PageShell } from './components/Nav'
 import Footer from './components/Footer'
-import Home from './pages/Home'
-import Case from './pages/Case'
-import WorkIndex from './pages/WorkIndex'
-import Service from './pages/Service'
+import Home from './views/Home'
+import Case from './views/Case'
+import WorkIndex from './views/WorkIndex'
+import Service from './views/Service'
 import { servicePage } from './data/servicePages'
-import { Privacy, Archive, NotFound } from './pages/Plain'
+import { Privacy, Archive, NotFound } from './views/Plain'
 import { resolvePage, pageMeta } from './lib/seo'
 import { CmsProvider, useCms } from './lib/cms'
 import { ui } from './data/site'
@@ -55,33 +57,40 @@ function Routes() {
   // Title, description, canonical and hreflang per page and language (same as the prerendered head).
   useEffect(() => {
     const m = pageMeta({ page, path, work, lang, origin: window.location.origin })
-    document.title = m.title
-    const set = (sel, attr, val, make) => {
-      let el = document.head.querySelector(sel)
-      if (!el) (el = make()), document.head.appendChild(el)
-      el.setAttribute(attr, val)
+    const apply = () => {
+      document.title = m.title
+      const set = (sel, attr, val, make) => {
+        let el = document.head.querySelector(sel)
+        if (!el) ((el = make()), document.head.appendChild(el))
+        el.setAttribute(attr, val)
+      }
+      const meta = (key, val, prop) =>
+        set(`meta[${prop ? 'property' : 'name'}="${key}"]`, 'content', val, () => {
+          const el = document.createElement('meta')
+          el.setAttribute(prop ? 'property' : 'name', key)
+          return el
+        })
+      const link = (rel, hreflang, val) =>
+        set(`link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ''}`, 'href', val, () => {
+          const l = document.createElement('link')
+          l.rel = rel
+          if (hreflang) l.hreflang = hreflang
+          return l
+        })
+      meta('description', m.description)
+      meta('og:title', m.title, true)
+      meta('og:description', m.description, true)
+      meta('og:url', m.url, true)
+      meta('og:locale', m.ogLocale, true)
+      meta('robots', m.robots)
+      link('canonical', null, m.url)
+      m.alternates.forEach(([h, u]) => link('alternate', h, u))
     }
-    const meta = (key, val, prop) =>
-      set(`meta[${prop ? 'property' : 'name'}="${key}"]`, 'content', val, () => {
-        const el = document.createElement('meta')
-        el.setAttribute(prop ? 'property' : 'name', key)
-        return el
-      })
-    const link = (rel, hreflang, val) =>
-      set(`link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ''}`, 'href', val, () => {
-        const l = document.createElement('link')
-        l.rel = rel
-        if (hreflang) l.hreflang = hreflang
-        return l
-      })
-    meta('description', m.description)
-    meta('og:title', m.title, true)
-    meta('og:description', m.description, true)
-    meta('og:url', m.url, true)
-    meta('og:locale', m.ogLocale, true)
-    meta('robots', m.robots)
-    link('canonical', null, m.url)
-    m.alternates.forEach(([h, u]) => link('alternate', h, u))
+    apply()
+    // Next.js writes the server <title> while hydrating, after this effect: apply again once that is done
+    // (matters when a saved language moves the first page from / to /pt).
+    const id = setTimeout(apply, 0)
+    return () => clearTimeout(id)
   }, [page, path, work, lang])
 
   return (
@@ -95,7 +104,23 @@ function Routes() {
         <LangFade>
           <AnimatePresence mode="wait" initial={false}>
             <Page key={path}>
-              {page === 'home' ? <Home /> : page === 'case' ? <Case slug={slug} /> : page === 'work' ? <WorkIndex /> : page === 'service' ? <Service data={servicePage(slug)} /> : page === 'privacy' ? <Privacy /> : page === 'archive' ? <Archive /> : page === 'loading' ? <div style={{ minHeight: '100svh' }} /> : <NotFound />}
+              {page === 'home' ? (
+                <Home />
+              ) : page === 'case' ? (
+                <Case slug={slug} />
+              ) : page === 'work' ? (
+                <WorkIndex />
+              ) : page === 'service' ? (
+                <Service data={servicePage(slug)} />
+              ) : page === 'privacy' ? (
+                <Privacy />
+              ) : page === 'archive' ? (
+                <Archive />
+              ) : page === 'loading' ? (
+                <div style={{ minHeight: '100svh' }} />
+              ) : (
+                <NotFound />
+              )}
             </Page>
           </AnimatePresence>
         </LangFade>

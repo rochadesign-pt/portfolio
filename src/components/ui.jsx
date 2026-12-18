@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import logoSvg from './rocha-logo.svg?raw'
+import logoSvg from './rocha-logo.js'
 import { useLang } from '../lib/i18n'
 
 export const EASE = [0.32, 0.72, 0, 1]
@@ -64,7 +64,7 @@ export function ArrowUpRight({ size = 16 }) {
  */
 /* Unconfirmed values (tbc) show with a TBC mark in local dev only. Any build (Vercel previews,
    production) leaves them out, and the element that holds them is hidden too (see shown()). */
-export const SHOW_TBC = import.meta.env.DEV
+export const SHOW_TBC = (process.env.NODE_ENV !== 'production')
 export const isTbc = (v) => !!(v && typeof v === 'object' && v.tbc)
 export const shown = (v) => v != null && (SHOW_TBC || !isTbc(v))
 export const allShown = (parts) => (Array.isArray(parts) ? parts : [parts]).every((p) => SHOW_TBC || !isTbc(p))

@@ -1,5 +1,6 @@
 {
-  "cleanUrls": true,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "trailingSlash": false,
   "redirects": [
     {
@@ -127,19 +128,10 @@
           "value": "proposal.rochadesign.pt"
         }
       ],
-      "destination": "/proposal.html"
+      "destination": "/proposal/:slug"
     }
   ],
   "headers": [
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
     {
       "source": "/fonts/(.*)",
       "headers": [

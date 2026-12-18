@@ -1,4 +1,4 @@
-// Vercel function: POST /api/contact
+// Route handler: POST /api/contact (app/api/contact/route.js)
 // Receives the contact form (multipart), checks it, and sends it to the studio inbox through Resend.
 //
 // Environment (Vercel → Project → Settings → Environment Variables):
