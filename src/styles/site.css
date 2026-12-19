@@ -255,7 +255,8 @@ ul, ol { list-style: none; }
   .hero-brands-m { display: grid; gap: 12px; margin-top: var(--space-8); }
   .brands-track { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
   .brands-loop { display: flex; width: max-content; }
-  .brands-row { display: flex; align-items: center; gap: 28px; padding-right: 28px; }
+  .brands-row { display: flex; align-items: center; gap: 44px; padding-right: 44px; }
+  .hero-brands-m img { opacity: 0.72; }
 }
 .hero-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: var(--space-6); padding-bottom: var(--space-6); padding-top: var(--space-4); }
 
@@ -1087,3 +1088,9 @@ figure.shot { margin: 0; }
 @media (max-width: 860px) { .case-summary-list { grid-template-columns: 1fr; } }
 .sc-body.sc-open { margin-top: 0; font-size: clamp(22px, 2vw, 30px); line-height: 1.3; letter-spacing: -0.015em; max-width: 34ch; }
 .sc-body + * .sc-body, .sc-text .sc-body ~ .sc-body { margin-top: var(--space-4); }
+
+/* Big light type on phones: a touch more leading so descenders don't touch the next line (kept last so it wins). */
+@media (max-width: 860px) {
+  .statement-text { line-height: 1.14; letter-spacing: -0.02em; }
+  .display-xl, .display, .h1 { line-height: 1.04; }
+}

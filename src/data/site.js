@@ -109,14 +109,14 @@ export const clients = {
   // List from Tiago (11 Dec 2026); SVGs from Figma Rocha UI, page 11 (16 Dec 2026). h / m = height in px on desktop / mobile (crests taller than wordmarks).
   trust: { en: 'Brands that trust us', pt: 'Marcas que confiam em nós' },
   logos: [
-    { name: 'Liverpool FC', src: '/logos/liverpool.svg', h: 54, m: 30 },
-    { name: 'Universidade de Aveiro', src: '/logos/universidade-aveiro.svg', h: 30, m: 20 },
-    { name: 'FNAJ', src: '/logos/fnaj.svg', h: 40, m: 24 },
-    { name: 'Ecoxperience', src: '/logos/ecoxperience.svg', h: 22, m: 14 },
-    { name: 'Bombeiros Voluntários de Ílhavo', src: '/logos/bombeiros-ilhavo.svg', h: 48, m: 28 },
-    { name: 'Zaplyze', src: '/logos/zaplyze.svg', h: 22, m: 14 },
-    { name: 'Illiabum Clube', src: '/logos/illiabum.svg', h: 36, m: 22 },
-    { name: 'Câmara Municipal de Ílhavo', src: '/logos/camara-ilhavo.svg', h: 48, m: 28 },
+    { name: 'Liverpool FC', src: '/logos/liverpool.svg', h: 54, m: 46 },
+    { name: 'Universidade de Aveiro', src: '/logos/universidade-aveiro.svg', h: 30, m: 32 },
+    { name: 'FNAJ', src: '/logos/fnaj.svg', h: 40, m: 38 },
+    { name: 'Ecoxperience', src: '/logos/ecoxperience.svg', h: 22, m: 22 },
+    { name: 'Bombeiros Voluntários de Ílhavo', src: '/logos/bombeiros-ilhavo.svg', h: 48, m: 44 },
+    { name: 'Zaplyze', src: '/logos/zaplyze.svg', h: 22, m: 22 },
+    { name: 'Illiabum Clube', src: '/logos/illiabum.svg', h: 36, m: 34 },
+    { name: 'Câmara Municipal de Ílhavo', src: '/logos/camara-ilhavo.svg', h: 48, m: 44 },
   ],
 }
 
