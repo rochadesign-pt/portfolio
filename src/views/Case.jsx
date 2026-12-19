@@ -367,6 +367,8 @@ function CaseBody({ work, data }) {
   (one wide image), pair, row (four posters), phones (three phones on a panel, the middle one a
   video), pipeline. Videos are muted loops that only play in view; reduced motion shows the poster.
 */
+const SAFARI = typeof navigator !== 'undefined' && /^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)
+
 function LoopVideo({ src, webm, poster, label }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
@@ -383,13 +385,16 @@ function LoopVideo({ src, webm, poster, label }) {
       ([e]) => {
         if (!e.isIntersecting) return v.pause()
         const p = v.play()
-        if (p) p.then(() => setManual(false)).catch(() => setManual(true))
+        if (p) p.then(() => setManual(false)).catch(() => setManual(SAFARI ? 'img' : true))
       },
       { threshold: 0.25 }
     )
     io.observe(v)
     return () => io.disconnect()
   }, [reduce])
+  // Safari plays an MP4 inside <img> like a GIF (no sound, loops, ignores Low Power Mode), at video
+  // quality and size. Used only when it refused to autoplay the <video>.
+  if (manual === 'img') return <img src={src} alt={label} className="loop-img" />
   // MP4 (H.264) first: every browser plays it, Safari included; the WebM is the fallback.
   return (
     <video ref={ref} poster={poster} muted loop playsInline autoPlay={false} controls={manual} preload="metadata" aria-label={label}>
