@@ -371,16 +371,15 @@ const SAFARI = typeof navigator !== 'undefined' && /^((?!chrome|chromium|android
 
 function LoopVideo({ src, webm, poster, label }) {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
-  // When the phone refuses to autoplay (iPhone in Low Power Mode, Reduce Motion), show the controls
-  // instead of a still that looks broken.
+  // Case videos play like GIFs, also with Reduce Motion on (Tiago's call: they are the product, short
+  // and silent). If the phone still refuses (iPhone in Low Power Mode), Safari gets the MP4 as an
+  // animated image and other browsers get the controls, instead of a still that looks broken.
   const [manual, setManual] = useState(false)
   useEffect(() => {
     const v = ref.current
     if (!v) return
     v.muted = true // iOS only autoplays muted video, and React does not always set the attribute
     v.defaultMuted = true
-    if (reduce) return setManual(true)
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return v.pause()
@@ -391,7 +390,7 @@ function LoopVideo({ src, webm, poster, label }) {
     )
     io.observe(v)
     return () => io.disconnect()
-  }, [reduce])
+  }, [])
   // Safari plays an MP4 inside <img> like a GIF (no sound, loops, ignores Low Power Mode), at video
   // quality and size. Used only when it refused to autoplay the <video>.
   if (manual === 'img') return <img src={src} alt={label} className="loop-img" />
