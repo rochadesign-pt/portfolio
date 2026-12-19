@@ -54,7 +54,7 @@
       "statusCode": 301
     },
     {
-      "source": "/works/:slug",
+      "source": "/works/:slug([a-z0-9-]+)",
       "destination": "/work",
       "statusCode": 301
     },
