@@ -370,22 +370,33 @@ function CaseBody({ work, data }) {
 function LoopVideo({ src, webm, poster, label }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
+  // When the phone refuses to autoplay (iPhone in Low Power Mode, Reduce Motion), show the controls
+  // instead of a still that looks broken.
+  const [manual, setManual] = useState(false)
   useEffect(() => {
     const v = ref.current
-    if (!v || reduce) return
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.25 })
+    if (!v) return
+    v.muted = true // iOS only autoplays muted video, and React does not always set the attribute
+    v.defaultMuted = true
+    if (reduce) return setManual(true)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return v.pause()
+        const p = v.play()
+        if (p) p.then(() => setManual(false)).catch(() => setManual(true))
+      },
+      { threshold: 0.25 }
+    )
     io.observe(v)
     return () => io.disconnect()
   }, [reduce])
-  // With a WebM next to the MP4, the browser picks the first it can play (WebM is lighter).
-  if (webm)
-    return (
-      <video ref={ref} poster={poster} muted loop playsInline preload="none" aria-label={label}>
-        {!reduce && <source src={webm} type="video/webm" />}
-        {!reduce && <source src={src} type="video/mp4" />}
-      </video>
-    )
-  return <video ref={ref} src={reduce ? undefined : src} poster={poster} muted loop playsInline preload="none" aria-label={label} />
+  // MP4 (H.264) first: every browser plays it, Safari included; the WebM is the fallback.
+  return (
+    <video ref={ref} poster={poster} muted loop playsInline autoPlay={false} controls={manual} preload="metadata" aria-label={label}>
+      <source src={src} type="video/mp4" />
+      {webm && <source src={webm} type="video/webm" />}
+    </video>
+  )
 }
 
 function Media({ it, cls = '' }) {
