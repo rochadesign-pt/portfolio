@@ -18,6 +18,10 @@ import { Privacy, Archive, NotFound } from './views/Plain'
 import { resolvePage, pageMeta } from './lib/seo'
 import { CmsProvider, useCms } from './lib/cms'
 import { ui } from './data/site'
+import { captureAttribution } from './lib/attribution'
+
+// Note where this visit came from before the router changes the URL (see lib/attribution.js).
+captureAttribution()
 
 // Page transition, as on V2: enter 0.7 s [.16,1,.3,1] from 34px down; exit 0.4 s [.4,0,.2,1] 22px up.
 // A page reached through the card zoom skips its enter (the overlay is the entrance).

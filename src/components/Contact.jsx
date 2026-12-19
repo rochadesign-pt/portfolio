@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { attributionFields } from '../lib/attribution'
 import { AnimatePresence, motion } from 'framer-motion'
 import SignalField from './SignalField'
 import { Button, Eyebrow, Reveal, Tbc, raw, shown, ArrowRight, EASE, NoBreak } from './ui'
@@ -55,6 +56,8 @@ const T = {
   tooBig: { en: 'That file is over 4 MB. Try a smaller one.', pt: 'Esse ficheiro tem mais de 4 MB. Experimente um mais pequeno.' },
   error: { en: 'The message was not sent. Try again, or write to', pt: 'A mensagem não foi enviada. Tente outra vez ou escreva para' },
   captcha: { en: 'We could not confirm you are not a bot. Wait a moment and try again, or write to', pt: 'Não conseguimos confirmar que não é um robô. Espere um momento e tente outra vez, ou escreva para' },
+  links: { en: 'The message has too many links. Keep three at most and try again.', pt: 'A mensagem tem demasiados links. Deixe no máximo três e tente outra vez.' },
+  rate: { en: 'Too many tries in a short time. Wait a few minutes and try again, or write to', pt: 'Demasiadas tentativas seguidas. Espere uns minutos e tente outra vez, ou escreva para' },
   invalid: { en: 'Check the fields marked with * and try again.', pt: 'Confirme os campos marcados com * e tente outra vez.' },
   sentReal: { en: 'Thanks. Your message is with us and Tiago will reply soon.', pt: 'Obrigado. A mensagem chegou e o Tiago responde em breve.' },
   remove: { en: 'Remove file', pt: 'Remover ficheiro' },
@@ -62,8 +65,8 @@ const T = {
 
 const BUDGETS = ['< €5k', '€5–15k', '€15–40k', '€40k+'] // TODO confirm: budget bands are a placeholder
 
-// The form posts (multipart) to the Vercel function api/contact.js, which sends it through Resend.
-// VITE_FORM_ENDPOINT can point it elsewhere. If sending fails, the form says so and shows the email.
+// The form posts (multipart) to /api/contact (src/server/contact.js), which sends it through Resend.
+// NEXT_PUBLIC_FORM_ENDPOINT can point it elsewhere. If sending fails, the form says so and shows the email.
 const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT || '/api/contact'
 const MAX_FILE = 4 * 1024 * 1024
 
@@ -142,6 +145,11 @@ export default function Contact() {
   const [file, setFile] = useState(null)
   const fileRef = useRef(null)
   const captchaRef = useRef(null)
+  // Time trap: when the form appeared. A submit a few seconds later is a bot (checked on the server).
+  const openedAt = useRef(0)
+  useEffect(() => {
+    openedAt.current = Date.now()
+  }, [])
   const needs = [...services.map((s) => t(s.name)), 'Product sprint', t({ en: 'Not sure yet', pt: 'Ainda não sei' })]
 
   return (
@@ -203,6 +211,8 @@ export default function Contact() {
                   const data = new FormData(e.currentTarget)
                   data.set('language', lang)
                   data.set('page', window.location.href)
+                  data.set('elapsed', String(Date.now() - openedAt.current))
+                  for (const [k, v] of Object.entries(attributionFields())) data.set(k, v)
                   if (file && file.size <= MAX_FILE) data.set('file', file)
                   else data.delete('file')
                   setStatus('sending')
@@ -213,7 +223,13 @@ export default function Contact() {
                     if (!res.ok || !out?.ok) {
                       // A captcha token works once: get a fresh one for the next try.
                       if (captchaRef.current != null) window.turnstile?.reset(captchaRef.current)
-                      return setStatus(res.status === 422 ? 'invalid' : out?.error === 'captcha' ? 'captcha' : 'error')
+                      return setStatus(
+                        out?.error === 'too_many_links' ? 'links'
+                        : res.status === 422 ? 'invalid'
+                        : res.status === 429 ? 'rate'
+                        : out?.error === 'captcha' ? 'captcha'
+                        : 'error'
+                      )
                     }
                     setStatus('idle')
                     setSent(true)
@@ -235,13 +251,13 @@ export default function Contact() {
                         <label htmlFor="c-name" className="field-label">
                           {t(T.name)} <Req />
                         </label>
-                        <input id="c-name" name="name" autoComplete="name" required />
+                        <input id="c-name" name="name" autoComplete="name" maxLength={120} required />
                       </div>
                       <div className="field">
                         <label htmlFor="c-email" className="field-label">
                           {t(T.email)} <Req />
                         </label>
-                        <input id="c-email" name="email" type="email" autoComplete="email" required />
+                        <input id="c-email" name="email" type="email" autoComplete="email" maxLength={200} required />
                       </div>
                     </div>
                     <div className="field-row">
@@ -249,7 +265,7 @@ export default function Contact() {
                         <label htmlFor="c-company" className="field-label">
                           {t(T.company)} <span className="muted">({t(T.optional)})</span>
                         </label>
-                        <input id="c-company" name="company" autoComplete="organization" />
+                        <input id="c-company" name="company" autoComplete="organization" maxLength={160} />
                       </div>
                       <Select id="c-heard" label={t(T.heard)} placeholder={t(T.select)} options={t(T.heardOpts)} optional={t(T.optional)} />
                     </div>
@@ -263,7 +279,7 @@ export default function Contact() {
                         {t(T.msg)} <Req />
                       </label>
                       <div className="textarea-wrap">
-                        <textarea id="c-msg" name="message" rows={5} placeholder={t(T.msgPh)} required />
+                        <textarea id="c-msg" name="message" rows={5} maxLength={5000} placeholder={t(T.msgPh)} required />
                         <div className="attach">
                           <input
                             ref={fileRef}
@@ -321,7 +337,7 @@ export default function Contact() {
                       <label htmlFor="c-when" className="field-label">
                         {t(T.when)} <span className="muted">({t(T.optional)})</span>
                       </label>
-                      <input id="c-when" name="when" placeholder={t(T.whenPh)} />
+                      <input id="c-when" name="when" placeholder={t(T.whenPh)} maxLength={200} />
                     </div>
                   </fieldset>
                 </div>
@@ -350,6 +366,15 @@ export default function Contact() {
                     {t(T.captcha)}{' '}
                     <a className="link" href={`mailto:${raw(studio.email)}`}>{raw(studio.email)}</a>.
                   </p>
+                )}
+                {status === 'rate' && (
+                  <p className="form-error" role="alert">
+                    {t(T.rate)}{' '}
+                    <a className="link" href={`mailto:${raw(studio.email)}`}>{raw(studio.email)}</a>.
+                  </p>
+                )}
+                {status === 'links' && (
+                  <p className="form-error" role="alert">{t(T.links)}</p>
                 )}
                 {status === 'invalid' && (
                   <p className="form-error" role="alert">{t(T.invalid)}</p>

@@ -71,8 +71,9 @@ export function RouterProvider({ children, initialPath }) {
 
   // Keep the URL prefix in step with the language (switcher, saved preference).
   useEffect(() => {
-    const want = localize(pathRef.current, lang) + window.location.hash
-    if (window.location.pathname + window.location.hash !== want) history.replaceState({}, '', want)
+    // The query (UTM tags of a campaign link) stays on the URL.
+    const want = localize(pathRef.current, lang) + window.location.search + window.location.hash
+    if (window.location.pathname + window.location.search + window.location.hash !== want) history.replaceState({}, '', want)
   }, [lang])
 
   const href = useCallback((to) => localize(to, lang), [lang])
