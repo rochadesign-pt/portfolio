@@ -589,6 +589,8 @@ figure.shot { margin: 0; }
 .block-portrait .block-media { aspect-ratio: 4 / 5; }
 .block-tall .block-media { aspect-ratio: 9 / 16; max-height: 820px; }
 .block-square .block-media { aspect-ratio: 1; }
+.block-cinema .block-media { aspect-ratio: 16 / 9; }
+.block-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .block-media img, .block-media .dot-plate { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .block-note { max-width: 60ch; font-size: 15px; line-height: 1.5; }
 .block-heading { font-weight: 500; }

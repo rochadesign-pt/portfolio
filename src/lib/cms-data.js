@@ -63,6 +63,9 @@ const LOCAL_SHOTS = {
 // Extra local images (not in the Sanity gallery), each placed after a paragraph: `after: { ch, p }` is the chapter
 // key and the paragraph index (0-based). The text breaks into a new beat after that paragraph.
 const x = (src, heading, caption, after, width = 'full', aspect = 'wide') => ({ src, heading, caption, after, width, aspect })
+// A looping video in the same place: `base` is the path without extension; it needs base.mp4,
+// base.webm and base-poster.webp next to each other (exported from Zaplyze/motion-render/out/web).
+const xv = (base, heading, caption, after, width = 'full') => ({ video: `${base}.mp4`, webm: `${base}.webm`, poster: `${base}-poster.webp`, heading, caption, after, width, aspect: 'cinema' })
 const LOCAL_EXTRA = {
   // Captured from the live store (ecox.pt), December 2026.
   ecoxperience: [
@@ -108,6 +111,10 @@ const LOCAL_EXTRA = {
       { en: 'Words and colours', pt: 'Palavras e cores' },
       { en: 'Words to use and to avoid, logo versions, colours and hashtags for each client.', pt: 'Palavras a usar e a evitar, versões do logótipo, cores e hashtags de cada cliente.' },
       { ch: 'approach', p: 2 }, 'half', 'square'),
+    xv('/works/zaplyze/ai-key',
+      { en: 'Your own AI keys', pt: 'As suas chaves de IA' },
+      { en: 'Connecting an Anthropic or OpenAI key in settings: encrypted before it is stored, checked once with the provider, and AI Studio stops spending Zaplyze credits.', pt: 'Ligar uma chave da Anthropic ou da OpenAI nas definições: cifrada antes de ser guardada, verificada uma vez com o fornecedor, e o AI Studio deixa de gastar créditos do Zaplyze.' },
+      { ch: 'approach', p: 4 }),
     x('/works/zaplyze/ai-studio.webp',
       { en: 'AI Studio', pt: 'AI Studio' },
       { en: 'Images generated from the brand kit and the chosen references; the person picks what goes into the post.', pt: 'Imagens geradas a partir do brand kit e das referências escolhidas; é a pessoa que escolhe o que entra no post.' },

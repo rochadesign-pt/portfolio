@@ -367,7 +367,7 @@ function CaseBody({ work, data }) {
   (one wide image), pair, row (four posters), phones (three phones on a panel, the middle one a
   video), pipeline. Videos are muted loops that only play in view; reduced motion shows the poster.
 */
-function LoopVideo({ src, poster, label }) {
+function LoopVideo({ src, webm, poster, label }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
   useEffect(() => {
@@ -377,6 +377,14 @@ function LoopVideo({ src, poster, label }) {
     io.observe(v)
     return () => io.disconnect()
   }, [reduce])
+  // With a WebM next to the MP4, the browser picks the first it can play (WebM is lighter).
+  if (webm)
+    return (
+      <video ref={ref} poster={poster} muted loop playsInline preload="none" aria-label={label}>
+        {!reduce && <source src={webm} type="video/webm" />}
+        {!reduce && <source src={src} type="video/mp4" />}
+      </video>
+    )
   return <video ref={ref} src={reduce ? undefined : src} poster={poster} muted loop playsInline preload="none" aria-label={label} />
 }
 
@@ -512,7 +520,7 @@ function Block({ b }) {
   return (
     <figure className={`block block-${b.width} block-${b.aspect}`}>
       <div className="block-media">
-        {b.src ? <img src={b.src} srcSet={b.srcSet} sizes={b.width === 'half' ? '(max-width: 860px) 100vw, 40vw' : '(max-width: 860px) 100vw, 80vw'} alt={b.heading ? t(b.heading) : ''} loading="lazy" decoding="async" /> : <DotPlate seed={b.key?.length || 5} label={t(ui.imageSoon)} />}
+        {b.video ? <LoopVideo src={b.video} webm={b.webm} poster={b.poster} label={b.heading ? t(b.heading) : ''} /> : b.src ? <img src={b.src} srcSet={b.srcSet} sizes={b.width === 'half' ? '(max-width: 860px) 100vw, 40vw' : '(max-width: 860px) 100vw, 80vw'} alt={b.heading ? t(b.heading) : ''} loading="lazy" decoding="async" /> : <DotPlate seed={b.key?.length || 5} label={t(ui.imageSoon)} />}
       </div>
       {note}
     </figure>
@@ -565,7 +573,7 @@ function CmsBody({ data }) {
     })
   )
   const beatOf = (ci, pi) => beats.findLastIndex((b) => b.ci === ci && b.from <= pi)
-  const media = data.blocks.filter((b) => b.kind === 'palette' || b.src)
+  const media = data.blocks.filter((b) => b.kind === 'palette' || b.src || b.video)
   const loose = media.filter((b) => !b.after)
   // Placed images go after their paragraph. The rest go to the paragraph their heading talks about (matched on
   // the English text, so it holds in every language); images with no match are spread evenly from the second beat on.
