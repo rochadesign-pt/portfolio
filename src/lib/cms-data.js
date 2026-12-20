@@ -158,7 +158,7 @@ const LOCAL_EXTRA = {
 const LOCAL_COVERS = {
   ecoxperience: '/works/ecoxperience/capa3',
   nevo: '/works/nevo/capa2',
-  zaplyze: '/works/zaplyze/capa4', // V2 (Dec 2026): the whole app, sidebar shell included, on orange
+  zaplyze: '/works/zaplyze/capa5', // V2 (Dec 2026): the whole app, sidebar shell included, on orange
 }
 
 export function mapProject(p) {
