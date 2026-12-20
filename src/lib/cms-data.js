@@ -65,7 +65,7 @@ const LOCAL_SHOTS = {
 const x = (src, heading, caption, after, width = 'full', aspect = 'wide') => ({ src, heading, caption, after, width, aspect })
 // A looping video in the same place: `base` is the path without extension; it needs base.mp4,
 // base.webm and base-poster.webp next to each other (exported from Zaplyze/motion-render/out/web).
-const xv = (base, heading, caption, after, width = 'full') => ({ video: `${base}.mp4`, webm: `${base}.webm`, poster: `${base}-poster.webp`, heading, caption, after, width, aspect: 'cinema' })
+const xv = (base, heading, caption, after, width = 'full', aspect = 'cinema') => ({ video: `${base}.mp4`, webm: `${base}.webm`, poster: `${base}-poster.webp`, heading, caption, after, width, aspect })
 const LOCAL_EXTRA = {
   // Captured from the live store (ecox.pt), December 2026.
   ecoxperience: [
@@ -111,6 +111,15 @@ const LOCAL_EXTRA = {
       { en: 'Words and colours', pt: 'Palavras e cores' },
       { en: 'Words to use and to avoid, logo versions, colours and hashtags for each client.', pt: 'Palavras a usar e a evitar, versões do logótipo, cores e hashtags de cada cliente.' },
       { ch: 'approach', p: 2 }, 'half', 'square'),
+    // 3:2 motion pieces (motion-render/out/web/3x2), in pairs. Demo data: a made-up coffee brand.
+    xv('/works/zaplyze/v-plan',
+      { en: 'Plan with the team', pt: 'Planear com a equipa' },
+      { en: 'Posts move across the week, approvals and review rounds sit next to them, and you see who is working on what.', pt: 'Os posts mudam de dia na semana, as aprovações e as rondas de revisão ficam ao lado, e vê-se quem está a trabalhar em quê.' },
+      { ch: 'approach', p: 3 }, 'half', 'photo'),
+    xv('/works/zaplyze/v-ai-brand',
+      { en: 'AI in the brand’s voice', pt: 'IA na voz da marca' },
+      { en: 'Captions written in the voice set for each brand, with the paid boost checked against the plan.', pt: 'Legendas escritas na voz definida para cada marca, com o impulso pago comparado com o plano.' },
+      { ch: 'approach', p: 3 }, 'half', 'photo'),
     xv('/works/zaplyze/ai-key',
       { en: 'Your own AI keys', pt: 'As suas chaves de IA' },
       { en: 'Connecting an Anthropic or OpenAI key in settings: encrypted before it is stored, checked once with the provider, and AI Studio stops spending Zaplyze credits.', pt: 'Ligar uma chave da Anthropic ou da OpenAI nas definições: cifrada antes de ser guardada, verificada uma vez com o fornecedor, e o AI Studio deixa de gastar créditos do Zaplyze.' },
@@ -119,6 +128,14 @@ const LOCAL_EXTRA = {
       { en: 'AI Studio', pt: 'AI Studio' },
       { en: 'Images generated from the brand kit and the chosen references; the person picks what goes into the post.', pt: 'Imagens geradas a partir do brand kit e das referências escolhidas; é a pessoa que escolhe o que entra no post.' },
       { ch: 'approach', p: 4 }),
+    xv('/works/zaplyze/v-ship',
+      { en: 'Going out, live', pt: 'A sair, em direto' },
+      { en: 'The day’s queue as it publishes, and the team’s activity as it happens.', pt: 'A fila do dia à medida que publica, e a atividade da equipa no momento.' },
+      { ch: 'outcome', p: 0 }, 'half', 'photo'),
+    xv('/works/zaplyze/v-go-live',
+      { en: 'Reach and auto-publish', pt: 'Alcance e publicação automática' },
+      { en: 'Reach across channels, approved posts going out on their own, and final art arriving from the designer.', pt: 'O alcance por canal, os posts aprovados a sair sozinhos e a arte final a chegar do designer.' },
+      { ch: 'outcome', p: 0 }, 'half', 'photo'),
     x('/works/zaplyze/sistema.webp',
       { en: 'Every screen, one system', pt: 'Todos os ecrãs, um sistema' },
       { en: 'Dashboard, composer, calendar, AI Studio, brand kit and client portfolio, in dark and light.', pt: 'Dashboard, composer, calendário, AI Studio, brand kit e portfólio de clientes, em escuro e em claro.' },
