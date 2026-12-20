@@ -46,11 +46,11 @@ const LOCAL_SHOTS = {
   },
   // From the Zaplyze Figma file (v4 screens and components).
   zaplyze: {
-    'The composer, the heart of the app': '/works/zaplyze/z2-composer.webp',
-    'The week at a glance': '/works/zaplyze/z2-semana.webp',
-    'Each client, its own world': '/works/zaplyze/z2-clientes.webp',
-    'AI that suggests, not decides': '/works/zaplyze/z2-ia.webp',
-    'Two themes, one system': '/works/zaplyze/z2-temas.webp',
+    'The composer, the heart of the app': '/works/zaplyze/z2-composer-r.webp',
+    'The week at a glance': '/works/zaplyze/z2-semana-r.webp',
+    'Each client, its own world': '/works/zaplyze/z2-clientes-r.webp',
+    'AI that suggests, not decides': '/works/zaplyze/z2-ia-r.webp',
+    'Two themes, one system': '/works/zaplyze/z2-temas-r.webp',
   },
   // From the Nevo boards (landing, bento, app screens).
   nevo: {
@@ -97,27 +97,27 @@ const LOCAL_EXTRA = {
   ],
   zaplyze: [
     // Screens from the V2 Figma (Zaplyze page, Dec 2026), composed in the case style. Demo brand: Olive & Ember.
-    x('/works/zaplyze/z2-home.webp',
+    x('/works/zaplyze/z2-home-r.webp',
       { en: 'Density, made legible', pt: 'Densidade legível' },
       { en: 'Home: the month’s content plan, what goes out in the next ten working days, what waits for approval and reach, on one screen.', pt: 'A página inicial: o plano de conteúdos do mês, o que sai nos próximos dez dias úteis, o que espera aprovação e o alcance, num só ecrã.' },
       { ch: 'challenge', p: 0 }),
-    x('/works/zaplyze/z2-por-feed-zoom.webp',
-      { en: 'The week, feed by feed', pt: 'A semana, feed a feed' },
-      { en: 'Each account’s posts for the week, the paid spend and approval in one click.', pt: 'Os posts da semana em cada conta, o investimento pago e a aprovação num clique.' },
+    x('/works/zaplyze/z2-semana-pontos.webp',
+      { en: 'The week in dots', pt: 'A semana em pontos' },
+      { en: 'Every post of the week is a dot: what is scheduled and what still waits for the client’s approval.', pt: 'Cada post da semana é um ponto: o que está agendado e o que ainda espera pela aprovação do cliente.' },
       { ch: 'approach', p: 1 }, 'half', 'square'),
-    x('/works/zaplyze/z2-agendar-painel.webp',
+    x('/works/zaplyze/z2-agendar-painel-r.webp',
       { en: 'When it goes out', pt: 'Quando sai' },
       { en: 'Scheduling shows busy days and crowded weeks before you pick the dates, and who approves.', pt: 'O agendamento mostra os dias cheios e as semanas apertadas antes de escolher as datas, e quem aprova.' },
       { ch: 'approach', p: 1 }, 'half', 'square'),
-    x('/works/zaplyze/z2-brand-kit.webp',
+    x('/works/zaplyze/z2-brand-kit-r.webp',
       { en: 'The brand kit', pt: 'O brand kit' },
       { en: 'Voice, look and hashtags for each client, with the rules AI Studio follows in every caption.', pt: 'Voz, imagem e hashtags de cada cliente, com as regras que o AI Studio segue em cada legenda.' },
       { ch: 'approach', p: 2 }),
-    x('/works/zaplyze/z2-voz.webp',
+    x('/works/zaplyze/z2-voz-r.webp',
       { en: 'Voice as rules', pt: 'A voz como regras' },
       { en: 'Tone, call to action, rhythm, what to avoid and local words, written as rules the team can edit.', pt: 'Tom, chamada à ação, ritmo, o que evitar e palavras locais, escritos como regras que a equipa pode editar.' },
       { ch: 'approach', p: 2 }, 'half', 'square'),
-    x('/works/zaplyze/z2-portal.webp',
+    x('/works/zaplyze/z2-portal-r.webp',
       { en: 'The client’s side', pt: 'O lado do cliente' },
       { en: 'The client portal shows the approver only what needs them, and the plan for launch day.', pt: 'O portal do cliente mostra a quem aprova só o que precisa dele, e o plano do dia de lançamento.' },
       { ch: 'approach', p: 2 }, 'half', 'square'),
@@ -142,13 +142,13 @@ const LOCAL_EXTRA = {
       { en: 'Reach and auto-publish', pt: 'Alcance e publicação automática' },
       { en: 'Reach across channels, approved posts going out on their own, and final art arriving from the designer.', pt: 'O alcance por canal, os posts aprovados a sair sozinhos e a arte final a chegar do designer.' },
       { ch: 'outcome', p: 0 }, 'half', 'photo'),
-    x('/works/zaplyze/z2-sistema.webp',
+    x('/works/zaplyze/z2-sistema-r.webp',
       { en: 'Every screen, one system', pt: 'Todos os ecrãs, um sistema' },
       { en: 'Home, composer, calendar, AI Studio, brand kit, brands and the client portal, in dark and light.', pt: 'Página inicial, composer, calendário, AI Studio, brand kit, marcas e portal do cliente, em escuro e em claro.' },
       { ch: 'outcome', p: 0 }),
-    x('/works/zaplyze/ecras-mobile-2.webp',
+    x('/works/zaplyze/z2-telemoveis.webp',
       { en: 'On mobile too', pt: 'Também no telemóvel' },
-      { en: 'The day’s posts, approving on the go and notifications that say what needs attention.', pt: 'Os posts do dia, aprovar em movimento e notificações que dizem o que precisa de atenção.' },
+      { en: 'The day at a glance, approving a post on the go and the week by day, on the phone.', pt: 'O dia num relance, aprovar um post em movimento e a semana dia a dia, no telemóvel.' },
       { ch: 'outcome', p: 1 }),
   ],
 }
@@ -158,7 +158,7 @@ const LOCAL_EXTRA = {
 const LOCAL_COVERS = {
   ecoxperience: '/works/ecoxperience/capa3',
   nevo: '/works/nevo/capa2',
-  zaplyze: '/works/zaplyze/capa2',
+  zaplyze: '/works/zaplyze/capa3', // V2 (Dec 2026): Home on the web + Today on the phone
 }
 
 export function mapProject(p) {
