@@ -1095,3 +1095,6 @@ figure.shot { margin: 0; }
   .statement-text { line-height: 1.14; letter-spacing: -0.02em; }
   .display-xl, .display, .h1 { line-height: 1.04; }
 }
+
+/* Case intro flows straight into the first beat (the 3-column summary is gone), so no double gap. */
+.case-intro { padding-bottom: 0; }

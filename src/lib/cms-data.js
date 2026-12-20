@@ -69,6 +69,19 @@ const LOCAL_CAPTIONS = {
   },
 }
 
+// Where Sanity gallery blocks go (keyed by English heading): after paragraph `p` of chapter `ch`, like LOCAL_EXTRA.
+// Rhythm rule (Tiago, Dec 2026): text > image > text > image > image… one or two image rows per text beat, never more.
+const LOCAL_PLACE = {
+  zaplyze: {
+    'The identity': { ch: 'approach', p: 0 },
+    'Two themes, one system': { ch: 'approach', p: 0 },
+    'The composer, the heart of the app': { ch: 'approach', p: 1 },
+    'The week at a glance': { ch: 'approach', p: 3 },
+    'AI that suggests, not decides': { ch: 'approach', p: 4 },
+    'Each client, its own world': { ch: 'outcome', p: 0 },
+  },
+}
+
 // Extra local images (not in the Sanity gallery), each placed after a paragraph: `after: { ch, p }` is the chapter
 // key and the paragraph index (0-based). The text breaks into a new beat after that paragraph.
 const x = (src, heading, caption, after, width = 'full', aspect = 'wide') => ({ src, heading, caption, after, width, aspect })
@@ -100,7 +113,7 @@ const LOCAL_EXTRA = {
     x('/works/zaplyze/z2-home-r.webp',
       { en: 'Density, made legible', pt: 'Densidade legível' },
       { en: 'Home: the month’s content plan, what goes out in the next ten working days, what waits for approval and reach, on one screen.', pt: 'A página inicial: o plano de conteúdos do mês, o que sai nos próximos dez dias úteis, o que espera aprovação e o alcance, num só ecrã.' },
-      { ch: 'challenge', p: 0 }),
+      { ch: 'challenge', p: 1 }),
     x('/works/zaplyze/z2-semana-pontos.webp',
       { en: 'The week in dots', pt: 'A semana em pontos' },
       { en: 'Every post of the week is a dot: what is scheduled and what still waits for the client’s approval.', pt: 'Cada post da semana é um ponto: o que está agendado e o que ainda espera pela aprovação do cliente.' },
@@ -145,7 +158,7 @@ const LOCAL_EXTRA = {
     x('/works/zaplyze/z2-sistema-r.webp',
       { en: 'Every screen, one system', pt: 'Todos os ecrãs, um sistema' },
       { en: 'Home, composer, calendar, AI Studio, brand kit, brands and the client portal, in dark and light.', pt: 'Página inicial, composer, calendário, AI Studio, brand kit, marcas e portal do cliente, em escuro e em claro.' },
-      { ch: 'outcome', p: 0 }),
+      { ch: 'challenge', p: 2 }),
     x('/works/zaplyze/z2-telemoveis.webp',
       { en: 'On mobile too', pt: 'Também no telemóvel' },
       { en: 'The day at a glance, approving a post on the go and the week by day, on the phone.', pt: 'O dia num relance, aprovar um post em movimento e a semana dia a dia, no telemóvel.' },
@@ -199,7 +212,7 @@ export function mapProject(p) {
           ].filter((c) => c.paras && c.paras.en.length),
           blocks: (p.gallery || []).map((g) =>
             g._type === 'paletteBlock'
-              ? { kind: 'palette', key: g._key, heading: loc(g.heading), caption: loc(g.caption), swatches: (g.swatches || []).filter((s) => s?.hex) }
+              ? { kind: 'palette', key: g._key, heading: loc(g.heading), caption: loc(g.caption), swatches: (g.swatches || []).filter((s) => s?.hex), after: LOCAL_PLACE[p.slug]?.[g.heading?.en] }
               : {
                   kind: 'image',
                   key: g._key,
@@ -209,6 +222,7 @@ export function mapProject(p) {
                   aspect: (!g.img && LOCAL_SHOTS[p.slug]?.[g.heading?.en] && 'wide') || g.aspect || 'wide',
                   heading: loc(g.heading),
                   caption: (!g.img && LOCAL_CAPTIONS[p.slug]?.[g.heading?.en]) || loc(g.caption),
+                  after: LOCAL_PLACE[p.slug]?.[g.heading?.en],
                 }
           ).concat((LOCAL_EXTRA[p.slug] || []).map((e, i) => ({ kind: 'image', key: `local-${i}`, srcSet: undefined, ...e }))),
           quote: p.quote?.text ? { text: loc(p.quote.text), author: p.quote.author, role: loc(p.quote.role) } : null,

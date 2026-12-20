@@ -27,7 +27,7 @@ export default function Case({ slug }) {
     <div className="case">
       <CaseHero work={work} />
       <CaseIntro work={work} data={cms || local} />
-      {caseSummaries[slug] && <CaseSummary s={caseSummaries[slug]} />}
+      {SHOW_SUMMARY && caseSummaries[slug] && <CaseSummary s={caseSummaries[slug]} />}
       {cms ? <CmsBody data={cms} /> : local?.showcase ? <Showcase data={local} /> : local ? <CaseBody work={work} data={local} /> : <CaseSoon />}
       <section className="section next" aria-labelledby="next-title">
         <div className="container">
@@ -156,7 +156,9 @@ function CaseIntro({ work, data }) {
   )
 }
 
-/* Three lines for people who skim: problem, what we did, result. */
+/* Three lines for people who skim: problem, what we did, result.
+   Off (Tiago, Dec 2026): it repeated the text and spread the case thin. Set to true to bring it back. */
+const SHOW_SUMMARY = false
 const SUMMARY = [
   ['problem', { en: 'The problem', pt: 'O problema' }],
   ['did', { en: 'What we did', pt: 'O que fizemos' }],
