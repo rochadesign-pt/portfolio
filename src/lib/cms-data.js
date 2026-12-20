@@ -47,7 +47,7 @@ const LOCAL_SHOTS = {
   // From the Zaplyze Figma file (v4 screens and components).
   zaplyze: {
     'The composer, the heart of the app': '/works/zaplyze/z2-composer-r.webp',
-    'The week at a glance': '/works/zaplyze/z2-semana-r.webp',
+    'The week at a glance': '/works/zaplyze/z2-semana-v3.webp',
     'Each client, its own world': '/works/zaplyze/z2-clientes-r.webp',
     'AI that suggests, not decides': '/works/zaplyze/z2-ia-r.webp',
     'Two themes, one system': '/works/zaplyze/z2-temas-r.webp',
@@ -158,7 +158,7 @@ const LOCAL_EXTRA = {
 const LOCAL_COVERS = {
   ecoxperience: '/works/ecoxperience/capa3',
   nevo: '/works/nevo/capa2',
-  zaplyze: '/works/zaplyze/capa3', // V2 (Dec 2026): Home on the web + Today on the phone
+  zaplyze: '/works/zaplyze/capa4', // V2 (Dec 2026): the whole app, sidebar shell included, on orange
 }
 
 export function mapProject(p) {
