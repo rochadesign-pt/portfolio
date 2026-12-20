@@ -73,8 +73,9 @@ const LOCAL_CAPTIONS = {
 // Rhythm rule (Tiago, Dec 2026): text > image > text > image > image… one or two image rows per text beat, never more.
 const LOCAL_PLACE = {
   zaplyze: {
-    'The identity': { ch: 'approach', p: 0 },
-    'Two themes, one system': { ch: 'approach', p: 0 },
+    // Replaced by the palette video and the upright two-themes image (LOCAL_EXTRA); false hides the Sanity block.
+    'The identity': false,
+    'Two themes, one system': false,
     'The composer, the heart of the app': { ch: 'approach', p: 1 },
     'The week at a glance': { ch: 'approach', p: 3 },
     'AI that suggests, not decides': { ch: 'approach', p: 4 },
@@ -114,6 +115,15 @@ const LOCAL_EXTRA = {
       { en: 'Density, made legible', pt: 'Densidade legível' },
       { en: 'Home: the month’s content plan, what goes out in the next ten working days, what waits for approval and reach, on one screen.', pt: 'A página inicial: o plano de conteúdos do mês, o que sai nos próximos dez dias úteis, o que espera aprovação e o alcance, num só ecrã.' },
       { ch: 'challenge', p: 1 }),
+    // Brand palette as a 2:3 motion piece (motion-render/out/web/c01-palette), next to the same card in both themes.
+    xv('/works/zaplyze/v-paleta',
+      { en: 'The palette', pt: 'A paleta' },
+      { en: 'Six colours, from White to Night: Zaplyze Orange for actions, Ember as the accent on dark, Peach for highlights.', pt: 'Seis cores, do branco ao Night: o laranja Zaplyze para as ações, o Ember como destaque no escuro, o Peach para os realces.' },
+      { ch: 'approach', p: 0 }, 'half', 'upright'),
+    x('/works/zaplyze/z2-temas-alto.webp',
+      { en: 'Two themes, one system', pt: 'Dois temas, um sistema' },
+      { en: 'The same card in light and in dark: the colours change, the structure stays.', pt: 'O mesmo cartão em claro e em escuro: as cores mudam, a estrutura fica.' },
+      { ch: 'approach', p: 0 }, 'half', 'upright'),
     x('/works/zaplyze/z2-semana-pontos.webp',
       { en: 'The week in dots', pt: 'A semana em pontos' },
       { en: 'Every post of the week is a dot: what is scheduled and what still waits for the client’s approval.', pt: 'Cada post da semana é um ponto: o que está agendado e o que ainda espera pela aprovação do cliente.' },
@@ -224,7 +234,7 @@ export function mapProject(p) {
                   caption: (!g.img && LOCAL_CAPTIONS[p.slug]?.[g.heading?.en]) || loc(g.caption),
                   after: LOCAL_PLACE[p.slug]?.[g.heading?.en],
                 }
-          ).concat((LOCAL_EXTRA[p.slug] || []).map((e, i) => ({ kind: 'image', key: `local-${i}`, srcSet: undefined, ...e }))),
+          ).filter((b) => LOCAL_PLACE[p.slug]?.[b.heading?.en] !== false).concat((LOCAL_EXTRA[p.slug] || []).map((e, i) => ({ kind: 'image', key: `local-${i}`, srcSet: undefined, ...e }))),
           quote: p.quote?.text ? { text: loc(p.quote.text), author: p.quote.author, role: loc(p.quote.role) } : null,
         },
   }
