@@ -68,7 +68,7 @@ function Hero() {
               <span className="word-mask">
                 <motion.span
                   className="word"
-                  initial={first ? false : { y: reduce ? 0 : '105%', opacity: reduce ? 0 : 1 }}
+                  initial={first ? false : { y: reduce ? 0 : '125%', opacity: reduce ? 0 : 1 }}
                   style={first ? { '--i': i } : undefined}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 1, ease: EASE, delay: 0.35 + i * 0.07 }}

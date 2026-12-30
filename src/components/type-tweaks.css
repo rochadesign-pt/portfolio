@@ -1,0 +1,20 @@
+@font-face { font-family: "Rocha RDS Mix"; src: url("/fonts/RochaRDSMix-Medium.woff2") format("woff2"); font-weight: 500 900; font-style: normal; font-display: swap; }
+html[data-titles="sans"] { --font-display: "Rocha RDS Sans", Arial, sans-serif; }
+html[data-text="mix"] body { letter-spacing: 0.01em; }
+html[data-text="mix"] { --font-sans: "Rocha RDS Mix", Arial, sans-serif; }
+/* Sans has no serifs closing the gaps, so its headlines sit a little tighter. */
+html[data-titles="sans"] :is(.display-xl, .display, .h1, .h2, .statement-text, .menu-links a, .step-name, .disc-name, .offer-name, .pick-title, .pick-big, .proof-value, .sc-body.sc-open) { letter-spacing: -0.032em; }
+html[data-titles="sans"] .svc-name { letter-spacing: -0.045em; }
+
+.tweaks, .tweaks-open { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 90; border: 1px solid #3a3a3a; background: #101010; color: #f7f6f3; font: 500 13px/1 system-ui, sans-serif; letter-spacing: 0; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+.tweaks { display: grid; gap: 8px; width: 224px; padding: 12px; border-radius: 14px; }
+.tweaks header, .tweaks-row { display: flex; align-items: center; justify-content: space-between; }
+.tweaks header { color: #a5a4a0; }
+.tweaks button, .tweaks-open { font: inherit; cursor: pointer; }
+.tweaks-close { width: 32px; height: 32px; margin: -8px -8px -8px 0; border: 0; border-radius: 8px; background: none; color: inherit; }
+.tweaks .tweaks-close { font-size: 18px; }
+.tweaks-seg { display: flex; padding: 3px; border-radius: 9px; background: #232323; }
+.tweaks-seg button { min-width: 56px; height: 34px; border: 0; border-radius: 7px; background: none; color: #c9c8c4; }
+.tweaks-seg button[aria-pressed="true"] { background: #f7f6f3; color: #101010; }
+.tweaks-open { width: 44px; height: 44px; border-radius: 12px; }
+.tweaks :focus-visible, .tweaks-open:focus-visible { outline: 2px solid #35c5f0; outline-offset: 2px; }

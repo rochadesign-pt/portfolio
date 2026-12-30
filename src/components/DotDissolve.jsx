@@ -3,7 +3,7 @@ import { motifPalette } from '../lib/theme'
 
 /*
   A word drawn in dots that comes apart and settles back, on a slow loop (404 page).
-  The word is rendered in Mona Sans to an offscreen canvas and sampled on a grid; each dot
+  The word is rendered in Rocha RDS Mix to an offscreen canvas and sampled on a grid; each dot
   drifts out along its own noise path and returns. The pointer pushes dots away.
   Reduced motion: drawn once, settled.
 */
@@ -30,7 +30,7 @@ export default function DotDissolve({ text = '404', className = '' }) {
       const o = off.getContext('2d')
       o.fillStyle = '#fff'
       o.textAlign = 'center'; o.textBaseline = 'middle'
-      o.font = `300 ${Math.min(H * 0.9, W * 0.42)}px "Mona Sans", sans-serif`
+      o.font = `300 ${Math.min(H * 0.9, W * 0.42)}px "Rocha RDS Mix", sans-serif`
       o.fillText(text, W / 2, H / 2)
       const data = o.getImageData(0, 0, W, H).data
       const cell = Math.max(4, Math.round(W / 170))
@@ -78,7 +78,7 @@ export default function DotDissolve({ text = '404', className = '' }) {
     window.addEventListener('pointermove', onMove, { passive: true })
     const onTheme = () => (C = motifPalette())
     window.addEventListener('rocha:theme', onTheme)
-    document.fonts?.load('300 200px "Mona Sans"').then(() => { build(); frame(performance.now()) })
+    document.fonts?.load('300 200px "Rocha RDS Mix"').then(() => { build(); frame(performance.now()) })
     build(); frame(performance.now())
     return () => {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()

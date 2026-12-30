@@ -380,7 +380,7 @@ export default function SignalField({ layout = 'hero', art = 'hands', intro = 'f
 
     size()
     frame(performance.now())
-    document.fonts?.load('600 40px "Mona Sans"').then(() => { size(); if (reduce || !visible) frame(performance.now()) })
+    document.fonts?.load('400 40px "Rocha RDS Sans"').then(() => { size(); if (reduce || !visible) frame(performance.now()) })
 
     return () => {
       cancelAnimationFrame(raf)

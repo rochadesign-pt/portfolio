@@ -1,3 +1,8 @@
+/* Client documents stay on Mona Sans for now; the site moved to Rocha RDS (site.css). */
+@font-face { font-family: "Mona Sans"; src: url("/fonts/MonaSansVF.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+html:root { --font-sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; --font-display: var(--font-sans); font-feature-settings: "ss05" 1; }
+html:root body { letter-spacing: 0; }
+
 /* Rocha studio deck. 1920×1080 stage; px sizes on purpose (the stage is scaled as a whole). */
 
 html, body { margin: 0; background: #000; }
