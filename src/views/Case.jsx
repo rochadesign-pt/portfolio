@@ -11,6 +11,7 @@ import DotPlate from '../components/DotPlate'
 import { useLang } from '../lib/i18n'
 import { Eyebrow, Tag, Tbc, shown, Reveal, Button, ArrowRight } from '../components/ui'
 import WorkCard from '../components/WorkCard'
+import { WorkLoopButton } from '../components/WorkLoop'
 import Contact from '../components/Contact'
 
 export default function Case({ slug }) {
@@ -25,7 +26,7 @@ export default function Case({ slug }) {
 
   return (
     <div className="case">
-      <CaseHero work={work} />
+      {work.film ? <CaseFilm work={work} /> : <CaseHero work={work} />}
       <CaseIntro work={work} data={cms || local} />
       {SHOW_SUMMARY && caseSummaries[slug] && <CaseSummary s={caseSummaries[slug]} />}
       {cms ? <CmsBody data={cms} /> : local?.showcase ? <Showcase data={local} /> : local ? <CaseBody work={work} data={local} /> : <CaseSoon />}
@@ -95,6 +96,37 @@ function CaseHero({ work }) {
         <p className="h2 case-result" data-hero>
           {t(work.result)}
         </p>
+      </div>
+    </section>
+  )
+}
+
+/* Opening film, whole and with nothing over it; the title comes right below and shows on the first screen. */
+function CaseFilm({ work }) {
+  const { t } = useLang()
+  const [stopped, setStopped] = useState(false)
+  const [cut, setCut] = useState(null) // known in the browser only, so a single file is downloaded
+  useEffect(() => setCut(window.matchMedia('(max-width: 640px)').matches ? 'alto' : 'largo'), [])
+  return (
+    <section className="case-film" aria-labelledby="case-title">
+      <div className="container">
+        <div className="case-film-frame" style={{ '--film': work.filmColor }}>
+          {cut && <LoopVideo src={`${work.film}-${cut}.mp4`} poster={`${work.film}-${cut}-poster.webp`} label={t({ en: `${work.name}: the project on film`, pt: `${work.name}: o projeto em vídeo` })} stopped={stopped} />}
+          <WorkLoopButton stopped={stopped} toggle={() => setStopped((s) => !s)} name={work.name} />
+        </div>
+        <div className="case-hero-intro case-film-title">
+          <div data-hero>
+            <Eyebrow>
+              {t(ui.caseStudy)} · {work.year}
+            </Eyebrow>
+          </div>
+          <h1 id="case-title" className="display case-title" data-hero>
+            {work.name}.
+          </h1>
+          <p className="h2 case-result" data-hero>
+            {t(work.result)}
+          </p>
+        </div>
       </div>
     </section>
   )
@@ -379,7 +411,7 @@ function CaseBody({ work, data }) {
 */
 const SAFARI = typeof navigator !== 'undefined' && /^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)
 
-function LoopVideo({ src, webm, poster, label }) {
+function LoopVideo({ src, webm, poster, label, stopped = false }) {
   const ref = useRef(null)
   // Case videos play like GIFs, also with Reduce Motion on (Tiago's call: they are the product, short
   // and silent). If the phone still refuses (iPhone in Low Power Mode), Safari gets the MP4 as an
@@ -390,6 +422,7 @@ function LoopVideo({ src, webm, poster, label }) {
     if (!v) return
     v.muted = true // iOS only autoplays muted video, and React does not always set the attribute
     v.defaultMuted = true
+    if (stopped) return v.pause()
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return v.pause()
@@ -400,7 +433,7 @@ function LoopVideo({ src, webm, poster, label }) {
     )
     io.observe(v)
     return () => io.disconnect()
-  }, [])
+  }, [stopped])
   // Safari plays an MP4 inside <img> like a GIF (no sound, loops, ignores Low Power Mode), at video
   // quality and size. Used only when it refused to autoplay the <video>.
   if (manual === 'img') return <img src={src} alt={label} className="loop-img" />

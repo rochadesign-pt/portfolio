@@ -116,12 +116,13 @@ export const loops = {
   illiabum: '/works/illiabum/loop-02',
   zaplyze: '/works/zaplyze/loop-01',
   ecoxperience: '/works/ecoxperience/loop-04',
+  autocarro: '/works/autocarro/filme-01',
 }
 // These also have a square version, `<loop>-alto.mp4`, for the narrow cards on the home page.
-export const squareLoops = ['zaplyze']
+export const squareLoops = ['zaplyze', 'autocarro']
 
 // Home work grid: client work only, in this order. Concepts stay on /work.
-export const featured = ['illiabum', 'zaplyze', 'ecoxperience', 'materia', 'tablo']
+export const featured = ['illiabum', 'zaplyze', 'ecoxperience', 'autocarro', 'tablo']
 
 // Services on the home: everything in plain sight (caps are the ones in `services`, translated).
 export const capabilities = {
@@ -306,6 +307,7 @@ export const teasers = {
   ageing: { en: 'Health, explained calmly.', pt: 'Saúde, explicada com calma.' },
   'ricardo-frada': { en: 'Spine surgery in plain words.', pt: 'Cirurgia da coluna em palavras simples.' },
   illiabum: { en: 'Ílhavo, every week.', pt: 'Ílhavo, todas as semanas.' },
+  autocarro: { en: 'A 1988 bar with a look for today.', pt: 'Um bar de 1988 com uma imagem de hoje.' },
 }
 
 const venenu = {
@@ -339,6 +341,22 @@ export const works = [
     image: '/works/ecoxperience.webp',
     tags: ['E-commerce', 'Web', 'Automation'],
     year: '2023',
+  },
+  {
+    slug: 'autocarro',
+    name: 'Autocarro',
+    sector: { en: 'Bar and snack bar', pt: 'Bar e snack-bar' },
+    country: 'Portugal',
+    result: { en: 'A 1988 bar with a look for today.', pt: 'Um bar de 1988 com uma imagem de hoje.' },
+    // Cover and film built from Tiago's final menus, logo vectors and posts (Jan 2027)
+    image: '/works/autocarro/capa.webp',
+    thumb: '/works/autocarro/capa-1200.webp',
+    srcSet: '/works/autocarro/capa-1200.webp 1200w, /works/autocarro/capa.webp 2400w',
+    // Opens with a film instead of the cover: `-largo.mp4` (16:9) and `-alto.mp4` (4:5, phones)
+    film: '/works/autocarro/filme-01',
+    filmColor: '#D13531',
+    tags: ['Brand'],
+    year: '2026',
   },
   {
     slug: 'tablo',
@@ -640,6 +658,77 @@ export const cases = {
       lead: { en: 'An 83-year-old club does not need a new story.', pt: 'Um clube com 83 anos não precisa de uma história nova.' },
       text: { en: 'It needs to show up every week.', pt: 'Precisa de aparecer todas as semanas.' },
     },
+  },
+  // DRAFT copy (Jan 2027), awaiting Tiago. Only what the pieces show. The old bus drawing is how the bar used to be, not how it is now.
+  autocarro: {
+    client: 'Autocarro',
+    sector: { en: 'Bar and snack bar', pt: 'Bar e snack-bar' },
+    country: 'Portugal',
+    services: ['Brand', 'Menus', 'Social media', 'Print'],
+    showcase: true,
+    stage: '#D13531',
+    intro: {
+      en: 'A bar on Avenida da Universidade, in Aveiro, since 1988. The building has changed over the years. The name stayed, so we started there. The drawing that opens the film shows the bar as it used to be.',
+      pt: 'Um bar na Avenida da Universidade, em Aveiro, desde 1988. O espaço mudou ao longo dos anos. O nome ficou, e foi por aí que começámos. O desenho que abre o vídeo mostra o bar como era antes.',
+    },
+    beats: [
+      {
+        eyebrow: { en: 'Logo', pt: 'Logótipo' },
+        title: { en: 'Same name. New letters.', pt: 'O mesmo nome. Outras letras.' },
+        body: {
+          en: 'We took the bar out of the two As and cut both Rs on the same slant. Four letters change and the word still reads at a glance, on a menu, a card or a takeaway sticker.',
+          pt: 'Tirámos a barra aos dois A e cortámos os dois R com a mesma inclinação. Mudam quatro letras e a palavra continua a ler-se de relance, num menu, num cartão ou num autocolante de takeaway.',
+        },
+        media: [{ kind: 'full', src: '/works/autocarro/marca.webp', ratio: '16/9', cap: { en: 'The Autocarro wordmark with its construction lines', pt: 'O logótipo Autocarro com as linhas de construção' } }],
+      },
+      {
+        eyebrow: { en: 'Menus', pt: 'Menus' },
+        title: { en: 'One menu for each moment.', pt: 'Um menu para cada momento.' },
+        body: {
+          en: 'The first versions put everything in a single menu. We split it by moment: food, drinks, coffee, match days and events. Food, drinks and coffee also come in English.',
+          pt: 'As primeiras versões juntavam tudo num só menu. Dividimos por momentos: comer, beber, cafetaria, estádio e eventos. Comer, beber e cafetaria têm também versão em inglês.',
+        },
+        media: [
+          { kind: 'full', src: '/works/autocarro/comer.webp', ratio: '16/9', cap: { en: 'The food menu, open', pt: 'O menu Para comer, aberto' } },
+          { kind: 'pair', items: [
+            { src: '/works/autocarro/momentos.webp', ratio: '1/1', cap: { en: 'Covers of the drinks and events menus', pt: 'Capas dos menus Para beber e Eventos' } },
+            { src: '/works/autocarro/cafetaria.webp', ratio: '1/1', cap: { en: 'The coffee menu', pt: 'O menu de cafetaria' } },
+          ] },
+        ],
+      },
+      {
+        eyebrow: { en: 'Social media', pt: 'Redes sociais' },
+        title: { en: 'Jokes from behind the counter.', pt: 'Piadas de quem está ao balcão.' },
+        body: {
+          en: 'One idea per post, few words and the product in the middle. The logo always sits in the same place, so each post can look different and still be Autocarro.',
+          pt: 'Uma ideia por publicação, poucas palavras e o produto ao centro. O logótipo fica sempre em baixo, por isso cada peça pode ser diferente e continuar a ser Autocarro.',
+        },
+        media: [
+          { kind: 'pair', items: [
+            { video: '/works/autocarro/disco.mp4', poster: '/works/autocarro/disco-poster.webp', ratio: '4/5', cap: { en: 'Featuring Aveiro, animated post', pt: 'Featuring Aveiro, publicação animada' } },
+            { src: '/works/autocarro/vidro.webp', ratio: '4/5', cap: 'Em caso de sede extrema, parte o vidro.' },
+          ] },
+          { kind: 'row', items: [
+            { src: '/works/autocarro/mais4.webp', ratio: '4/5', cap: 'O único +4 que aceitamos...' },
+            { src: '/works/autocarro/mundial.webp', ratio: '4/5', cap: 'Mundial Autocarro' },
+            { src: '/works/autocarro/burger.webp', ratio: '4/5', cap: 'Country Style Burger' },
+            { src: '/works/autocarro/sonhei.webp', ratio: '4/5', cap: 'Sonhei connosco ontem à noite...' },
+          ] },
+        ],
+      },
+      {
+        eyebrow: { en: 'In the bar', pt: 'No bar' },
+        title: { en: 'A pass worth eight trips.', pt: 'Um passe que vale oito viagens.' },
+        body: {
+          en: 'The stamp card is designed as a bus pass. Bottles kept at the bar wear a tag with room for the dates.',
+          pt: 'O cartão de carimbos foi desenhado como um passe de autocarro. As garrafas guardadas no bar levam uma gravata com espaço para as datas.',
+        },
+        media: [{ kind: 'pair', items: [
+          { src: '/works/autocarro/cartao.webp', ratio: '4/5', cap: { en: 'The Autocarro pass', pt: 'O Passe Autocarro' } },
+          { src: '/works/autocarro/gravata.webp', ratio: '4/5', cap: { en: 'Bottle tag, front and back', pt: 'Gravata de garrafa, frente e verso' } },
+        ] }],
+      },
+    ],
   },
   // With Venenu: short pages that only describe what the sites show. DRAFT copy, awaiting Tiago.
   ageing: {

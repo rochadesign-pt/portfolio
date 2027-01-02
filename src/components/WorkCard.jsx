@@ -26,7 +26,8 @@ export default function WorkCard({ work, size = 'md', headingLevel = 3 }) {
   const open = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
     e.preventDefault()
-    navigate(path, { sourceEl: frame.current, image: work.image })
+    // A case that opens with a film has no full-screen cover to zoom into
+    navigate(path, work.film ? {} : { sourceEl: frame.current, image: work.image })
   }
 
   const card = (

@@ -73,6 +73,13 @@ const CASE_SEO = {
       pt: 'Identidade, embalagem, redes sociais e website para a Materia, uma empresa que transforma resíduos orgânicos em materiais de engenharia.',
     },
   },
+  autocarro: {
+    title: { en: 'Autocarro: logo, menus and social media for a bar · Rocha', pt: 'Autocarro: logótipo, menus e redes sociais de um bar · Rocha' },
+    description: {
+      en: 'Logo, printed menus, social media and stamp card for Autocarro, a bar in Aveiro, Portugal, open since 1988.',
+      pt: 'Logótipo, menus impressos, redes sociais e cartão de carimbos para o Autocarro, um bar em Aveiro aberto desde 1988.',
+    },
+  },
   illiabum: {
     title: { en: 'Illiabum Clube: brand, website and AI automation · Rocha', pt: 'Illiabum Clube: marca, website e automação com IA · Rocha' },
     description: {
