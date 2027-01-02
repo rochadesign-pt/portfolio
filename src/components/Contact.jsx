@@ -24,7 +24,7 @@ const T = {
       line: { en: 'We check the fit and ask if something is missing.', pt: 'Vemos se faz sentido e perguntamos se faltar alguma coisa.' },
     },
     {
-      title: { en: 'You hear back from Tiago', pt: 'O Tiago responde' },
+      title: { en: 'You hear back from us', pt: 'Respondemos-lhe' },
       line: { en: 'Within', pt: 'Em' },
     },
   ],
@@ -43,11 +43,10 @@ const T = {
   msgPh: { en: 'What you’re building, for whom, and what is in the way.', pt: 'O que está a construir, para quem, e o que está a travar.' },
   attach: { en: 'Attach file', pt: 'Anexar ficheiro' },
   attachHint: { en: 'PDF, PNG, JPEG or .md · 4 MB', pt: 'PDF, PNG, JPEG ou .md · 4 MB' },
-  budget: { en: 'What budget are you considering?', pt: 'Que orçamento tem em mente?' },
+  budget: { en: 'Budget, if you have one in mind', pt: 'Orçamento, se já tiver uma ideia' },
   when: { en: 'Ideal start or key dates', pt: 'Início ideal ou datas importantes' },
   whenPh: { en: 'For example, launch before summer', pt: 'Por exemplo, lançar antes do verão' },
   select: { en: 'Select an option', pt: 'Escolha uma opção' },
-  selectRange: { en: 'Select a range', pt: 'Escolha um intervalo' },
   optional: { en: 'optional', pt: 'opcional' },
   news: { en: 'Send me the occasional note from the studio.', pt: 'Quero receber uma nota do estúdio de vez em quando.' },
   submit: { en: 'Start the conversation', pt: 'Começar a conversa' },
@@ -59,11 +58,9 @@ const T = {
   links: { en: 'The message has too many links. Keep three at most and try again.', pt: 'A mensagem tem demasiados links. Deixe no máximo três e tente outra vez.' },
   rate: { en: 'Too many tries in a short time. Wait a few minutes and try again, or write to', pt: 'Demasiadas tentativas seguidas. Espere uns minutos e tente outra vez, ou escreva para' },
   invalid: { en: 'Check the fields marked with * and try again.', pt: 'Confirme os campos marcados com * e tente outra vez.' },
-  sentReal: { en: 'Thanks. Your message is with us and Tiago will reply soon.', pt: 'Obrigado. A mensagem chegou e o Tiago responde em breve.' },
+  sentReal: { en: 'Thanks. Your message is with us and we will reply soon.', pt: 'Obrigado. A mensagem chegou e respondemos em breve.' },
   remove: { en: 'Remove file', pt: 'Remover ficheiro' },
 }
-
-const BUDGETS = ['< €5k', '€5–15k', '€15–40k', '€40k+'] // TODO confirm: budget bands are a placeholder
 
 // The form posts (multipart) to /api/contact (src/server/contact.js), which sends it through Resend.
 // NEXT_PUBLIC_FORM_ENDPOINT can point it elsewhere. If sending fails, the form says so and shows the email.
@@ -159,7 +156,7 @@ export default function Contact() {
       <SignalField layout="contact" intro="reveal" className="contact-field" />
       <div className="container contact-inner">
         <div className="contact-copy">
-          <Eyebrow index="06">{t(thread.contact)}</Eyebrow>
+          <Eyebrow>{t(thread.contact)}</Eyebrow>
           <Reveal>
             <h2 id="contact-title" className="display">
               <span className="muted">{t(contact.lead)}</span> <NoBreak>{t(contact.title)}</NoBreak>
@@ -332,7 +329,13 @@ export default function Contact() {
 
                   <fieldset className="form-group">
                     <legend className="form-legend">{t(T.money)}</legend>
-                    <Select id="c-budget" label={t(T.budget)} placeholder={t(T.selectRange)} options={BUDGETS} required />
+                    {/* Open and optional: no figures on the site (Tiago, 1 Jan 2027). */}
+                    <div className="field">
+                      <label htmlFor="c-budget" className="field-label">
+                        {t(T.budget)} <span className="muted">({t(T.optional)})</span>
+                      </label>
+                      <input id="c-budget" name="c-budget" maxLength={60} />
+                    </div>
                     <div className="field">
                       <label htmlFor="c-when" className="field-label">
                         {t(T.when)} <span className="muted">({t(T.optional)})</span>

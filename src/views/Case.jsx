@@ -137,6 +137,14 @@ function CaseIntro({ work, data }) {
                 )}
               </>
             )}
+            {work.credit && (
+              <div>
+                <dt className="label">{t({ en: 'Partnership', pt: 'Parceria' })}</dt>
+                <dd>
+                  {t(work.credit.with)}. {t(work.credit.role)}.
+                </dd>
+              </div>
+            )}
             <div>
               <dt className="label">{t(F.year)}</dt>
               <dd>{work.year}</dd>
@@ -421,7 +429,7 @@ function ShowcaseMedia({ m, stage }) {
   if (m.kind === 'pipeline') return <Pipeline steps={m.steps} note={m.note} />
   if (m.kind === 'stage')
     return (
-      <Reveal className={`sc-stage tone-${m.tone}`} style={m.tone === 'club' ? { '--stage': stage } : undefined}>
+      <Reveal className={`sc-stage tone-${m.tone} ${m.blur ? 'has-blur' : ''}`} style={m.tone === 'club' ? { '--stage': stage, ...(m.blur && { '--stage-img': `url(${m.blur})` }) } : undefined}>
         <div className="sc-browser">
           <div className="sc-browser-bar" aria-hidden="true"><i /><i /><i /><span className="label">{m.cap}</span></div>
           <LoopVideo src={m.video} poster={m.poster} label={m.cap} />
@@ -436,7 +444,7 @@ function ShowcaseMedia({ m, stage }) {
     )
   if (m.kind === 'phones')
     return (
-      <Reveal className={`sc-stage sc-phones tone-${m.tone}`}>
+      <Reveal className={`sc-stage sc-phones tone-${m.tone} ${m.blur ? 'has-blur' : ''}`} style={m.blur ? { '--stage-img': `url(${m.blur})` } : undefined}>
         {m.items.map((it, j) => (
           <Media key={j} it={it} cls={`sc-phone ${j === 1 ? 'is-center' : ''}`} />
         ))}

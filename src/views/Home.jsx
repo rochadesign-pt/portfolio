@@ -1,36 +1,33 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
-import { gsap } from 'gsap'
-import { useGSAP } from '@gsap/react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import SignalField from '../components/SignalField'
 import WorkCard from '../components/WorkCard'
 import Contact from '../components/Contact'
-import MethodIcon from '../components/MethodIcon'
-import AreaIcon from '../components/AreaIcon'
-import Clock from '../components/Clock'
-import { Button, Eyebrow, Tag, Tbc, shown, allShown, Reveal, ArrowRight, ArrowUpRight, EASE, EASE_OUT } from '../components/ui'
+import { RiseTitle, LitText, Follow, Marquee, useScrollScenes } from '../components/motion'
+import { Button, Tbc, shown, allShown, Reveal, ArrowRight, ArrowUpRight, EASE, EASE_OUT } from '../components/ui'
 import { useRouter } from '../lib/router'
 import { useLang } from '../lib/i18n'
 import { useCms } from '../lib/cms'
 import { boot } from '../lib/boot'
-import { hero, sections, method, sprint, ui, clients, about, studio, faq, thread, proofStrip, how, offers, services, build, workFaq } from '../data/site'
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+import { hero, reel, featured, sections, sprint, ui, clients, region, faq, offers, capabilities, workFaq } from '../data/site'
 
 // Booking link for the sprint (Cal.com or similar). Without it, "Book a sprint" goes to the contact form.
 const BOOKING = process.env.NEXT_PUBLIC_BOOKING_URL
 
+/*
+  Agency home (Jan 2027). The work opens the page, not the founder: the previous version, with Tiago's
+  portrait in the hero, is kept in ~/RDS/arquivo/site-estudio-2027-01-01.
+  What we do → who trusts us → the work → services → where we are → how to start → contact → answers.
+*/
 export default function Home() {
-  // Seven blocks, one thread (see `thread` in data/site.js): what we do → what we've built →
-  // what we build → who you work with (speed) → how to start → let's talk → straight answers.
+  const root = useRef(null)
+  useScrollScenes(root)
   return (
-    <div id="top">
+    <div id="top" ref={root}>
       <Hero />
-      <Proof />
+      <Clients />
       <Work />
-      <How />
-      <Studio />
+      <Services />
+      <Region />
       <Start />
       <Contact />
       <Faq />
@@ -46,175 +43,127 @@ function Hero() {
   const reduce = useReducedMotion()
   // First view: the CSS intro (.hero-intro) animates from the HTML; Motion takes over on later visits.
   const [first] = useState(() => !boot.hydrated)
-  const words = t(hero.title).split(' ')
+  const a = t(hero.title)
+  const b = t(hero.place)
   const up = (d) => ({
     initial: first ? false : { opacity: 0, y: reduce ? 0 : 24 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.8, ease: EASE_OUT, delay: d },
   })
   return (
-    // Always dark, in both themes: the portrait only works on black. In light mode the page goes from
-    // black to light as you scroll past it (ThemeProvider).
-    <section className={`hero dark ${first ? 'hero-intro' : ''}`} aria-labelledby="hero-title">
-      {/* Tiago's portrait as a halftone, mirrored to face the headline; it reveals in place from the face. */}
-      <SignalField layout="hero" art="portrait" intro="reveal" dark className="hero-field" />
-      <div className="hero-content container">
-        <motion.div className="hi hi-1" {...up(0.2)}>
-          <Eyebrow index="01">{t(hero.eyebrow)}</Eyebrow>
-        </motion.div>
-        <h1 id="hero-title" className="display-xl hero-title">
-          {words.map((w, i) => (
-            <Fragment key={`${w}-${i}`}>
-              <span className="word-mask">
-                <motion.span
-                  className="word"
-                  initial={first ? false : { y: reduce ? 0 : '125%', opacity: reduce ? 0 : 1 }}
-                  style={first ? { '--i': i } : undefined}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 1, ease: EASE, delay: 0.35 + i * 0.07 }}
-                >
-                  {w}
-                </motion.span>
-              </span>
-              {i < words.length - 1 && ' '}
-            </Fragment>
-          ))}
-        </h1>
-        <motion.p className="hero-sub lead hi hi-3" {...up(0.8)}>
-          {t(hero.sub)}
-        </motion.p>
-        <motion.div className="hero-actions hi hi-4" {...up(0.95)}>
-          <Button size="lg" href="/#work" onClick={(e) => (e.preventDefault(), goTo('#work'))}>
-            {t(ui.cta.seeWork)}
-          </Button>
-          <Button size="lg" variant="outline" href="/#contact" onClick={(e) => (e.preventDefault(), goTo('#contact'))}>
-            {t(ui.cta.start)}
-          </Button>
-        </motion.div>
-        <motion.div className="hi hi-4" {...up(1.05)}>
-          <BrandsRow />
-        </motion.div>
-      </div>
-      <motion.div className="hero-brands-wrap container hi hi-5" {...up(1.2)}>
-        <BrandsRotator />
-      </motion.div>
-      <motion.div className="hero-foot container hi hi-5" {...up(1.2)}>
-        <Clock className="label" />
-        {shown(studio.availability) && (
-          <span className="label avail">
-            <span className="avail-dot" aria-hidden="true" />
-            <Tbc v={studio.availability} />
-          </span>
-        )}
-      </motion.div>
-    </section>
-  )
-}
-
-/* ───────────────────────── 02 · Proof: the statement and the client names, one strip ───────────────────────── */
-
-/* Full-width statement that reads itself as you scroll: each word goes from faint to its final
-   tone (lead in full foreground, the rest muted), scrubbed by GSAP ScrollTrigger. */
-function Proof() {
-  const { t, lang } = useLang()
-  const root = useRef(null)
-  const words = [
-    ...t(proofStrip.lead).split(' ').map((w) => ({ w, muted: false })),
-    ...t(proofStrip.text).split(' ').map((w) => ({ w, muted: true })),
-  ]
-  useGSAP(
-    () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      gsap.fromTo(
-        root.current.querySelectorAll('.sw'),
-        { opacity: 0.12 },
-        {
-          opacity: 1,
-          ease: 'none',
-          stagger: 0.1,
-          // Trigger on the text itself (not the section, which also holds the client marquee), so it is
-          // fully read while it is still on screen.
-          scrollTrigger: { trigger: root.current.querySelector('.statement-text'), start: 'top 85%', end: 'bottom 62%', scrub: 0.6 },
-        }
-      )
-    },
-    { scope: root, dependencies: [lang] }
-  )
-  return (
-    <section className="section statement" ref={root} aria-label={t(clients.label)}>
+    <section className={`ahero ${first ? 'hero-intro' : ''}`} aria-labelledby="hero-title">
       <div className="container">
-        <p className="statement-text">
-          {words.map(({ w, muted }, i) => (
-            <Fragment key={`${lang}-${i}`}>
-              <span className={`sw ${muted ? 'muted' : ''}`}>{w}</span>{' '}
-            </Fragment>
-          ))}
-        </p>
+        <div className="ahero-top">
+        {/* CSS animations (site.css, .hl-*): they run from the prerendered HTML, before any script. */}
+        <h1 id="hero-title" className="display-xl ahero-title" key={a} aria-label={`${a} ${b}`}>
+          <span className="hl hl-a" aria-hidden="true">
+            {a.split(' ').map((w, i, all) => (
+              <Fragment key={i}>
+                <span className="word-mask"><span className="word" style={{ '--i': i }}>{w}</span></span>
+                {i < all.length - 1 && ' '}
+              </Fragment>
+            ))}
+          </span>{' '}
+          <span className="hl hl-b" aria-hidden="true">
+            {b.split(' ').map((w, i, all) => {
+              const before = all.slice(0, i).join(' ').length
+              return (
+                <Fragment key={i}>
+                  <span className="hl-w">{[...w].map((c, k) => <span key={k} className="hl-c" style={{ '--i': before + k }}>{c}</span>)}</span>
+                  {i < all.length - 1 && ' '}
+                </Fragment>
+              )
+            })}
+          </span>
+        </h1>
+        <div className="ahero-row">
+          <motion.p className="ahero-sub lead hi hi-3" {...up(0.4)}>
+            {t(hero.sub)}
+          </motion.p>
+          <motion.div className="ahero-actions hi hi-4" {...up(0.5)}>
+            <Button size="lg" href="/#contact" onClick={(e) => (e.preventDefault(), goTo('#contact'))}>
+              {t(ui.cta.start)}
+            </Button>
+            <Button size="lg" variant="outline" href="/#work" onClick={(e) => (e.preventDefault(), goTo('#work'))}>
+              {t(ui.cta.seeWork)}
+            </Button>
+          </motion.div>
+        </div>
+        </div>
+        <motion.div className="hi hi-4" {...up(0.6)}>
+          <Reel />
+          <p className="reel-credit">{t(reel.credit)}</p>
+        </motion.div>
       </div>
     </section>
   )
 }
 
-/* ───────────────────────── Brands (hero) ─────────────────────────
-   "Brands that trust us", in the dark corner of the portrait (bottom right). Desktop: two logos at a
-   time, the pair changing every few seconds. Mobile: all of them in one small row, slowly moving. */
-
-function BrandsRotator() {
+/* The work as the opening picture: one video, always moving, no tabs or timers. It waits on its first frame
+   when the visitor asked for less motion, and the button starts or stops it. */
+function Reel() {
   const { t } = useLang()
   const reduce = useReducedMotion()
-  const L = clients.logos
-  const [i, setI] = useState(0)
+  const box = useRef(null)
+  const video = useRef(null)
+  const inView = useInView(box, { amount: 0.05 })
+  const [choice, setChoice] = useState(null) // null until the visitor presses the button
+  const [tall, setTall] = useState(null) // known in the browser only, so one file is downloaded, not two
+  const [playing, setPlaying] = useState(false)
+  const wanted = choice ?? !reduce
+
   useEffect(() => {
-    if (reduce) return
-    const id = setInterval(() => setI((v) => (v + 2) % L.length), 3200)
-    return () => clearInterval(id)
-  }, [reduce, L.length])
-  const pair = [L[i], L[(i + 1) % L.length]]
+    const mq = window.matchMedia('(max-width: 860px)')
+    const read = () => setTall(mq.matches)
+    read()
+    mq.addEventListener('change', read)
+    return () => mq.removeEventListener('change', read)
+  }, [])
+
+  useEffect(() => {
+    const v = video.current
+    if (!v || tall === null) return
+    v.muted = true
+    if (wanted && inView) v.play().catch(() => {})
+    else v.pause()
+  }, [wanted, inView, tall])
+
+  const src = tall ? reel.tall : reel.wide
   return (
-    <div className="hero-brands" aria-label={t(clients.trust)}>
-      <p className="label hero-brands-label">{t(clients.trust)}</p>
-      <div className="hero-brands-slot">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.ul
-            key={i}
-            className="hero-brands-pair"
-            initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-            transition={{ duration: 0.5, ease: EASE }}
-          >
-            {pair.map((l) => (
-              <li key={l.name}><img src={l.src} alt={l.name} style={{ height: l.h }} loading="lazy" decoding="async" /></li>
-            ))}
-          </motion.ul>
-        </AnimatePresence>
-      </div>
+    <div className="reel" ref={box}>
+      <picture>
+        <source media="(max-width: 860px)" srcSet={`${reel.tall}-poster.webp`} />
+        <img src={`${reel.wide}-poster.webp`} alt={t(reel.label)} fetchPriority="high" />
+      </picture>
+      {tall !== null && (
+        <video key={src} ref={video} muted loop playsInline preload={wanted ? 'auto' : 'none'} aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+          <source src={`${src}.mp4`} type="video/mp4" />
+        </video>
+      )}
+      <button type="button" className="reel-btn" onClick={() => setChoice(!playing)} aria-label={t(playing ? ui.cta.pause : ui.cta.play)}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4v16l13-8z" />}
+        </svg>
+      </button>
     </div>
   )
 }
 
-function BrandsRow() {
+/* ───────────────────────── Clients ───────────────────────── */
+
+function Clients() {
   const { t } = useLang()
-  const reduce = useReducedMotion()
-  const row = (hidden) => (
-    <ul className="brands-row" aria-hidden={hidden || undefined}>
-      {clients.logos.map((l) => (
-        <li key={l.name}><img src={l.src} alt={hidden ? '' : l.name} style={{ height: l.m }} loading="lazy" decoding="async" /></li>
-      ))}
-    </ul>
-  )
   return (
-    <div className="hero-brands-m" aria-label={t(clients.trust)}>
-      <p className="label hero-brands-label">{t(clients.trust)}</p>
-      <div className="brands-track">
-        {reduce ? row(false) : (
-          <motion.div className="brands-loop" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 28, ease: 'linear', repeat: Infinity }}>
-            {row(false)}
-            {row(true)}
-          </motion.div>
-        )}
+    <section className="clients" aria-label={t(clients.trust)}>
+      <div className="container clients-in">
+        <p className="label">{t(clients.trust)}</p>
+        <Marquee>
+          {clients.logos.map((l) => (
+            <img key={l.name} src={l.src} alt={l.name} style={{ height: l.h }} decoding="async" />
+          ))}
+        </Marquee>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -224,178 +173,119 @@ function Work() {
   const { t } = useLang()
   const { works } = useCms()
   const { navigate, href } = useRouter()
+  // Client work first, in the order of `featured`; everything else is one click away on /work.
+  const list = featured.map((slug) => works.find((w) => w.slug === slug)).filter(Boolean)
   return (
     <section className="section work" id="work" aria-labelledby="work-title">
       <div className="container">
-        <div className="section-head work-head">
-          <Eyebrow index="02">{t(thread.work)}</Eyebrow>
-          <Reveal>
-            <h2 id="work-title" className="display section-title">
-              {t(sections.work.title)}
-              <br />
-              <span className="muted">{t(sections.work.sub)}</span>
-            </h2>
-          </Reveal>
-          <a className="link work-all label" href={href('/work')} onClick={(e) => (e.preventDefault(), navigate('/work'))}>
-            {t({ en: 'All work', pt: 'Todo o trabalho' })} <ArrowUpRight size={14} />
+        <div className="ahead">
+          <RiseTitle id="work-title" className="display section-title" lead={t(sections.work.title)} sub={t(sections.work.sub)} />
+          <a className="link ahead-link" href={href('/work')} onClick={(e) => (e.preventDefault(), navigate('/work'))}>
+            {t({ en: 'All work', pt: 'Todo o trabalho' })} ({works.length}) <ArrowUpRight size={14} />
           </a>
         </div>
-        <div className="work-grid">
-          {works.map((w, i) => (
-            <Reveal key={w.slug} delay={(i % 2) * 0.08}>
-              <WorkCard work={w} />
-            </Reveal>
-          ))}
-        </div>
+        <Follow className="follow-label" pick={(el) => (el?.closest('.work-frame') ? 'case' : null)} render={() => <>{t(ui.cta.viewCase)} <ArrowUpRight /></>}>
+          <div className="mosaic">
+            {list.map((w, i) => (
+              <Reveal key={w.slug} delay={i % 3 === 1 ? 0.08 : 0} className={`mosaic-${i}`}>
+                <WorkCard work={w} />
+              </Reveal>
+            ))}
+          </div>
+        </Follow>
       </div>
     </section>
   )
 }
 
-/** Cycles 0..n-1 every `ms` while the element is in view and nothing is hovered. */
-function useCycle(ref, n, ms = 2400) {
-  const inView = useInView(ref, { margin: '-20% 0px' })
-  const [hover, setHover] = useState(null)
-  const [auto, setAuto] = useState(0)
-  useEffect(() => {
-    if (!inView || hover !== null) return
-    const id = setInterval(() => setAuto((a) => (a + 1) % n), ms)
-    return () => clearInterval(id)
-  }, [inView, hover, n, ms])
-  return [hover ?? (inView ? auto : -1), setHover]
-}
+/* ───────────────────────── Services ─────────────────────────
+   Everything we do, in plain sight: name, one line and the full list. Nothing hidden behind hover. */
 
-/* Touch / narrow screens: the row nearest the middle of the screen is the active one, so the list
-   lights up row by row as you scroll (there is no hover there). Returns -1 on desktop. */
-function useScrollActive(listRef) {
-  const [idx, setIdx] = useState(-1)
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: none), (max-width: 860px)')
-    let raf = 0
-    const pick = () => {
-      raf = 0
-      const list = listRef.current
-      if (!list || !mq.matches) return setIdx(-1)
-      const mid = window.innerHeight * 0.5
-      let best = -1, bestD = Infinity
-      ;[...list.children].forEach((el, i) => {
-        const r = el.getBoundingClientRect()
-        if (r.bottom < 0 || r.top > window.innerHeight) return
-        const d = Math.abs((r.top + r.bottom) / 2 - mid)
-        if (d < bestD) { bestD = d; best = i }
-      })
-      setIdx(best)
-    }
-    const on = () => { if (!raf) raf = requestAnimationFrame(pick) }
-    pick()
-    window.addEventListener('scroll', on, { passive: true })
-    window.addEventListener('resize', on)
-    mq.addEventListener?.('change', on)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', on)
-      window.removeEventListener('resize', on)
-      mq.removeEventListener?.('change', on)
-    }
-  }, [listRef])
-  return idx
-}
-
-/* ───────────────────────── 03 · What we build ─────────────────────────
-   The four services in concrete terms, in the layout Tiago picked: tall columns, number and
-   icon on top, air, then the name, one line, what you get and where AI helps. The method
-   (Signal → Shape → Build → System) is named once in the intro. Walks through while in view. */
-
-const SVC_SLUG = { brand: 'brand', product: 'product', web: 'websites', automation: 'automation' }
-
-function How() {
+function Services() {
   const { t } = useLang()
   const { navigate, href } = useRouter()
-  const ref = useRef(null)
-  const listRef = useRef(null)
-  const [cycled, setHover] = useCycle(ref, services.length)
-  const scrolled = useScrollActive(listRef)
-  const touch = scrolled !== -1 || (typeof window !== 'undefined' && window.matchMedia?.('(hover: none), (max-width: 860px)').matches)
-  const active = touch ? scrolled : cycled
   return (
-    <section className="section method" id="approach" aria-labelledby="method-title" ref={ref}>
+    <section className="section" id="approach" aria-labelledby="services-title">
       <div className="container">
-        <div className="section-head split">
-          <Eyebrow index="03">{t(thread.how)}</Eyebrow>
-          <div>
-            <Reveal>
-              <h2 id="method-title" className="display section-title">
-                {t(build.title)} <span className="muted">{t(build.sub)}</span>
-              </h2>
+        <div className="ahead">
+          <RiseTitle id="services-title" className="display section-title" lead={t(capabilities.title)} sub={t(capabilities.sub)} />
+        </div>
+        <Follow className="follow-image" pick={(el) => el?.closest('.cap')?.dataset.img || null} render={(src) => <img src={src} alt="" />}>
+        <ul className="caps">
+          {capabilities.items.map((c) => {
+            const path = `/services/${c.slug}`
+            return (
+              <Reveal as="li" key={c.slug} className="cap" data-img={c.image}>
+                <h3 className="cap-name">
+                  <a href={href(path)} onClick={(e) => (e.preventDefault(), navigate(path))}>
+                    {t(c.name)} <ArrowUpRight size={28} />
+                  </a>
+                </h3>
+                <p className="cap-line">{t(c.line)}</p>
+                <ul className="cap-list">
+                  {t(c.list).map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </Reveal>
+            )
+          })}
+        </ul>
+        </Follow>
+      </div>
+    </section>
+  )
+}
+
+/* ───────────────────────── Where we are ─────────────────────────
+   Ílhavo and Aveiro: the place, the clients from here, and the founder (small, not the headline). */
+
+function Region() {
+  const { t } = useLang()
+  const { navigate, href } = useRouter()
+  return (
+    <section className="section region" id="studio" aria-labelledby="region-title">
+      <div className="container">
+        <div className="ahead">
+          <RiseTitle id="region-title" className="display section-title" lead={t(region.title)} sub={t(region.sub)} />
+        </div>
+        <div className="region-grid">
+          <Reveal className="region-photo">
+            <div className="region-par"><img src="/studio-meeting.webp?v=2" alt="" width="800" height="1000" loading="lazy" decoding="async" /></div>
+          </Reveal>
+          <div className="region-side">
+            <LitText className="region-body">{t(region.body)}</LitText>
+            <Reveal className="region-clients">
+              <h3 className="label">{t(region.clientsLabel)}</h3>
+              <ul>
+                {region.clients.map((c) => (
+                  <li key={c.name}>
+                    {c.slug ? (
+                      <a href={href(`/work/${c.slug}`)} onClick={(e) => (e.preventDefault(), navigate(`/work/${c.slug}`))}>
+                        {c.name} <ArrowUpRight size={18} />
+                      </a>
+                    ) : (
+                      <span>{c.name}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </Reveal>
-            <Reveal delay={0.08}>
-              <p className="lead muted method-intro">{t(build.intro)}</p>
+            <Reveal className="region-founder">
+              <img src="/studio-portrait.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" />
+              <div>
+                <p>Tiago Rocha</p>
+                <p className="muted">{t(region.founderRole)}</p>
+              </div>
             </Reveal>
           </div>
         </div>
-        {/* Services as one big list (after untile.pt): the name large, on hover or focus it moves in and
-            what it covers shows on the right. Walks through on its own while in view. Touch: the row in the
-            middle of the screen lights up as you scroll. */}
-        <ol className="svc-list" ref={listRef}>
-          {services.map((sv, i) => (
-            <Reveal
-              as="li"
-              key={sv.icon}
-              delay={i * 0.06}
-              className={`svc ${active === i ? 'is-active' : ''}`}
-              tabIndex={0}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(null)}
-            >
-              <span className="label svc-n">0{i + 1}</span>
-              <h3 className="svc-name">
-                <a href={href(`/services/${SVC_SLUG[sv.icon]}`)} onClick={(e) => (e.preventDefault(), navigate(`/services/${SVC_SLUG[sv.icon]}`))}>
-                  {t(sv.name)}
-                </a>
-              </h3>
-              <div className="svc-detail">
-                <ul>{sv.caps.slice(0, 4).map((c, k) => <li key={c} style={{ '--k': k }}>{c}</li>)}</ul>
-              </div>
-            </Reveal>
-          ))}
-        </ol>
       </div>
     </section>
   )
 }
 
-/* ───────────────────────── Studio ─────────────────────────
-   Who you work with: two real photos and one plain line on speed and quality.
-   Proof figures count up once with GSAP. (Where AI helps now lives in each method step.) */
-
-function Studio() {
-  const { t } = useLang()
-  // No big claims here: two real photos and one plain line on speed and quality.
-  return (
-    <section className="section studio" id="studio" aria-labelledby="studio-title">
-      {/* Laid out like the reference: headline left, eyebrow bottom left; two photos right, the paragraph under them. */}
-      <div className="container studio-layout">
-        <Reveal className="studio-head">
-          <Eyebrow index="04">{t(thread.studio)}</Eyebrow>
-          <h2 id="studio-title" className="h1 studio-title">
-            <span className="muted">{t(about.lead)}</span> {t(about.title)}
-          </h2>
-        </Reveal>
-        <Reveal className="studio-photos">
-          <figure><img src="/studio-meeting.webp?v=2" alt="" width="800" height="1000" loading="lazy" decoding="async" /></figure>
-          <figure><img src="/studio-laptop-figma.webp?v=2" alt={t(about.photoFigma)} width="900" height="900" loading="lazy" decoding="async" /></figure>
-        </Reveal>
-        <Reveal delay={0.08} className="studio-text">
-          <p>{t(about.studioBody)}</p>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
-/* ───────────────────────── 04 · How to start ─────────────────────────
+/* ───────────────────────── How to start ─────────────────────────
    The offer ladder, Sprint → Build → Partner, then a few straight answers. */
 
 // The questions people ask before a first call, cut down to four.
@@ -408,13 +298,8 @@ function Start() {
   return (
     <section className="section start" id="sprint" aria-labelledby="start-title">
       <div className="container">
-        <div className="section-head split">
-          <Eyebrow index="05">{t(thread.start)}</Eyebrow>
-          <Reveal>
-            <h2 id="start-title" className="display section-title">
-              {t(offers.title)} <span className="muted">{t(offers.sub)}</span>
-            </h2>
-          </Reveal>
+        <div className="ahead">
+          <RiseTitle id="start-title" className="display section-title" lead={t(offers.title)} sub={t(offers.sub)} />
         </div>
         {/* Three cards, kept short: name and length, one line, three things you get, the button. Build, the main
             offer, sits in the middle filled in Signal blue with a soft glow. No prices on the page: the quote comes after a call. */}

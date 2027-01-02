@@ -8,8 +8,8 @@ import './type-tweaks.css'
 */
 const KEY = 'rocha-type'
 const START = { titles: 'mix', text: 'sans' }
-const ROWS = [['titles', 'Títulos'], ['text', 'Texto']]
 const FONTS = [['mix', 'Mix'], ['sans', 'Sans']]
+const ROWS = [['titles', 'Títulos', FONTS], ['text', 'Texto', FONTS]]
 
 export default function TypeTweaks() {
   const [pick, setPick] = useState(START)
@@ -36,14 +36,14 @@ export default function TypeTweaks() {
   return (
     <section className="tweaks" aria-label="Ajustes de tipografia">
       <header>
-        <span>Tipografia</span>
+        <span>Ajustes</span>
         <button type="button" className="tweaks-close" aria-label="Fechar ajustes" onClick={() => save(pick, false)}>×</button>
       </header>
-      {ROWS.map(([key, label]) => (
+      {ROWS.map(([key, label, options]) => (
         <div className="tweaks-row" role="group" aria-label={label} key={key}>
           <span>{label}</span>
           <div className="tweaks-seg">
-            {FONTS.map(([id, name]) => (
+            {options.map(([id, name]) => (
               <button type="button" key={id} aria-pressed={pick[key] === id} onClick={() => save({ ...pick, [key]: id }, true)}>{name}</button>
             ))}
           </div>

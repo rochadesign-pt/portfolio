@@ -36,8 +36,8 @@ export const ui = {
     work: { en: 'Work', pt: 'Trabalho' },
     services: { en: 'Services', pt: 'Serviços' },
     approach: { en: 'Approach', pt: 'Método' },
-    studio: { en: 'Studio', pt: 'Estúdio' },
-    sprint: { en: 'Sprint', pt: 'Sprint' },
+    studio: { en: 'Agency', pt: 'Agência' },
+    sprint: { en: 'How to start', pt: 'Como começar' },
     contact: { en: 'Contact', pt: 'Contacto' },
     menu: { en: 'Menu', pt: 'Menu' },
     openMenu: { en: 'Open menu', pt: 'Abrir menu' },
@@ -53,6 +53,8 @@ export const ui = {
     send: { en: 'Send', pt: 'Enviar' },
     writeAgain: { en: 'Write again', pt: 'Escrever outra vez' },
     back: { en: 'Back to work', pt: 'Voltar ao trabalho' },
+    pause: { en: 'Pause', pt: 'Parar' },
+    play: { en: 'Play', pt: 'Continuar' },
   },
   basedIn: { en: 'Based in', pt: 'Estamos em' },
   scroll: { en: 'Scroll', pt: 'Scroll' },
@@ -75,21 +77,80 @@ export const ui = {
     replyLead: { en: 'We reply within', pt: 'Respondemos em' },
   },
   footer: {
-    studio: { en: 'Studio', pt: 'Estúdio' },
-    contact: { en: 'Contact', pt: 'Contacto' },
-    follow: { en: 'Follow', pt: 'Seguir' },
+    newProjects: { en: 'New projects', pt: 'Novos projetos' },
+    studio: { en: 'Where we are', pt: 'Onde estamos' },
+    contact: { en: 'Write to us', pt: 'Escreva-nos' },
+    write: { en: 'Tell us what you need, even if it’s only an idea for now.', pt: 'Conte-nos o que precisa, mesmo que ainda seja só uma ideia.' },
+    follow: { en: 'Follow us', pt: 'Siga-nos' },
     privacy: { en: 'Privacy', pt: 'Privacidade' },
     archive: { en: 'Archive', pt: 'Arquivo' },
   },
 }
 
+// The studio's line (chosen by Tiago, Nov 2026). Closes every page, in the footer.
+export const tagline = { en: 'We build what’s next.', pt: 'Construímos o que vem a seguir.' }
+
+// Agency hero (wording by Tiago, 1 Jan 2027): says what we are first (in grey), then what we make.
+// `place` lights up letter by letter.
 export const hero = {
-  eyebrow: { en: 'AI-native design and product studio', pt: 'Estúdio de design e produto, AI-native' },
-  title: { en: 'We build what’s next.', pt: 'Construímos o que vem a seguir.' },
+  eyebrow: { en: 'Design and technology agency', pt: 'Agência de design e tecnologia' }, // used by the deck
+  title: { en: 'Design and technology agency.', pt: 'Agência de design e tecnologia.' },
+  place: { en: 'We make brands, websites and digital products.', pt: 'Criamos marcas, sites e produtos digitais.' },
   sub: {
-    en: 'We turn complex problems into simple digital products, with AI built into how we work.',
-    pt: 'Transformamos problemas complexos em produtos digitais simples, com IA integrada na forma como trabalhamos.',
+    en: 'We give your business an image that matches the quality of its work, and the technology to grow. We use artificial intelligence to take repetitive tasks off your team. We’re in Ílhavo, Aveiro, and we stay with you after launch.',
+    pt: 'Damos ao seu negócio uma imagem à altura do que faz e a tecnologia para crescer. Usamos inteligência artificial para tirar tarefas repetitivas à sua equipa. Estamos em Ílhavo, Aveiro, e continuamos consigo depois do lançamento.',
   },
+}
+
+// Opening video: one unbroken camera move across a wall of client work, 55 s, seamless loop, no sound.
+// Path without extension (.mp4 and -poster.webp); `tall` is the phone cut.
+export const reel = {
+  wide: '/reel/trabalho-17',
+  tall: '/reel/trabalho-17-alto',
+  credit: { en: 'Mercantel photography: Carina Guerra', pt: 'Fotografia Mercantel: Carina Guerra' },
+  label: { en: 'Work by the agency: Illiabum, Zaplyze, AGEING, Triatlo Olímpico Costa Nova, Momentum, Dr. Ricardo Frada, Ecoxperience, Mercantel, Autocarro and Venenu', pt: 'Trabalho da agência: Illiabum, Zaplyze, AGEING, Triatlo Olímpico Costa Nova, Momentum, Dr. Ricardo Frada, Ecoxperience, Mercantel, Autocarro e Venenu' },
+}
+
+// Short looping videos over the project covers (src/components/WorkLoop.jsx). A new video gets a new file name.
+export const loops = {
+  illiabum: '/works/illiabum/loop-02',
+  zaplyze: '/works/zaplyze/loop-01',
+  ecoxperience: '/works/ecoxperience/loop-04',
+}
+// These also have a square version, `<loop>-alto.mp4`, for the narrow cards on the home page.
+export const squareLoops = ['zaplyze']
+
+// Home work grid: client work only, in this order. Concepts stay on /work.
+export const featured = ['illiabum', 'zaplyze', 'ecoxperience', 'materia', 'tablo']
+
+// Services on the home: everything in plain sight (caps are the ones in `services`, translated).
+export const capabilities = {
+  title: { en: 'Brand, website, product.', pt: 'Marca, site, produto.' },
+  sub: { en: 'One team for all of it.', pt: 'Uma equipa para tudo.' },
+  items: [
+    { slug: 'brand', image: '/works/materia/packaging.webp', name: { en: 'Brand', pt: 'Marca' }, line: { en: 'Identities and systems that scale with the business.', pt: 'Identidades e sistemas que crescem com o negócio.' }, list: { en: ['Brand strategy', 'Naming', 'Visual identity', 'Design systems', 'Guidelines'], pt: ['Estratégia de marca', 'Naming', 'Identidade visual', 'Design systems', 'Normas'] } },
+    { slug: 'websites', image: '/works/illiabum/capa4-1200.webp', name: { en: 'Websites', pt: 'Websites' }, line: { en: 'Fast, editable sites and stores, designed and built in-house.', pt: 'Sites e lojas rápidos e editáveis, desenhados e construídos em casa.' }, list: { en: ['Websites', 'E-commerce', 'Shopify', 'Framer', 'Webflow'], pt: ['Websites', 'Lojas online', 'Shopify', 'Framer', 'Webflow'] } },
+    { slug: 'product', image: '/works/zaplyze/capa6-1200.webp', name: { en: 'Product', pt: 'Produto' }, line: { en: 'Interfaces and design systems for digital products.', pt: 'Interfaces e design systems para produtos digitais.' }, list: { en: ['Research', 'UX/UI', 'Prototyping', 'Design systems', 'Usability tests'], pt: ['Pesquisa', 'UX/UI', 'Protótipos', 'Design systems', 'Testes de usabilidade'] } },
+    { slug: 'automation', image: '/works/tablo.webp', name: { en: 'Automation', pt: 'Automação' }, line: { en: 'AI and no-code workflows that remove busywork.', pt: 'Fluxos com IA e no-code que eliminam trabalho repetitivo.' }, list: { en: ['AI agents', 'n8n workflows', 'Integrations', 'Internal tools', 'Reporting'], pt: ['Agentes de IA', 'Fluxos n8n', 'Integrações', 'Ferramentas internas', 'Relatórios'] } },
+  ],
+}
+
+// Where we are (Jan 2027, draft copy). Clients from Tiago's own list in `clients.logos`.
+export const region = {
+  title: { en: 'We’re from Ílhavo.', pt: 'Somos de Ílhavo.' },
+  sub: { en: 'The work goes further.', pt: 'O trabalho vai mais longe.' },
+  body: {
+    en: 'We work with clubs, institutions and companies from the Aveiro region, and with clients abroad. Close enough to sit at the same table. You always talk to the people doing the work.',
+    pt: 'Trabalhamos com clubes, instituições e empresas da região de Aveiro, e com clientes lá fora. Perto o suficiente para nos sentarmos à mesma mesa. Fala sempre com quem faz o trabalho.',
+  },
+  clientsLabel: { en: 'Clients from the region', pt: 'Clientes da região' },
+  clients: [
+    { name: 'Illiabum Clube', slug: 'illiabum' },
+    { name: 'Bombeiros de Ílhavo', slug: 'bombeiros-ilhavo' },
+    { name: 'Câmara Municipal de Ílhavo' },
+    { name: 'Universidade de Aveiro' },
+  ],
+  founderRole: { en: 'Founder and designer', pt: 'Fundador e designer' },
 }
 
 // Draft line, not in copy doc v0. Does not repeat the hero eyebrow on purpose.
@@ -242,7 +303,14 @@ export const teasers = {
   tenure: { en: 'A whole trip in one email.', pt: 'Uma viagem inteira num email.' },
   'bombeiros-ilhavo': { en: '130 years, finally online.', pt: '130 anos, finalmente online.' },
   materia: { en: 'Waste, turned into material.', pt: 'Resíduos feitos matéria.' },
+  ageing: { en: 'Health, explained calmly.', pt: 'Saúde, explicada com calma.' },
+  'ricardo-frada': { en: 'Spine surgery in plain words.', pt: 'Cirurgia da coluna em palavras simples.' },
   illiabum: { en: 'Ílhavo, every week.', pt: 'Ílhavo, todas as semanas.' },
+}
+
+const venenu = {
+  with: { en: 'With Venenu', pt: 'Com a Venenu' },
+  role: { en: 'Part of the design and the code', pt: 'Parte do design e do código' },
 }
 
 // Case lines follow "Name. Result."
@@ -254,9 +322,9 @@ export const works = [
     country: 'Portugal',
     result: { en: 'An 83-year-old club, live every week.', pt: 'Um clube com 83 anos, em jogo todas as semanas.' },
     // Cover built in Figma from illiabumclube.pt in dark mode (Dec 2026)
-    image: '/works/illiabum/capa2.webp',
-    thumb: '/works/illiabum/capa2-1200.webp',
-    srcSet: '/works/illiabum/capa2-1200.webp 1200w, /works/illiabum/capa2.webp 2400w',
+    image: '/works/illiabum/capa5.webp',
+    thumb: '/works/illiabum/capa5-1200.webp',
+    srcSet: '/works/illiabum/capa5-1200.webp 1200w, /works/illiabum/capa5.webp 2400w',
     tags: ['Brand', 'Web', 'Automation'],
     year: '2026',
   },
@@ -312,6 +380,33 @@ export const works = [
     tags: ['Web', 'Brand'],
     year: '2024',
   },
+  // With Venenu (Tiago, Jan 2027): design and code, in part. The credit always shows.
+  {
+    slug: 'ageing',
+    name: 'AGEING',
+    sector: { en: 'Health clinic', pt: 'Clínica de saúde' },
+    country: 'Portugal',
+    result: { en: 'Health check-ups, explained calmly.', pt: 'Check-ups de saúde, explicados com calma.' },
+    image: '/works/ageing/capa.webp',
+    thumb: '/works/ageing/capa-1200.webp',
+    srcSet: '/works/ageing/capa-1200.webp 1200w, /works/ageing/capa.webp 2400w',
+    tags: ['Web', 'Product'],
+    year: '2026',
+    credit: venenu,
+  },
+  {
+    slug: 'ricardo-frada',
+    name: 'Dr. Ricardo Frada',
+    sector: { en: 'Health · Spine surgery', pt: 'Saúde · Cirurgia da coluna' },
+    country: 'Portugal',
+    result: { en: 'Spine surgery in plain words.', pt: 'Cirurgia da coluna em palavras simples.' },
+    image: '/works/ricardo-frada/capa.webp',
+    thumb: '/works/ricardo-frada/capa-1200.webp',
+    srcSet: '/works/ricardo-frada/capa-1200.webp 1200w, /works/ricardo-frada/capa.webp 2400w',
+    tags: ['Web'],
+    year: '2026',
+    credit: venenu,
+  },
   {
     slug: 'materia',
     name: 'Materia',
@@ -337,7 +432,7 @@ export const sprint = {
   name: 'Product sprint',
   duration: { en: '2 weeks', pt: '2 semanas' },
   line: { en: 'Problem to tested prototype.', pt: 'Do problema ao protótipo testado.' },
-  labels: { duration: { en: 'Duration', pt: 'Duração' }, price: { en: 'Price', pt: 'Preço' }, includes: { en: 'You get', pt: 'Inclui' } },
+  labels: { duration: { en: 'Duration', pt: 'Duração' }, includes: { en: 'You get', pt: 'Inclui' } },
   // Draft list, not in copy doc v0
   includes: [
     { en: 'Problem framing workshop', pt: 'Workshop para definir o problema' },
@@ -345,8 +440,6 @@ export const sprint = {
     { en: 'Tests with real users', pt: 'Testes com utilizadores reais' },
     { en: 'Build plan and estimate', pt: 'Plano de construção e estimativa' },
   ],
-  // TODO confirm: base price not decided by the studio
-  price: tbc({ en: 'From €X,XXX', pt: 'Desde X.XXX €' }, 'Sprint base price not set'),
   // Draft answers, review with the studio before publishing.
   faqTitle: { en: 'Before you book', pt: 'Antes de marcar' },
   faq: [
@@ -373,16 +466,13 @@ export const sprint = {
 // An answer can be a list of parts so a placeholder can sit inside a sentence.
 export const faq = [
   {
-    q: { en: 'How do I know if you’re the right studio for us?', pt: 'Como sei se são o estúdio certo para nós?' },
+    q: { en: 'How do I know if you’re the right agency for us?', pt: 'Como sei se são a agência certa para nós?' },
     a: { en: 'If you want brand, product and code from the same small team, and to talk to the people doing the work. If you need a large team on site, or only extra hands for production, we are probably not the right fit, and we will say so.', pt: 'Se quer marca, produto e código feitos pela mesma equipa pequena, e falar com quem faz o trabalho. Se precisa de uma equipa grande no local, ou só de mãos extra para produção, provavelmente não somos a escolha certa, e dizemos-lho.' },
   },
   {
     q: { en: 'How much does it cost?', pt: 'Quanto custa?' },
-    a: [
-      { en: 'It depends on scope. Most projects sit between ', pt: 'Depende do âmbito. A maioria dos projetos fica entre ' },
-      tbc({ en: '€X and €Y', pt: 'X € e Y €' }, 'Typical project range not set'),
-      { en: '. The product sprint has a fixed price. Before anything starts you get a written proposal with scope, timeline and price.', pt: '. O product sprint tem preço fixo. Antes de começar recebe uma proposta escrita com âmbito, prazos e preço.' },
-    ],
+    // No figures on the site (Tiago, 1 Jan 2027).
+    a: { en: 'It depends on scope. After a first conversation you get a written proposal with scope, timeline and price, before anything starts.', pt: 'Depende do âmbito. Depois de uma primeira conversa recebe uma proposta escrita com âmbito, prazos e preço, antes de começar.' },
   },
   {
     q: { en: 'How long does it take?', pt: 'Quanto tempo demora?' },
@@ -550,6 +640,61 @@ export const cases = {
       lead: { en: 'An 83-year-old club does not need a new story.', pt: 'Um clube com 83 anos não precisa de uma história nova.' },
       text: { en: 'It needs to show up every week.', pt: 'Precisa de aparecer todas as semanas.' },
     },
+  },
+  // With Venenu: short pages that only describe what the sites show. DRAFT copy, awaiting Tiago.
+  ageing: {
+    client: 'AGEING',
+    sector: { en: 'Health clinic', pt: 'Clínica de saúde' },
+    country: 'Portugal',
+    services: ['Web', 'UX/UI'],
+    showcase: true,
+    stage: '#C9BFAE',
+    intro: { en: 'A health clinic with a lot to explain. The site shows the check-ups one at a time and leads to the first step.', pt: 'Uma clínica de saúde com muito para explicar. O site mostra os check-ups um a um e leva ao primeiro passo.' },
+    beats: [
+      {
+        eyebrow: { en: 'Website', pt: 'Site' },
+        title: { en: 'One thing at a time.', pt: 'Uma coisa de cada vez.' },
+        body: { en: 'Three check-ups, three colours, one clear order. Each opens with what it is for.', pt: 'Três check-ups, três cores, uma ordem clara. Cada um começa por dizer para que serve.' },
+        media: [{ kind: 'stage', tone: 'club', blur: '/works/ageing/fundo.webp', video: '/works/ageing/site-scroll-2.mp4', poster: '/works/ageing/site-scroll-poster.webp', cap: 'ageing.pt' }, { kind: 'full', video: '/works/ageing/check-ups.mp4', poster: '/works/ageing/check-ups-poster.webp', ratio: '1440/961', cap: { en: 'The three check-ups', pt: 'Os três check-ups' } }],
+      },
+      {
+        eyebrow: { en: 'Mobile', pt: 'Telemóvel' },
+        title: { en: 'The same calm, in your hand.', pt: 'A mesma calma, na mão.' },
+        body: { en: 'Large type, short text and one check-up at a time.', pt: 'Letra grande, texto curto e um check-up de cada vez.' },
+        media: [{ kind: 'phones', tone: 'club', blur: '/works/ageing/fundo.webp', items: [
+          { src: '/works/ageing/mobile-1.webp', cap: 'ageing.pt' },
+          { video: '/works/ageing/mobile-scroll.mp4', poster: '/works/ageing/mobile-scroll-poster.webp', cap: 'ageing.pt' },
+          { src: '/works/ageing/mobile-2.webp', cap: 'ageing.pt' },
+        ] }],
+      },
+    ],
+  },
+  'ricardo-frada': {
+    client: 'Dr. Ricardo Frada',
+    sector: { en: 'Health · Spine surgery', pt: 'Saúde · Cirurgia da coluna' },
+    country: 'Portugal',
+    services: ['Web', 'UX/UI'],
+    showcase: true,
+    stage: '#7F949D',
+    intro: { en: 'People arrive with pain and with questions. The site starts with the conditions and treatments, and keeps booking close.', pt: 'Quem chega traz dor e perguntas. O site começa pelas patologias e pelos tratamentos, e deixa a marcação sempre à mão.' },
+    beats: [
+      {
+        eyebrow: { en: 'Website', pt: 'Site' },
+        title: { en: 'From question to appointment.', pt: 'Da pergunta à consulta.' },
+        body: { en: 'Conditions, treatments and techniques, each with its own page and a short explanation.', pt: 'Patologias, tratamentos e técnicas, cada um com a sua página e uma explicação curta.' },
+        media: [{ kind: 'stage', tone: 'club', blur: '/works/ricardo-frada/fundo.webp', video: '/works/ricardo-frada/site-scroll-2.mp4', poster: '/works/ricardo-frada/site-scroll-poster.webp', cap: 'rfspinecare.com' }],
+      },
+      {
+        eyebrow: { en: 'Mobile', pt: 'Telemóvel' },
+        title: { en: 'Made to be read on a phone.', pt: 'Feito para ler no telemóvel.' },
+        body: { en: 'Short texts, large cards and the details one tap away.', pt: 'Textos curtos, cartões grandes e os pormenores a um toque.' },
+        media: [{ kind: 'phones', tone: 'club', blur: '/works/ricardo-frada/fundo.webp', items: [
+          { src: '/works/ricardo-frada/mobile-1.webp', cap: 'rfspinecare.com' },
+          { video: '/works/ricardo-frada/mobile-scroll.mp4', poster: '/works/ricardo-frada/mobile-scroll-poster.webp', cap: 'rfspinecare.com' },
+          { src: '/works/ricardo-frada/mobile-2.webp', cap: 'rfspinecare.com' },
+        ] }],
+      },
+    ],
   },
   // Tablō, Tenure and Materia: text and images moved from the previous site (rochadesign.pt on Framer, Dec 2026).
   // Tablō and Tenure keep the old site's words; Materia had images only, so its lines just describe what they show.
@@ -781,11 +926,11 @@ export const how = {
   ],
 }
 
-// Offer ladder: Sprint → Build → Partner (names chosen by Tiago, 7 Dec 2026). Prices and Build timeline not set.
+// Offer ladder: Sprint → Build → Partner (names chosen by Tiago, 7 Dec 2026). No prices on the site (Tiago, 1 Jan 2027).
 export const offers = {
   title: { en: 'Start small.', pt: 'Comece pequeno.' },
   sub: { en: 'Build what works.', pt: 'Construa o que funciona.' },
-  labels: { for: { en: 'For', pt: 'Para' }, gets: { en: 'You get', pt: 'Inclui' }, price: { en: 'Price', pt: 'Preço' } },
+  labels: { for: { en: 'For', pt: 'Para' }, gets: { en: 'You get', pt: 'Inclui' } },
   items: [
     {
       name: 'Sprint',
@@ -798,7 +943,6 @@ export const offers = {
         { en: 'Clickable prototype', pt: 'Protótipo clicável' },
         { en: 'Tests with real users', pt: 'Testes com utilizadores' },
       ],
-      price: tbc({ en: 'From €X,XXX', pt: 'Desde X.XXX €' }, 'Sprint base price not set'),
       cta: { en: 'Book a sprint', pt: 'Marcar um sprint' },
     },
     {
@@ -812,7 +956,6 @@ export const offers = {
         { en: 'Design system', pt: 'Design system' },
         { en: 'Launch', pt: 'Lançamento' },
       ],
-      price: tbc({ en: 'Fixed quote', pt: 'Orçamento fechado' }, 'Typical project range not set'),
       cta: { en: 'Start a project', pt: 'Começar um projeto' },
     },
     {
@@ -823,9 +966,8 @@ export const offers = {
       gets: [
         { en: 'Monthly improvements', pt: 'Melhorias mensais' },
         { en: 'New features', pt: 'Novas funcionalidades' },
-        { en: 'Direct line to Tiago', pt: 'Linha direta com o Tiago' },
+        { en: 'Direct line to the team', pt: 'Linha direta com a equipa' },
       ],
-      price: tbc({ en: 'Monthly fee', pt: 'Mensalidade' }, 'Retainer not defined'),
       cta: { en: 'Talk about it', pt: 'Falar sobre isso' },
     },
   ],
@@ -862,7 +1004,7 @@ export const workFaq = [
   {
     q: { en: 'How does it work day to day?', pt: 'Como funciona no dia a dia?' },
     a: [
-      { en: 'One person on your project, from the first call to launch: Tiago. You see work in progress on a private preview link and get ', pt: 'Uma pessoa no seu projeto, da primeira chamada ao lançamento: o Tiago. Vê o trabalho a avançar num link privado e recebe ' },
+      { en: 'You talk to the people doing the work, from the first call to launch. You see work in progress on a private preview link and get ', pt: 'Fala com quem faz o trabalho, da primeira chamada ao lançamento. Vê o trabalho a avançar num link privado e recebe ' },
       tbc({ en: 'an update every week', pt: 'um ponto de situação todas as semanas' }, 'Update cadence not set'),
       { en: '. Nothing goes live until you approve it.', pt: '. Nada vai para o ar sem a sua aprovação.' },
     ],

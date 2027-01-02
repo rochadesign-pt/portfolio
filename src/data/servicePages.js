@@ -11,8 +11,8 @@ export const servicePages = [
     seo: {
       title: { en: 'Brand design in Aveiro · Rocha Design Studio', pt: 'Design de marca em Aveiro · Rocha Design Studio' },
       description: {
-        en: 'Brand strategy, naming and visual identity from a studio in Ílhavo, Aveiro. A system your team can use, from guidelines to a design system.',
-        pt: 'Estratégia de marca, naming e identidade visual, a partir de um estúdio em Ílhavo, Aveiro. Um sistema que a sua equipa consegue usar, das normas ao design system.',
+        en: 'Brand strategy, naming and visual identity from an agency in Ílhavo, Aveiro. A system your team can use, from guidelines to a design system.',
+        pt: 'Estratégia de marca, naming e identidade visual, a partir de uma agência em Ílhavo, Aveiro. Um sistema que a sua equipa consegue usar, das normas ao design system.',
       },
     },
     title: { en: 'Brand design in Aveiro.', pt: 'Design de marca em Aveiro.' },
@@ -43,7 +43,7 @@ export const servicePages = [
     seo: {
       title: { en: 'Product and UX/UI design · Rocha Design Studio', pt: 'Design de produto e UX/UI · Rocha Design Studio' },
       description: {
-        en: 'Research, UX/UI, prototypes and design systems for digital products. A design and product studio in Aveiro, Portugal.',
+        en: 'Research, UX/UI, prototypes and design systems for digital products. A design agency in Aveiro, Portugal.',
         pt: 'Pesquisa, UX/UI, protótipos e design systems para produtos digitais. Estúdio de design e produto em Aveiro.',
       },
     },
@@ -74,7 +74,7 @@ export const servicePages = [
     seo: {
       title: { en: 'Website design in Aveiro · Rocha Design Studio', pt: 'Design de websites em Aveiro · Rocha Design Studio' },
       description: {
-        en: 'Fast, editable websites and online stores, designed and built in-house in Framer, Shopify or Webflow. A studio in Ílhavo, Aveiro.',
+        en: 'Fast, editable websites and online stores, designed and built in-house in Framer, Shopify or Webflow. An agency in Ílhavo, Aveiro.',
         pt: 'Websites e lojas online rápidos e editáveis, desenhados e construídos em casa em Framer, Shopify ou Webflow. Estúdio em Ílhavo, Aveiro.',
       },
     },

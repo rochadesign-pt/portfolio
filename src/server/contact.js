@@ -165,7 +165,7 @@ export async function POST(request) {
     page: line(form.get('page'), 300),
   }
 
-  const missing = ['name', 'email', 'need', 'message', 'budget'].filter((k) => !f[k])
+  const missing = ['name', 'email', 'need', 'message'].filter((k) => !f[k])
   if (missing.length) return json({ ok: false, error: 'missing_fields', fields: missing }, 422)
   if (!EMAIL_RE.test(f.email)) return json({ ok: false, error: 'invalid_email', fields: ['email'] }, 422)
   if ((f.message.match(/https?:\/\/|www\./gi) || []).length > MAX_LINKS)

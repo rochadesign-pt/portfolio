@@ -276,7 +276,6 @@ export default function Deck() {
             <div className="d-sprint-side">
               <div className="d-sprint-meta">
                 <div><span className="d-mono">Duration</span><b>{t(sprint.duration)}</b></div>
-                <div><span className="d-mono">Price</span><b><Tbc v={sprint.price} /></b></div>
               </div>
               <span className="d-mono">You get</span>
               <ul>{sprint.includes.map((x, i) => <li key={i}>{t(x)}</li>)}</ul>

@@ -146,7 +146,7 @@ export function ThemeToggle() {
 
 const LINKS = [
   { label: ui.nav.work, hash: '#work' },
-  { label: ui.nav.approach, hash: '#approach' },
+  { label: ui.nav.services, hash: '#approach' },
   { label: ui.nav.studio, hash: '#studio' },
   { label: ui.nav.sprint, hash: '#sprint' },
 ]
@@ -227,7 +227,7 @@ export function MenuPanel() {
   const items = [
     { label: ui.nav.home, hash: '#top' },
     { label: ui.nav.work, hash: '#work' },
-    { label: ui.nav.approach, hash: '#approach' },
+    { label: ui.nav.services, hash: '#approach' },
     { label: ui.nav.studio, hash: '#studio' },
     { label: ui.nav.sprint, hash: '#sprint' },
     { label: ui.nav.contact, hash: '#contact' },

@@ -91,8 +91,8 @@ const pick = (v, lang) => (v && typeof v === 'object' && 'en' in v ? v[lang] : v
 export function pageMeta({ page, path, work, lang, origin }) {
   const t = (v) => pick(v, lang)
   const titles = {
-    // Tiago's name in the title: the previous site ranked for "Tiago Rocha" and people still search for him.
-    home: t({ en: 'Tiago Rocha · Rocha Design Studio, design and product in Aveiro', pt: 'Tiago Rocha · Rocha Design Studio, design e produto em Aveiro' }),
+    // Agency first, with the words people here search for. Tiago's name stays in the description and the structured data.
+    home: t({ en: 'Rocha Design Studio · Design agency in Aveiro, Portugal', pt: 'Rocha Design Studio · Agência de design em Aveiro e Ílhavo' }),
     case: work && (t(CASE_SEO[work.slug]?.title) || `${work.name}: ${t(work.result)}`.replace(/\.$/, '') + ' · Rocha'),
     privacy: t({ en: 'Privacy · Rocha', pt: 'Privacidade · Rocha' }),
     archive: t({ en: 'Archive · Rocha', pt: 'Arquivo · Rocha' }),
@@ -122,8 +122,8 @@ export function pageMeta({ page, path, work, lang, origin }) {
           pt: 'Como o Rocha Design Studio trata os dados que envia através deste site.',
         })
       : t({
-          en: 'Design and product studio in Ílhavo, Aveiro, founded by Tiago Rocha. Brand, product, web and automation, with AI built into how we work.',
-          pt: 'Estúdio de design e produto em Ílhavo, Aveiro, fundado por Tiago Rocha. Marca, produto, web e automação, com IA integrada na forma como trabalhamos.',
+          en: 'Design and technology agency in Ílhavo, Aveiro, founded by Tiago Rocha. Brands, websites, digital products and automation.',
+          pt: 'Agência de design e tecnologia em Ílhavo, Aveiro, fundada por Tiago Rocha. Marcas, websites, produtos digitais e automação.',
         })
   return {
     title: titles[page],
@@ -173,8 +173,8 @@ export function structuredData({ page, path, work, works, lang, origin }) {
     areaServed: 'Worldwide',
     knowsLanguage: ['pt-PT', 'en'],
     description: t({
-      en: 'Design and product studio in Ílhavo, Aveiro. Brand, product, web and automation, with AI built into how we work.',
-      pt: 'Estúdio de design e produto em Ílhavo, Aveiro. Marca, produto, web e automação, com IA integrada na forma como trabalhamos.',
+      en: 'Design and technology agency in Ílhavo, Aveiro. Brand, product, web and automation, with AI built into how we work.',
+      pt: 'Agência de design e tecnologia em Ílhavo, Aveiro. Marca, produto, web e automação, com IA integrada na forma como trabalhamos.',
     }),
   }
   const site = { '@type': 'WebSite', '@id': `${origin}/#website`, url: origin + '/', name: 'Rocha Design Studio', inLanguage: ['en', 'pt-PT'], publisher: { '@id': `${origin}/#studio` } }
